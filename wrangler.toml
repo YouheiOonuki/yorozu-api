@@ -1,7 +1,7 @@
 # yorozu-api（Cloudflare Workers）。デプロイはオーナーの Cloudflare アカウントで（README「オーナーの手順」）
 name = "yorozu-api"
 main = "src/index.mjs"
-compatibility_date = "2026-09-01"
+compatibility_date = "2026-10-01"
 # workers.dev の URL（https://yorozu-api.<アカウントのサブドメイン>.workers.dev）で公開する。独自ドメインは K135（DNS を Cloudflare 経由）のあと
 workers_dev = true
 preview_urls = false

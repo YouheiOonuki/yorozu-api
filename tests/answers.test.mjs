@@ -6,6 +6,7 @@
 // 計算の口は入力に日付を渡している。全部の口を同じ止めた時計で聞くので、入力に日付を持たない口が増えても同じ答えになる。
 // 既定は Worker の fetch を直接呼ぶ。API_BASE=http://… を付けると、本当の HTTP で聞く（wrangler dev で workerd を通す確かめ用）。
 //   その時は時計を止められないので、時計で変わる口（clock の印）は飛ばす。
+// 本文の「写した元の commit」（vendor/SOURCES.json の repos.*.commit）は、sha256 を取る前に同じ長さの 0 に置き換える（写し直しで答えが動かないように。Q-1584）
 // 答えを写し直す: ANSWERS_WRITE=1 node --test tests/answers.test.mjs（計算や写した lib を変えて、答えが変わるのが正しい時だけ）
 import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,6 +18,8 @@ import W from '../src/index.mjs';
 import { CALCS } from '../src/calcs.mjs';
 
 const FILE = join(dirname(fileURLToPath(import.meta.url)), 'answers.json');
+// 本文から外す値は SOURCES.json から読む（40 字の 16 進を全部、とはしない）
+const COMMITS = Object.values(JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'vendor', 'SOURCES.json'), 'utf8')).repos).map((x) => x.commit);
 const BASE = process.env.API_BASE ? process.env.API_BASE.replace(/\/$/, '') : null;
 const WRITE = process.env.ANSWERS_WRITE === '1';
 const NOW = Date.parse('2026-12-01T03:00:00Z');
@@ -82,6 +85,7 @@ async function ask({ method = 'GET', path, headers, body }) {
   const res = BASE ? await fetch(BASE + path, init) : await W.fetch(new Request('http://localhost' + path, init));
   let text = await res.text();
   if (BASE) text = text.replaceAll(BASE, 'http://localhost');
+  for (const h of COMMITS) text = text.replaceAll(h, '0'.repeat(h.length));
   const buf = Buffer.from(text, 'utf8');
   return { status: res.status, headers: Object.fromEntries(OWN.map((k) => [k, res.headers.get(k)])), bytes: buf.length, sha256: createHash('sha256').update(buf).digest('hex') };
 }

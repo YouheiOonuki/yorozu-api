@@ -216,7 +216,7 @@
   }
 
   var api = {
-    group: group, sorted: sorted, inRange: inRange, renderList: renderList, renderYearly: renderYearly, renderPending: renderPending, renderAll: renderAll,
+    esc: esc, group: group, sorted: sorted, inRange: inRange, renderList: renderList, renderYearly: renderYearly, renderPending: renderPending, renderAll: renderAll,
     buildIcs: buildIcs, calDesc: calDesc, fold: fold, icsText: icsText, nextDay: nextDay, byId: byId, filterCats: filterCats, nextItem: nextItem, isEnforced: isEnforced, daysBetween: daysBetween, monthsSince: monthsSince,
   };
   if (NODE) module.exports = api;

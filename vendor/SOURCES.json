@@ -1,11 +1,11 @@
 {
   "note": "vendor/ は tools/sync-lib.mjs がサイトのリポジトリから写したもの。手で直さない",
-  "synced_at": "2026-11-27",
+  "synced_at": "2026-12-02",
   "repos": {
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
       "ref": "main",
-      "commit": "f722c5d1abee7368be1c373a68e8067ec61f7c0a",
+      "commit": "8eb869dd7e535ebff0d4fd344f570a6eddc0733a",
       "files": {
         "lib/kogaku.js": "43e621d868bcf80330e57927929941308af148b0",
         "lib/kogaku-values.js": "86c59dd3659de00232c2831c60c895ac0b072107",
@@ -31,7 +31,7 @@
         "lib/pension-refund.js": "d0b846560e0f12d1ccb0a688182fc83fe7e9cec6",
         "lib/sokusan.js": "f92649bcdcf764cb2c74660fc8bffddf650e9cc5",
         "lib/dattai-values.js": "2f90b78bd890f7278bfc3092a15736522dbcc3d6",
-        "lib/kaitei.js": "0d64437d6debd209c00c05b1dbf57587664fed80",
+        "lib/kaitei.js": "dc0a55e703302f53fb5dff0b8350f2dcff0801dc",
         "lib/take-home.js": "f0488b1d647fc201223458e775cacc4450e7b37e",
         "lib/take-home-values.js": "d94df47d187d4a4043220dae2daa26e40b3ac4fb",
         "lib/yobosesshu.js": "02e82568841f81335eb737c5189a43fe0bbe4148",
@@ -41,7 +41,7 @@
     "gengo": {
       "url": "https://github.com/YouheiOonuki/gengo",
       "ref": "main",
-      "commit": "5d687cbfa98ff4af9d604b4e16ef75fc65df490b",
+      "commit": "3a1cd1ee3b65142477d6fd02272263bbba9c0738",
       "files": {
         "calc.js": "5fbf87d35556e2eeff0054413425a34f2447a6cd",
         "constants.js": "4008168a7e2c226b4f91e341873e7902b3744528",
@@ -52,9 +52,9 @@
     "gakko-keisan": {
       "url": "https://github.com/YouheiOonuki/gakko-keisan",
       "ref": "main",
-      "commit": "86e86f97a5fa64fb81f2f1a864bbd31d22ed2d90",
+      "commit": "ff6598a2f7e889d16f344a239a563b454f8ba1d8",
       "files": {
-        "lib/common.js": "df13245d768d7b4044e556a1972fd4fb945118b9",
+        "lib/common.js": "471112357c2ea7d40585a8ea87b351d2289e48e4",
         "lib/naishin.js": "9612e75a6ef760f4a14a8c7656ff1e36f71ec1cb",
         "lib/naishin-values.js": "adb2fe5c6c91806694721f6b0609ddb0964cca2d",
         "lib/shusseki.js": "476717a9d6bdc06303bea4210d200dd554e331b2",
@@ -67,7 +67,7 @@
     "loan-sim": {
       "url": "https://github.com/YouheiOonuki/loan-sim",
       "ref": "main",
-      "commit": "25f954ec612636957a10cda0307d2571e5e5c60c",
+      "commit": "cc5cdcf5c36996ea50a0a4c526253b2b4b74c07c",
       "files": {
         "calc.js": "b513a25070588bf08f69b1c90b641a07c3bcec31",
         "constants.js": "39806176025e25ba85da9fc406578d811b96ade4"
@@ -76,7 +76,7 @@
     "denki-dai": {
       "url": "https://github.com/YouheiOonuki/denki-dai",
       "ref": "main",
-      "commit": "16a3a48e42eb07737f2d7efe458d568d02be9db2",
+      "commit": "b7db8163a9594688da96503824b429a19ac0a961",
       "files": {
         "calc.js": "e4747ee857edb03eda4b339bd31f367037987499",
         "constants.js": "3bbafd0930873e1ebf4690987ede3c552627f9e8"
@@ -85,7 +85,7 @@
     "shaho-check": {
       "url": "https://github.com/YouheiOonuki/shaho-check",
       "ref": "main",
-      "commit": "6157cb515bb1321d8dacc606fdbe9c5cebe84a59",
+      "commit": "bdf6a036c8fc5af4bfa6fd2cb24ad321bacf0acb",
       "files": {
         "judge.js": "738933f34f11ca9ceea6e92ae8ae856f1a619490"
       }
@@ -93,7 +93,7 @@
     "hoshizora-night": {
       "url": "https://github.com/YouheiOonuki/hoshizora-night",
       "ref": "main",
-      "commit": "d0377c668928f1dfa3e78fc74b207147497df525",
+      "commit": "faaa2a549128c6b876b699adda2ba51b588e684b",
       "files": {
         "engine/astro.js": "b6c6aa9bafb6937864f9eee6d69ecaa9088eeb61",
         "engine/data.js": "81c073063a98748ada31926c98aae20980663536",

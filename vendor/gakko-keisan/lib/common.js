@@ -108,8 +108,11 @@
     });
   }
 
+  // HTML エスケープ（& < > " ' の 5 字）。画面の app.js が名前など人の入れた字を innerHTML に入れる前に使う
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
   var api = {
-    TOOL: TOOL, store: store, toShareHash: toShareHash, fromShareHash: fromShareHash,
+    TOOL: TOOL, store: store, esc: esc, toShareHash: toShareHash, fromShareHash: fromShareHash,
     backupFileName: backupFileName, buildBackup: buildBackup, parseBackup: parseBackup, wireFile: wireFile,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

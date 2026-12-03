@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "sync": "node tools/sync-lib.mjs",
-    "test": "node tools/sync-lib.mjs --check && node --test tests/*.test.mjs",
+    "test": "node tools/sync-lib.mjs --check && node --import ./tests/no-net.mjs --test tests/*.test.mjs",
     "dev": "wrangler dev",
     "deploy": "node tools/sync-lib.mjs --drift && node tools/sync-lib.mjs --check && node --test tests/*.test.mjs && wrangler deploy"
   },

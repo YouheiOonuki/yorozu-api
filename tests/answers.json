@@ -191,8 +191,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 8763,
-  "sha256": "cacb365ce75a69f69aab3adf79593ff4d84f7de65858dd757412f918bb00e3c5"
+  "bytes": 8960,
+  "sha256": "b70c0efd1b4eb127c0287b4a47d33d4f82ffd1624845cc5434fae5f8a68a6b1c"
  },
  "GET /v1/dattai": {
   "status": 200,
@@ -776,8 +776,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 17154,
-  "sha256": "db9508ff0e3c9db1b90d70fc610659a01464a412e3a7b946ae2ab16681403ef7"
+  "bytes": 17538,
+  "sha256": "599dcac087ebb0c43ce1655f073f0039de1de805f086c71dff4ca866c76767ec"
  },
  "MCP tools/call calc_pension_lump_sum_withdrawal": {
   "status": 200,

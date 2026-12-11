@@ -73,7 +73,7 @@
     osaka: {
       name: '大阪府', standard: 630000, standardUnit: 12030,
       types: ['zen', 'senshu', 'tsu'],   // 通信制は 1 単位あたりの授業料の学校だけ
-      url: 'https://www.pref.osaka.lg.jp/o180160/shigaku/shigakumushouka/shigaku_mushoka_r6.html',
+      url: 'https://www.pref.osaka.lg.jp/o180160/shigaku/shigakumushouka/shigaku_mushoka_r6.html', checked: '2026-12-11',
       list: 'https://www.pref.osaka.lg.jp/o180160/shigaku/shigakumushouka/suishinkou_koukou_r8.html',
     },
     kanagawa: {

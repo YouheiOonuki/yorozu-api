@@ -1,11 +1,11 @@
 {
   "note": "vendor/ は tools/sync-lib.mjs がサイトのリポジトリから写したもの。手で直さない",
-  "synced_at": "2026-12-10",
+  "synced_at": "2026-12-11",
   "repos": {
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
       "ref": "main",
-      "commit": "7ba7391c4902d59572df8732b26ce05b0ab4aef2",
+      "commit": "ce44a57dadf318ae62af441e33279ed8bf5a8909",
       "files": {
         "lib/kogaku.js": "43e621d868bcf80330e57927929941308af148b0",
         "lib/kogaku-values.js": "86c59dd3659de00232c2831c60c895ac0b072107",
@@ -21,13 +21,13 @@
         "lib/kyuyo-table-2025.js": "a1bd4aaae2a38c9f3af14243040fafd4de7abd10",
         "lib/kyuyo-table-2026.js": "15783b2621163da6c1711016d3c7fdd484df493a",
         "lib/juminzei.js": "d00647d804d493b3a4bdf62f210c652a01326dc2",
-        "lib/juminzei-values.js": "5cec2c25f8ba67ea26fbfbf5d258926d27747a7d",
+        "lib/juminzei-values.js": "cff9c16a0a4fe24ba6e3d936d4c3a579ec7c18b6",
         "lib/kaitei-values.js": "f94185bddce2ca13c7ee5e12eb600c7e90cb1076",
         "lib/ikukyu.js": "d9ec035b8df59bf1c2b940674f98e83a52484624",
         "lib/iryohi.js": "3f62fda4e4d5efdf4b87bbf17e522d41fd673cf9",
         "lib/iryohi-values.js": "dd4e2044a6a01fcfecd4168f37a8c3eb16bdf936",
         "lib/koko.js": "07a9214d8dff84d4b8155fb416cf39c9253b47a9",
-        "lib/koko-values.js": "fb90858c03871eaa8e9809b673ccf56b91932c51",
+        "lib/koko-values.js": "8b546e4c7e2539dc8bc1686ecf700cc7b55144ee",
         "lib/pension-refund.js": "d0b846560e0f12d1ccb0a688182fc83fe7e9cec6",
         "lib/sokusan.js": "f92649bcdcf764cb2c74660fc8bffddf650e9cc5",
         "lib/dattai-values.js": "2f90b78bd890f7278bfc3092a15736522dbcc3d6",
@@ -41,7 +41,7 @@
     "gengo": {
       "url": "https://github.com/YouheiOonuki/gengo",
       "ref": "main",
-      "commit": "9cd9269e35adc1ff0e56a77f3f13aad93cbda3fe",
+      "commit": "7b69555635d9ecf39bad7a951e71f3f74710e456",
       "files": {
         "calc.js": "5fbf87d35556e2eeff0054413425a34f2447a6cd",
         "constants.js": "4008168a7e2c226b4f91e341873e7902b3744528",
@@ -76,7 +76,7 @@
     "denki-dai": {
       "url": "https://github.com/YouheiOonuki/denki-dai",
       "ref": "main",
-      "commit": "4a2ca18ea8a49c28175e74778d3bacd0a60ab365",
+      "commit": "7ed63dfc08bfa0f9590d3d14a97359cd2a47a3a3",
       "files": {
         "calc.js": "e4747ee857edb03eda4b339bd31f367037987499",
         "constants.js": "778c83895923b7d1fb1b0a068d09b15dbc3fa5f8"

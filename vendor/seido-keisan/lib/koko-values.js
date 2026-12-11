@@ -20,7 +20,8 @@
     { key: 'gaisan', label: '文部科学省「令和9年度概算要求」高等学校等就学支援金等（2026-09-03 掲載）', url: MEXT + 'content/20260901-mxt_shuukyo03-100002595_7.pdf', where: '令和9年度も支給上限額 11万8800円（公立）・45万7200円（私立）・私立通信制 33万7200円のまま要求（予算は未成立）' },
     { key: 'tokyo', label: '東京都私学財団「令和8年度私立高等学校等授業料軽減助成金（都の制度）」、東京都生活文化局の同名のページ（更新 2026-08-06）', url: 'https://www.shigaku-tokyo.or.jp/parents_index/pa_jugyoryo/', where: '生徒と保護者が都内在住（都外の学校も対象、通信制は都認可のみ）、所得制限なし。就学支援金 45万7,200円＋助成金上限 4万3,800円＝最大 50万1,000円。在学校の授業料が上限。施設費・積立費は含まない。申請は 7 月（特別申請 1 月）、振込は 10・12・3 月。都認可通信制は就学支援金の上限まで（助成なし）。対象: 全日制・定時制・中等教育学校後期課程・特別支援学校高等部・高専 1〜3 年・専修学校高等課程' },
     { key: 'tokyoGai', label: '東京都私学財団「外国籍等生徒の学費支援（授業料軽減助成金 都の制度）」', url: 'https://www.shigaku-tokyo.or.jp/parents_index/pa_jugyoryo/shinshugakugai/', where: '新制度の対象外の生徒: 算定基準額 304,200円以上 新入生 501,000円・在校生 382,200円、154,500円以上304,200円未満 382,200円、154,500円未満 105,000円。国の支援と合わせて 50万1,000円・授業料の範囲内。算定基準額＝課税標準額×6%−調整控除相当額（1人 1,500円）' },
-    { key: 'osaka', label: '大阪府「令和8年度以降の授業料支援制度について」「よくある質問について」（どちらも更新 2026-09-11）', url: 'https://www.pref.osaka.lg.jp/o180160/shigaku/shigakumushouka/shigaku_mushoka_r6.html', where: '所得・子どもの人数の制限なし。生徒と保護者全員が府内在住、就学支援推進校（近畿2府4県）に在学。就学支援金と授業料支援補助金を合わせて標準授業料 年 63万円（通信制は 1 単位 12,030円）まで、超える分は学校が負担。対象は授業料と施設整備費等の経常的納付金。入学金・教科書代・修学旅行費は対象外。経過措置・新修学支援の所得判定は課税標準額×6%−調整控除（指定都市は 3/4）' },
+    { key: 'osaka', label: '大阪府「令和8年度以降の授業料支援制度について」（更新 2026-11-20）', url: 'https://www.pref.osaka.lg.jp/o180160/shigaku/shigakumushouka/shigaku_mushoka_r6.html', checked: '2026-12-11', where: '所得・子どもの人数の制限なし。生徒と保護者全員が府内在住、就学支援推進校に在学。就学支援金と授業料支援補助金を合わせて標準授業料 年 63万円（通信制は 1 単位 12,030円）まで、超える分は学校が負担。対象は授業料と施設整備費等の経常的納付金。入学金・教科書代・修学旅行費は対象外。経過措置・新修学支援の所得判定は課税標準額×6%−調整控除（指定都市は 3/4）' },
+    { key: 'osakaFaq', label: '大阪府「よくある質問について（私立高校生等への授業料支援）」（更新 2026-11-20）', url: 'https://www.pref.osaka.lg.jp/o180160/shigaku/shigakumushouka/mushoka_qa.html', checked: '2026-12-11', where: 'Q4: 就学支援金等と授業料支援補助金を授業料と相殺し、府内の対象校は授業料の納付が要らない。Q7: 対象は「就学支援推進校」の指定を受けた近畿2府4県の私立高校や専修学校高等課程等のみ。Q8: 1年を通して対象になるのは 4月1日に生徒と親権者全員が府内在住の場合。年度途中の転入は翌月から（1日の転入は当月から）' },
     { key: 'kanagawa', label: '神奈川県「学費補助金について」（更新 2026-04-20）', url: 'https://www.pref.kanagawa.jp/docs/v3e/jyosei/gakuhisien/gakuhihojyo.html', where: '「入学金・授業料を補助する制度です。 高等学校等就学支援金等 と併用できます。」／「神奈川県内に設置されている高等学校、中等教育学校(後期課程)及び専修学校高等課程が対象です。」／「入学金・授業料補助額は、 下記リーフレット等 をご確認ください。」' },
     { key: 'kanagawaPdf', label: '神奈川県 令和8年度 私立高等学校等学費支援リーフレット（PDF）', url: 'https://www.pref.kanagawa.jp/documents/8836/r8leaflet.pdf', where: '生徒・保護者とも県内在住、県内の私立高校・中等教育学校後期課程・専修学校高等課程（通信制は本部校が県内）。授業料補助 年 22,800円（通信制 142,800円）、所得区分によらない。就学支援金と合わせて最大 480,000円。入学金補助は所得区分で 212,000円／100,000円（令和8年4月以降の入学）。上限が授業料を超える分は出ない' },
     { key: 'saitama', label: '埼玉県「私立学校の父母負担軽減について（令和8年度）」', url: 'https://www.pref.saitama.lg.jp/a0204/fubofutan2.html', where: '「私立学校の父母負担軽減について（令和8年度）」／「「補助対象となる世帯の目安年収」 及び 「補助額試算表」 を更新しました。」' },
@@ -72,7 +73,7 @@
     osaka: {
       name: '大阪府', standard: 630000, standardUnit: 12030,
       types: ['zen', 'senshu', 'tsu'],   // 通信制は 1 単位あたりの授業料の学校だけ
-      url: 'https://www.pref.osaka.lg.jp/o180160/shigaku/shigakumushouka/shigaku_mushoka_r6.html',
+      url: 'https://www.pref.osaka.lg.jp/o180160/shigaku/shigakumushouka/shigaku_mushoka_r6.html', checked: '2026-12-11',
       list: 'https://www.pref.osaka.lg.jp/o180160/shigaku/shigakumushouka/suishinkou_koukou_r8.html',
     },
     kanagawa: {

@@ -73,7 +73,7 @@ npm test
 1. GitHub に `YouheiOonuki/yorozu-api` を作り、このフォルダを push する
 2. Cloudflare のアカウントに spending limit が置いてあるか確かめる（アカウントは Workers Paid。含まれる量を超えた分は課金される）
 3. 手元で `npm install` → `npx wrangler login`（ブラウザで Cloudflare に許可）→ `npm run deploy`（テストが通ったときだけデプロイ）
-   - `npm run deploy` は頭で `node tools/sync-lib.mjs --drift` を回し、写した lib が元のリポジトリの main より古ければ止まる（終了コード 1）。`node tools/sync-lib.mjs` で写し直し、`npm test` を通してからもう一度
+   - `npm run deploy` は `scripts/deploy.ps1`（PowerShell 7）を呼ぶ。頭で `node tools/sync-lib.mjs --drift` を回し、写した lib が元のリポジトリの main より古ければ止まる（終了コード 1）。`node tools/sync-lib.mjs` で写し直し、`npm test` を通してからもう一度。デプロイが通った後に、手元の記録（`%LOCALAPPDATA%\yorozu-deploy\unit-deploys.json` の yorozu-api の行。配った commit・時刻・vendor/ に写した元の sha256。書くのは隣の yorozu-plans の `tools/deploy/record-deploy.mjs`）を書く。`-DryRun` は上げず、記録も書かない（`pwsh scripts/deploy.ps1 -DryRun`）
    - ダッシュボードから行うなら: Workers & Pages → Create → Import a repository → `yorozu-api` を選ぶ（Build command は空、Deploy command は `npx wrangler deploy`）。この道は `npm run deploy` を通らないので、写しが元のリポジトリより古くても止まりません。
 4. 出てきた URL（`https://yorozu-api.<サブドメイン>.workers.dev`）で `API_BASE=… node --test tests/acceptance.test.mjs` を 1 回
 5. Claude（設定 → コネクタ → カスタムコネクタを追加 → URL に `…/mcp`）か ChatGPT（開発者モードのコネクタ）から 1 回呼び、`calc_high_cost_medical_expense`（period r8・cat u・医療費 100 万円・3 割）が 92,940 円を返すことを見る

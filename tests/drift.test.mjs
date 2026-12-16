@@ -122,12 +122,14 @@ test('--drift: 写した後に元の main を 1 文字変えると終了コー�
   assert.equal(r.stdout.split('\n').filter((l) => l.startsWith('警告: ')).length, 1);
 });
 
-test('package.json の deploy: --drift を wrangler deploy より前に持つ。test には持たない', () => {
+test('deploy の台本（scripts/deploy.ps1。npm run deploy が呼ぶ）: --drift を wrangler deploy より前に持ち、失敗で止める。test には持たない', () => {
   const { scripts } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-  const steps = scripts.deploy.split('&&').map((s) => s.trim());
-  const d = steps.indexOf('node tools/sync-lib.mjs --drift');
-  const w = steps.findIndex((s) => s.startsWith('wrangler deploy'));
-  assert.ok(d >= 0, scripts.deploy);
-  assert.ok(w > d, scripts.deploy);
+  const ps = readFileSync(join(root, 'scripts', 'deploy.ps1'), 'utf8');
+  const d = ps.indexOf('node tools/sync-lib.mjs --drift');
+  const w = ps.indexOf("'deploy'");
+  assert.ok(d >= 0, 'deploy.ps1 に --drift が無い');
+  assert.ok(w > d, 'wrangler deploy が --drift より前');
+  assert.match(ps.slice(d, w), /\$LASTEXITCODE -ne 0\) \{ throw/, '--drift の終了コードで止めていない');
+  assert.match(scripts.deploy, /scripts\/deploy\.ps1/, scripts.deploy);
   assert.ok(!scripts.test.includes('--drift'), scripts.test);
 });

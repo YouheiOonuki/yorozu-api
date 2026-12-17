@@ -98,6 +98,14 @@
     return { amount: Math.min(fee, capY), cap: capY, rule: '授業料と支給限度額 ' + yen(capY) + '（月 ' + yen(V.MONTHLY[d.setchi][d.type]) + ' × 12）の少ないほう' };
   }
 
+  // --- 上乗せの値を持たない道府県を選んだ時の 1 行（Q-2113） ---
+  // 新制度の対象（status 'shin'）は国の就学支援金に所得制限が無いので、そう書く。対象外（'gai'）は所得で額が変わるので前の字のまま
+  function otherPrefMsg(d) {
+    var tail = '都道府県の窓口は文部科学省の問合せ先の一覧（下の「このツールで計算しないこと」）から。';
+    if (d.status === 'gai') return d.pref + 'の上乗せは、このツールでは計算しません。' + tail;
+    return d.pref + 'に住んでいても、国の就学支援金は同じ額で、所得制限はありません。' + d.pref + 'の上乗せは計算に入れていません。窓口は文部科学省の問合せ先の一覧（下の「このツールで計算しないこと」）から。';
+  }
+
   // --- 都道府県の上乗せ（1 年分） ---
   // 戻り値 { status, add, school, covered, rule }。status: ok / none（未選択）/ other（未対応の道府県）/ public / notype / notcalc / nosuishin / outside
   function pref(d, fee, nat, units, supported) {
@@ -253,7 +261,7 @@
 
   var api = {
     TOOL_ID: TOOL_ID, FILE_VERSION: FILE_VERSION, TYPES: TYPES, UNIT_TYPES: UNIT_TYPES, TYPE_LABEL: TYPE_LABEL, SETCHI_LABEL: SETCHI_LABEL,
-    normalizeInput: normalizeInput, annualFee: annualFee, kuni: kuni, pref: pref, calc: calc, supportYears: supportYears,
+    normalizeInput: normalizeInput, annualFee: annualFee, kuni: kuni, pref: pref, calc: calc, supportYears: supportYears, otherPrefMsg: otherPrefMsg,
     toExportFile: toExportFile, fromExportFile: fromExportFile, yen: yen,
   };
   if (NODE) module.exports = api;

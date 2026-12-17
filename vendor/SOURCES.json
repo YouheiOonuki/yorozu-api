@@ -1,11 +1,11 @@
 {
   "note": "vendor/ は tools/sync-lib.mjs がサイトのリポジトリから写したもの。手で直さない",
-  "synced_at": "2026-12-16",
+  "synced_at": "2026-12-17",
   "repos": {
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
       "ref": "main",
-      "commit": "8e12e9cfd38f80d51e3fc4d549ac31e1e033162f",
+      "commit": "dd24d1e8b3aceaea9c255c71baf74a2266d98a4d",
       "files": {
         "lib/kogaku.js": "43e621d868bcf80330e57927929941308af148b0",
         "lib/kogaku-values.js": "86c59dd3659de00232c2831c60c895ac0b072107",
@@ -15,7 +15,7 @@
         "lib/shienkin-values.js": "34223ff2309866eafc158193395e7d8d985a0882",
         "lib/ikukyu-values.js": "41cedfc8064382ab0a9327c5960970948ec7e334",
         "lib/invoice.js": "64cabc7e76e60939fcff3d6bddcb4bd71e7c048e",
-        "lib/invoice-values.js": "38ef70dce681f0117762ce0fb2027dee9802ce99",
+        "lib/invoice-values.js": "62d7f77cdec20b8adf5d6ffd804d5e3a9cfe739f",
         "lib/nenmatsu.js": "c4bdc8e29d4f2d088b7a6c345175ef787c26b164",
         "lib/tax2026.js": "3d49fd1d1e68362d59efa625273a2687acb47aaf",
         "lib/kyuyo-table-2025.js": "a1bd4aaae2a38c9f3af14243040fafd4de7abd10",
@@ -26,7 +26,7 @@
         "lib/ikukyu.js": "d9ec035b8df59bf1c2b940674f98e83a52484624",
         "lib/iryohi.js": "3f62fda4e4d5efdf4b87bbf17e522d41fd673cf9",
         "lib/iryohi-values.js": "dd4e2044a6a01fcfecd4168f37a8c3eb16bdf936",
-        "lib/koko.js": "07a9214d8dff84d4b8155fb416cf39c9253b47a9",
+        "lib/koko.js": "68669f833c8c94e2bb5b0045564b3f8753438a8e",
         "lib/koko-values.js": "8b546e4c7e2539dc8bc1686ecf700cc7b55144ee",
         "lib/pension-refund.js": "d0b846560e0f12d1ccb0a688182fc83fe7e9cec6",
         "lib/sokusan.js": "f92649bcdcf764cb2c74660fc8bffddf650e9cc5",

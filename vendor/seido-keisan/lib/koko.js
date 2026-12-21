@@ -247,6 +247,22 @@
     return res;
   }
 
+  // --- お金の流れ（Q-2207）: 答えの所に出す、国と都府県の支援が誰に・いつ払われるかの字（V.PAY） ---
+  // 国の支援が 0 でない時に国の 1 行。都府県は、その都府県の支援が額に入った時だけ（東京都は新制度の対象の時だけ。対象外の生徒の払い方は確かめていない）
+  function payLines(r) {
+    if (!r || !r.ready) return [];
+    var out = [], f = r.first, p = f.pref || {}, d = r.input;
+    if (f.kuni.amount > 0) out.push(V.PAY.kuni.text);
+    if (p.status !== 'ok') return out;
+    var k = p.key;
+    if (k === 'tokyo' && d.status === 'shin' && r.sum.pref > 0) out.push(V.PAY.tokyo.text);
+    else if (k === 'osaka') out.push(V.PAY.osaka.text);
+    else if (k === 'kanagawa' && r.sum.pref > 0) out.push(V.PAY.kanagawa.text);
+    else if (k === 'saitama' && d.saitamaKubun !== 'none') out.push(V.PAY.saitama.text);
+    else if (k === 'hyogo' && p.nyugakuCap > 0) out.push(V.PAY.hyogo.text);
+    return out;
+  }
+
   // --- ファイルへの書き出し・読み込み（D31） ---
   function toExportFile(data, now) {
     return { tool: TOOL_ID, version: FILE_VERSION, exportedAt: (now || new Date()).toISOString(), data: normalizeInput(data) };
@@ -261,7 +277,7 @@
 
   var api = {
     TOOL_ID: TOOL_ID, FILE_VERSION: FILE_VERSION, TYPES: TYPES, UNIT_TYPES: UNIT_TYPES, TYPE_LABEL: TYPE_LABEL, SETCHI_LABEL: SETCHI_LABEL,
-    normalizeInput: normalizeInput, annualFee: annualFee, kuni: kuni, pref: pref, calc: calc, supportYears: supportYears, otherPrefMsg: otherPrefMsg,
+    normalizeInput: normalizeInput, annualFee: annualFee, kuni: kuni, pref: pref, calc: calc, payLines: payLines, supportYears: supportYears, otherPrefMsg: otherPrefMsg,
     toExportFile: toExportFile, fromExportFile: fromExportFile, yen: yen,
   };
   if (NODE) module.exports = api;

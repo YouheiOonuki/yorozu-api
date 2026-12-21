@@ -244,7 +244,8 @@
   // 住民税の基礎控除（314条の2 第2項）
   function kisoKojo(goukei, nendo) { return band(JV.nendo[nendo].kiso, goukei, 0); }
   // 合計所得金額と所得控除の合計（住民税の額）から、標準税率の所得割を出す（医療費控除の計算が使う）。
-  // opts: { n: 同一生計配偶者＋扶養親族の人数（既定 0）, diffSum: 人的控除の差の合計（既定 基礎控除の差 5万円） }
+  // opts: { n: 同一生計配偶者＋扶養親族の人数（既定 0）, diffSum: 人的控除の差の合計（既定 基礎控除の差 5万円）,
+  //         honnin: 本人が障害者・未成年者・寡婦・ひとり親のどれか（既定 false。合計所得金額が非課税の線以下なら非課税） }
   function shotokuwari(goukei, kojo, nendo, opts) {
     var o = opts || {}, y = JV.nendo[nendo];
     var taxable = Math.max(0, Math.floor((goukei - kojo) / 1000) * 1000);
@@ -252,8 +253,9 @@
     var prefRaw = mulRate(taxable, std.pref), cityRaw = mulRate(taxable, std.city);
     var ch = choseiOf(goukei, taxable, o.diffSum === undefined ? y.chosei.base : o.diffSum, prefRaw, cityRaw, 'normal', nendo);
     var sLimit = shotokuwariLimit(o.n || 0, nendo);
-    var w = wariOf(goukei, sLimit, prefRaw - ch.pref, cityRaw - ch.city, null);
-    return { taxable: taxable, raw: prefRaw + cityRaw, chosei: ch.pref + ch.city, sLimit: sLimit, hikazei: w.hikazei, gen: w.gen, wari: w.wari };
+    var special = !!o.honnin && goukei <= y.hikazei.tokubetsu;
+    var w = wariOf(goukei, sLimit, prefRaw - ch.pref, cityRaw - ch.city, special);
+    return { taxable: taxable, raw: prefRaw + cityRaw, chosei: ch.pref + ch.city, sLimit: sLimit, honninLimit: y.hikazei.tokubetsu, special: special, hikazei: w.hikazei, gen: w.gen, wari: w.wari };
   }
 
 

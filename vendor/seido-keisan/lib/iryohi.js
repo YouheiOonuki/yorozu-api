@@ -18,6 +18,7 @@
   var TAX = NODE ? require('./tax2026.js') : root.TaxValues;
   var N = NODE ? require('./nenmatsu.js') : root.Nenmatsu;
   var J = NODE ? require('./juminzei.js') : root.Juminzei;
+  var JV = NODE ? require('./juminzei-values.js') : root.JuminzeiValues;
 
   var TOOL_ID = 'seido-keisan-iryohi';
   var FILE_VERSION = 1;
@@ -201,11 +202,21 @@
     if (d.jumin) {
       var nendo = Y + 1;
       var jKiso = J.kisoKojo(shotoku, nendo);
-      var gap = Math.max(0, N.kisoKojo(shotoku, Y) - jKiso);
-      var jKojo = kojoTotal === null ? jKiso : Math.max(jKiso, kojoTotal - gap);
+      var jy = JV.nendo[nendo];
+      var kisoGap = Math.max(0, N.kisoKojo(shotoku, Y) - jKiso);
+      // 寡婦（本人の合計所得金額 500万円以下）: 入れた所得控除の合計から、所得税の寡婦控除と住民税の寡婦控除の差も引き、
+      // 調整控除の人的控除の差に寡婦の分を足す（地方税法 314条の2 第1項8号・37条1号イ）。
+      // ひとり親の父／母、障害者の一般／特別は欄が無いので持たない（D1886）
+      var kafuOk = d.honnin === 'kafu' && shotoku <= jy.kafuIncomeLimit;
+      var kafuGap = kafuOk && d.kojo !== null ? Math.max(0, TAX.years[Y].kafu - jy.kafu) : 0;
+      var gap = kisoGap + kafuGap;
+      var jKojoOf = function (g) { return kojoTotal === null ? jKiso : Math.max(jKiso, kojoTotal - g); };
+      var jKojo = jKojoOf(gap);
+      // honnin: 本人の区分を当てるか（false は区分なしの答え。欄を出すかの比べに使う）
       var wariAt = function (n, honnin) {
-        var o = { n: n, honnin: honnin };
-        var a = J.shotokuwari(shotoku, jKojo, nendo, o), b = J.shotokuwari(shotoku, jKojo + kojo, nendo, o);
+        var jk = honnin ? jKojo : jKojoOf(kisoGap);
+        var o = { n: n, honnin: honnin, diffSum: jy.chosei.base + (honnin && kafuOk ? jy.chosei.diff.kafu : 0) };
+        var a = J.shotokuwari(shotoku, jk, nendo, o), b = J.shotokuwari(shotoku, jk + kojo, nendo, o);
         return { before: a, after: b, gen: a.wari - b.wari };
       };
       var at = wariAt(d.ninzu, d.honnin !== 'none'), w0 = at.before, w1 = at.after;
@@ -217,7 +228,8 @@
       juminWari = { before: w0, after: w1, kojo: jKojo };
       push('jkojo', '住民税の所得控除（医療費控除の前）', jKojo, kojoTotal === null
         ? '見積もり: 住民税の基礎控除だけ（所得控除の合計を入れると、そこから出します）'
-        : '見積もり: 所得控除の合計 ' + yen(kojoTotal) + ' − 基礎控除の差 ' + yen(gap) + '（所得税 ' + yen(gap + jKiso) + '・住民税 ' + yen(jKiso) + '）');
+        : '見積もり: 所得控除の合計 ' + yen(kojoTotal) + ' − 基礎控除の差 ' + yen(kisoGap) + '（所得税 ' + yen(kisoGap + jKiso) + '・住民税 ' + yen(jKiso) + '）'
+          + (kafuGap ? ' − 寡婦控除の差 ' + yen(kafuGap) + '（所得税 ' + yen(TAX.years[Y].kafu) + '・住民税 ' + yen(jy.kafu) + '）' : ''));
       push('jwari0', '住民税の所得割（医療費控除の前）', w0.wari, w0.special
         ? '本人が' + HONNIN_LABEL[d.honnin] + 'で、合計所得金額 ' + yen(shotoku) + ' が ' + yen(w0.honninLimit) + ' 以下のため非課税'
         : w0.hikazei

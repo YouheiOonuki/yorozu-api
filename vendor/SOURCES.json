@@ -60,8 +60,7 @@
         "lib/shusseki.js": "476717a9d6bdc06303bea4210d200dd554e331b2",
         "lib/shusseki-values.js": "ebaff1d103935978519fdcb66020683f8ee49c66",
         "lib/atonannichi.js": "e167138ca3c50a5133f5e426d7b358ea55a3b845",
-        "lib/atonannichi-values.js": "2ed5bef8b77e1164c22e2f94c436c90cd6a9ee8f",
-        "lib/hensachi.js": "ec3609fe54f2fa61119d96b245d9fb3e3b826540"
+        "lib/atonannichi-values.js": "2ed5bef8b77e1164c22e2f94c436c90cd6a9ee8f"
       }
     },
     "loan-sim": {

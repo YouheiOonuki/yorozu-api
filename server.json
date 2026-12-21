@@ -22,7 +22,6 @@
         "calc_childhood_vaccination_schedule",
         "calc_consumption_tax_after_20pct_rule",
         "calc_days_until",
-        "calc_deviation_score",
         "calc_high_cost_medical_expense",
         "calc_high_school_naishin",
         "calc_high_school_tuition_support",

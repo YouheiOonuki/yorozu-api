@@ -1,4 +1,4 @@
-// K150（yorozu-plans ROADMAP 7.69.1・企画書 93）: gakko-keisan（内申点・出席日数・あと何日・偏差値）。
+// K150（yorozu-plans ROADMAP 7.69.1・企画書 93）: gakko-keisan（内申点・出席日数・あと何日）。
 // 形は calcs.mjs の CALCS と同じ（name・tool・page・title・description（日英）・params・required・run(input)・meta(input)）。
 // 計算は vendor/ に写したサイトの lib の関数を呼ぶだけ（写さない・手で直さない。tools/sync-lib.mjs の FILES）
 import Naishin from '../vendor/gakko-keisan/lib/naishin.js';
@@ -7,7 +7,6 @@ import Shusseki from '../vendor/gakko-keisan/lib/shusseki.js';
 import ShussekiV from '../vendor/gakko-keisan/lib/shusseki-values.js';
 import Atonannichi from '../vendor/gakko-keisan/lib/atonannichi.js';
 import AtonannichiV from '../vendor/gakko-keisan/lib/atonannichi-values.js';
-import Hensachi from '../vendor/gakko-keisan/lib/hensachi.js';
 import { SITE, src, lib, todayJst } from './calc-util.mjs';
 
 const bad = (error, message) => ({ ok: false, error, message });
@@ -106,30 +105,5 @@ export const CALCS_GAKKO = [
       return out;
     },
     meta() { return { source: named(AtonannichiV.SOURCES), checked: AtonannichiV.CHECKED, lib: lib('gakko-keisan', ['lib/atonannichi.js', 'lib/atonannichi-values.js']) }; },
-  },
-  {
-    name: 'hensachi', tool: 'calc_deviation_score', page: SITE + 'gakko-keisan/hensachi/',
-    title: '偏差値（点数・平均点・標準偏差から）',
-    description: {
-      ja: '点数・平均点・標準偏差から偏差値（50＋10×（点数−平均点）÷標準偏差）を計算します。人数を入れると、点数が正規分布に従うと仮定した上位の割合と順位の目安も返します。実際の分布とはずれます。',
-      en: 'The deviation score (50 + 10 x (score - mean) / standard deviation) from a score, the mean and the standard deviation. With the number of test takers it also gives the share above you and a rank estimate, assuming the scores follow a normal distribution; real distributions differ.',
-    },
-    params: { score: '点数', mean: '平均点', sd: '標準偏差（0 より大きい）', n: '受けた人数（任意。順位の目安を出す）' },
-    required: ['score', 'mean', 'sd'],
-    run(input) {
-      for (const k of ['score', 'mean']) if (!has(input[k]) || !isFinite(Number(input[k]))) return bad(k, k + ' は数で入れてください');
-      if (!has(input.sd) || !(Number(input.sd) > 0)) return bad('sd', 'sd（標準偏差）は 0 より大きい数で入れてください');
-      const t = Hensachi.hensachi(input.score, input.mean, input.sd);
-      const out = { hensachi: t, upperShare: Hensachi.upperShare(t) };
-      if (has(input.n)) {
-        const rank = Hensachi.rankEstimate(t, input.n);
-        if (rank === null) return bad('n', 'n（人数）は 1 以上の数で入れてください');
-        out.n = Math.floor(Number(input.n));
-        out.rankEstimate = rank;
-      }
-      return out;
-    },
-    // 値ファイルが無い（式だけ）。出典は式を説明した元のページ、確認日は無し
-    meta() { return { source: [{ label: '偏差値の式（元のページの解説）', url: SITE + 'gakko-keisan/hensachi/guide.html' }], checked: null, lib: lib('gakko-keisan', ['lib/hensachi.js']) }; },
   },
 ];

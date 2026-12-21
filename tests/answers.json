@@ -9,8 +9,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 39727,
-  "sha256": "d83e594b8535816a315c0806edb4ed5416caeb108e9c193680307adf092134a3"
+  "bytes": 38557,
+  "sha256": "eebb71a6d44032a1085b578fabdb267effc5cda91bf02a03ff3f3b72ddd7897a"
  },
  "GET /v1": {
   "status": 200,
@@ -22,8 +22,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 39727,
-  "sha256": "d83e594b8535816a315c0806edb4ed5416caeb108e9c193680307adf092134a3"
+  "bytes": 38557,
+  "sha256": "eebb71a6d44032a1085b578fabdb267effc5cda91bf02a03ff3f3b72ddd7897a"
  },
  "GET /v1/": {
   "status": 200,
@@ -35,8 +35,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 39727,
-  "sha256": "d83e594b8535816a315c0806edb4ed5416caeb108e9c193680307adf092134a3"
+  "bytes": 38557,
+  "sha256": "eebb71a6d44032a1085b578fabdb267effc5cda91bf02a03ff3f3b72ddd7897a"
  },
  "GET /v1/nenmatsu": {
   "status": 200,
@@ -284,19 +284,6 @@
   },
   "bytes": 1533,
   "sha256": "f5847e360f8267d171b35cbd73f6e3f09a4484b201a58178f6748d471bd3927f"
- },
- "GET /v1/hensachi": {
-  "status": 200,
-  "headers": {
-   "content-type": "application/json; charset=utf-8",
-   "access-control-allow-origin": "*",
-   "access-control-allow-methods": "GET, POST, OPTIONS",
-   "access-control-allow-headers": "content-type, mcp-protocol-version, mcp-session-id",
-   "cache-control": "no-store",
-   "x-content-type-options": "nosniff"
-  },
-  "bytes": 1238,
-  "sha256": "98d20ce746ea985a643d3259c7389733bfadc2856fe3a6891436b4487d4b631a"
  },
  "GET /v1/loan": {
   "status": 200,
@@ -620,8 +607,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 63750,
-  "sha256": "45ecd3c52c84382e66815414e512536c98a15f729f51c3650a60b56b15ab4144"
+  "bytes": 62131,
+  "sha256": "f39693af9e5b5b0570fd8c565a06ba864437c9e14c5b01d525d0d87f0ecf8bb0"
  },
  "MCP tools/call calc_year_end_tax_adjustment": {
   "status": 200,
@@ -870,19 +857,6 @@
   "bytes": 3225,
   "sha256": "ed900af7836423ac2d4f252abd24c68aa6805ccc64bc37de250cee3c0163e2e6"
  },
- "MCP tools/call calc_deviation_score": {
-  "status": 200,
-  "headers": {
-   "content-type": "application/json; charset=utf-8",
-   "access-control-allow-origin": "*",
-   "access-control-allow-methods": "GET, POST, OPTIONS",
-   "access-control-allow-headers": "content-type, mcp-protocol-version, mcp-session-id",
-   "cache-control": "no-store",
-   "x-content-type-options": "nosniff"
-  },
-  "bytes": 2640,
-  "sha256": "2365dd8eed4719e11f0eb6343abefe1b82509b3c0d3609b54dd4ed1ac8770e05"
- },
  "MCP tools/call calc_mortgage_repayment": {
   "status": 200,
   "headers": {
@@ -894,7 +868,7 @@
    "x-content-type-options": "nosniff"
   },
   "bytes": 5080,
-  "sha256": "d9b1010c5a692cfe53f05f2b411c828c9e1ef871270bc18afdd60d835ccc95e7"
+  "sha256": "f1e19f98cf7e73963b456f090065a2526884b9eeee6afb199133d8b3b74572a6"
  },
  "MCP tools/call calc_appliance_electricity_cost": {
   "status": 200,
@@ -907,7 +881,7 @@
    "x-content-type-options": "nosniff"
   },
   "bytes": 3434,
-  "sha256": "ed01b43992ba4f24126481a1b3971af62ba24a183c7fe5c56a46fda0055814bc"
+  "sha256": "3af3afea7ebec49b3ecbd3b5952793ddccf8dc017af61d570c356c18202a8e52"
  },
  "MCP tools/call calc_appliance_replacement_saving": {
   "status": 200,
@@ -920,7 +894,7 @@
    "x-content-type-options": "nosniff"
   },
   "bytes": 2977,
-  "sha256": "be2d66091a5bea0199ca1bb4ea9d34a4ea47297d57479d62e1d7d978bd21832f"
+  "sha256": "468b61b26a1332f7332112dbd0819d51fe1846d58cde20eee3e7134277bd3669"
  },
  "MCP tools/call calc_social_insurance_eligibility": {
   "status": 200,
@@ -933,7 +907,7 @@
    "x-content-type-options": "nosniff"
   },
   "bytes": 6392,
-  "sha256": "5539691c4974c7baee659c80006619c9773b4b965e95a70a9fe10fc013368e17"
+  "sha256": "ccd6e42423a694da6519b84f897d420e151a43895126426c82397e8dff7ec003"
  },
  "MCP tools/call list_high_cost_medical_categories": {
   "status": 200,
@@ -946,7 +920,7 @@
    "x-content-type-options": "nosniff"
   },
   "bytes": 12210,
-  "sha256": "8a7905f9cc8a41fa187485e3545c170d30edc1473805d93908ca4f4a72abb236"
+  "sha256": "2e7950409165fde5eb11b6e8c223bd720f49a51d6006cf5a5a7ad40f053ee9c2"
  },
  "MCP tools/call 知らない道具": {
   "status": 200,
@@ -959,7 +933,7 @@
    "x-content-type-options": "nosniff"
   },
   "bytes": 109,
-  "sha256": "a793d148bc983de3e05aaf154e06c4c20cd3757cb4e90a60eb852e8061e564cd"
+  "sha256": "04646c720dd247691e3e063fc1c4835b0610c5c8e61fb8d56bb6c649252c19ed"
  },
  "MCP 知らないメソッド": {
   "status": 200,
@@ -972,7 +946,7 @@
    "x-content-type-options": "nosniff"
   },
   "bytes": 107,
-  "sha256": "e59f664a48b7e006a40113f54dddf5aaf41f7b6062209c95cc5a8d939c53eeeb"
+  "sha256": "bdafad0b11c7406642b006a70db839ac2db2f73b80e6c8f97f3d27e41eaea25b"
  },
  "MCP 通知": {
   "status": 202,

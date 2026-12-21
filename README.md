@@ -45,7 +45,6 @@
 | `/v1/naishin` | `calc_high_school_naishin` | 内申点（公立高校入試の調査書点・総合点） |
 | `/v1/shusseki` | `calc_attendance_limit` | 出席日数（休める上限と残り） |
 | `/v1/atonannichi` | `calc_days_until` | ○○まであと何日（日数・毎年の日・期間の残り） |
-| `/v1/hensachi` | `calc_deviation_score` | 偏差値（点数・平均点・標準偏差から） |
 | `/v1/loan` | `calc_mortgage_repayment` | 住宅ローンの返済（毎月の返済額・利息の総額・完済まで） |
 | `/v1/denki` | `calc_appliance_electricity_cost` | 家電の電気代（1 か月・1 年の電力量と金額） |
 | `/v1/denki-kaikae` | `calc_appliance_replacement_saving` | 家電の買い替え（年間の電気代の差と、元が取れる年数） |

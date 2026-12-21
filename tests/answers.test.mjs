@@ -34,7 +34,7 @@ const SAMPLES = {
   ikukyu: 'role=father&wage6=1800000&dueDate=2027-01-10&leaveStart=2027-01-10&leaveEnd=2027-06-30',
   iryohi: 'hiyo=500000&hoten=200000&mode=kyuyo&income=7140000&kojo=3269196', koko: 'setchi=shiritsu&type=zen&fee=480000&pref=' + encodeURIComponent('千葉県'),
   dattai: 'ep.months=30&ep.last=2026-08&ep.avg=300000', kaitei: 'date=2026-09-25', 'take-home': 'amount=300000', yobosesshu: 'birth=2026-05-10&today=2026-10-03',
-  naishin: 'pref=tokyo&' + G4, shusseki: 'total=70&ratio=' + encodeURIComponent('2/3') + '&absent=10', atonannichi: 'date=2026-12-25&today=2026-09-25', hensachi: 'score=70&mean=60&sd=10',
+  naishin: 'pref=tokyo&' + G4, shusseki: 'total=70&ratio=' + encodeURIComponent('2/3') + '&absent=10', atonannichi: 'date=2026-12-25&today=2026-09-25',
   loan: 'principal=30000000&years=35&rate=1.0', denki: 'items.0.method=wh&items.0.watt=1000&items.0.hours=1&items.0.days=30',
   shaho: 'weeklyHours=25&employer=' + encodeURIComponent('51+') + '&date=2026-10-01',
   'denki-kaikae': 'method=wh&oldWatt=1000&newWatt=500&hours=1&days=30&price=18600',

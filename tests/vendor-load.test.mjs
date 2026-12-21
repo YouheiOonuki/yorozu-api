@@ -23,7 +23,7 @@ test('一覧の lib が require する相手は、全部一覧に在る', () => 
       assert.ok(list.includes('lib/' + m[1]), `${f} が読む ${m[1]} が一覧に無い`);
     }
   }
-  assert.equal(n, 28, 'require の数');   // 数えた数（写した時点で 28。0 件で通らないように）
+  assert.equal(n, 29, 'require の数');   // 数えた数（写した時点で 29。0 件で通らないように）
 });
 
 test('一覧の lib が読むグローバル（root.X）は、全部一覧のどれかが定める', () => {

@@ -51,7 +51,7 @@
     kuriageMax: 60,               // 60歳から
 
     zairo: { base: 650000, fiscalYear: '令和8年度', from: '2026-04', prevBase: 510000 },   // 支給停止調整額（毎年度改定）
-    // 老齢基礎年金の満額（月額・1人分）。年金の繰上げ・繰下げの計算では画面の例に、人生の数字を1枚に（/seido-keisan/lifeplan/）では65歳からの額に使う
+    // 老齢基礎年金の満額（月額・1人分）。年金の繰上げ・繰下げの計算の画面の例に使う
     mangaku: { monthly: 70608, monthlyOld: 70408, fiscalYear: '令和8年度', oldBornBy: '1956-04-01',
       source: '日本年金機構「令和8年4月分からの年金額等について」（更新 2026年4月1日）', url: JPS + 'oshirase/taisetu/kojin/2026/202604/0401.html', checked: '2026-11-11' },   // 原文: 昭和31年4月2日以後生まれ 70,608円（令和7年度 69,308円）、昭和31年4月1日以前生まれ 70,408円
     TOKUBETSU: TOKUBETSU,

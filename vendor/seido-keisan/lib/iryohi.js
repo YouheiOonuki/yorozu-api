@@ -5,8 +5,9 @@
 //   セルフメディケーション = （対象医薬品の購入費 − 補てん額）− 1万2千円（最高8万8千円）。どちらか一方だけ
 // 戻る所得税は「控除を入れる前の税額 − 入れた後の税額」（どちらも 102.1% 込み）。
 //   給与だけの人は、年末調整どおりに源泉徴収されている前提で、前の税額を年調年税額（100円未満切り捨て）とする
-// 住民税の減額は 控除額 × 10%（所得割の標準税率）の目安。
-// 値は lib/iryohi-values.js、給与所得の表・基礎控除は lib/tax2026.js と lib/nenmatsu.js を使う。DOM や localStorage には触らない。
+// 住民税の減額は「医療費控除の前の所得割 − 後の所得割」（標準税率・調整控除・所得割の非課税限度額。lib/juminzei.js の shotokuwari）。
+//   住民税の所得控除は、所得税の所得控除の合計から基礎控除の差（所得税 − 住民税）を引いて見積もる。所得割より多くは減らない。
+// 値は lib/iryohi-values.js、給与所得の表・基礎控除は lib/tax2026.js と lib/nenmatsu.js、住民税は lib/juminzei-values.js と lib/juminzei.js を使う。DOM や localStorage には触らない。
 // ブラウザでは window.Iryohi、Node（テスト）では module.exports で使う
 // ===========================
 (function (root) {
@@ -16,6 +17,7 @@
   var V = NODE ? require('./iryohi-values.js') : root.IryohiValues;
   var TAX = NODE ? require('./tax2026.js') : root.TaxValues;
   var N = NODE ? require('./nenmatsu.js') : root.Nenmatsu;
+  var J = NODE ? require('./juminzei.js') : root.Juminzei;
 
   var TOOL_ID = 'seido-keisan-iryohi';
   var FILE_VERSION = 1;
@@ -184,10 +186,27 @@
     }
 
     // 5. 住民税（翌年度）
-    var jumin = null;
+    var jumin = null, juminWari = null;
     if (d.jumin) {
-      jumin = Math.floor(kojo * V.jumin / 100);
-      push('jumin', V.jumindo + 'の住民税の減額（目安）', jumin, '控除額 × 10%（所得割の標準税率）', 'total');
+      var nendo = Y + 1;
+      var jKiso = J.kisoKojo(shotoku, nendo);
+      var gap = Math.max(0, N.kisoKojo(shotoku, Y) - jKiso);
+      var jKojo = kojoTotal === null ? jKiso : Math.max(jKiso, kojoTotal - gap);
+      var w0 = J.shotokuwari(shotoku, jKojo, nendo), w1 = J.shotokuwari(shotoku, jKojo + kojo, nendo);
+      jumin = w0.wari - w1.wari;
+      juminWari = { before: w0, after: w1, kojo: jKojo };
+      push('jkojo', '住民税の所得控除（医療費控除の前）', jKojo, kojoTotal === null
+        ? '見積もり: 住民税の基礎控除だけ（所得控除の合計を入れると、そこから出します）'
+        : '見積もり: 所得控除の合計 ' + yen(kojoTotal) + ' − 基礎控除の差 ' + yen(gap) + '（所得税 ' + yen(gap + jKiso) + '・住民税 ' + yen(jKiso) + '）');
+      push('jwari0', '住民税の所得割（医療費控除の前）', w0.wari, w0.hikazei
+        ? '総所得金額等 ' + yen(shotoku) + ' が所得割の非課税限度額 ' + yen(w0.sLimit) + ' 以下のため非課税（扶養なしの限度額）'
+        : '課税総所得金額 ' + yen(w0.taxable) + ' × 10% − 調整控除 ' + yen(w0.chosei) + (w0.gen ? ' − 非課税限度額に近い人の減額' : '') + '（100円未満切り捨て）');
+      push('jwari1', '住民税の所得割（医療費控除の後）', w1.wari, w1.hikazei
+        ? '非課税'
+        : '課税総所得金額 ' + yen(w1.taxable) + ' × 10% − 調整控除 ' + yen(w1.chosei) + (w1.gen ? ' − 非課税限度額に近い人の減額' : '') + '（100円未満切り捨て）');
+      push('jumin', V.jumindo + 'の住民税の減額（目安）', jumin, w0.wari === 0
+        ? '所得割がかからないので、住民税は減りません'
+        : '前の所得割 − 後の所得割（所得割より多くは減りません）', 'total');
     }
 
     res.ready = tax !== null;
@@ -202,6 +221,7 @@
     res.kojo = kojo;
     res.tax = tax;
     res.jumin = jumin;
+    res.juminWari = juminWari;
     res.total = (tax ? tax.refund : 0) + (jumin || 0);
     res.noTax = !!(tax && !tax.manual && tax.before.total === 0);
     return res;

@@ -285,108 +285,7 @@
     return { y: y, m: birth.m, d: birth.d };
   }
 
-  // --- 学年・学年早見表・履歴書の学歴（gakunen/）と厄年・年祝い（yakudoshi/）は gakunen-calc.js・yakudoshi-calc.js（生成物。正本は root の tools/common/calc。yorozu-plans D484） ---
-
-  // --- 干支 ---
-  var STEMS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
-  var STEMS_KANA = ['きのえ', 'きのと', 'ひのえ', 'ひのと', 'つちのえ', 'つちのと', 'かのえ', 'かのと', 'みずのえ', 'みずのと'];
-  var BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
-  var BRANCHES_KANA = ['ね', 'うし', 'とら', 'う', 'たつ', 'み', 'うま', 'ひつじ', 'さる', 'とり', 'いぬ', 'い'];
-  var ANIMALS_EN = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Sheep', 'Monkey', 'Rooster', 'Dog', 'Boar'];
-  /** 西暦の年の干支（1 月 1 日で切り替える一般的な数え方。立春で切り替える数え方もある） */
-  function eto(y) {
-    var s = ((y - 4) % 10 + 10) % 10, b = ((y - 4) % 12 + 12) % 12;
-    return { kanji: STEMS[s] + BRANCHES[b], kana: STEMS_KANA[s] + BRANCHES_KANA[b], branch: BRANCHES[b], branchKana: BRANCHES_KANA[b], animalEn: ANIMALS_EN[b] };
-  }
-  // 恵方（歳徳神の方位）: その年の十干で決まる。甲・己→甲の方位（東北東）、乙・庚→庚（西南西）、丙・辛→丙（南南東）、丁・壬→壬（北北西）、戊・癸→丙（南南東）。
-  // 出典: 農林水産省「節分と恵方巻レシピ」・国立国会図書館レファレンス協同データベース（名古屋市鶴舞中央図書館の回答）。2026-11-05 確認。guide.html#q-eho の表はこの表と同じ（テスト）
-  var EHOU = [['甲', '東北東'], ['庚', '西南西'], ['丙', '南南東'], ['壬', '北北西'], ['丙', '南南東']]; // 十干の 甲乙丙丁戊 と 己庚辛壬癸 が同じ行
-  /** 西暦の年の恵方（干支と同じく 1 月 1 日の年で数える）。{ stem: その年の十干, at: 方位の名の十干, dir: 16 方位の名 } */
-  function ehou(y) {
-    var s = ((y - 4) % 10 + 10) % 10;
-    return { stem: STEMS[s], at: EHOU[s % 5][0], dir: EHOU[s % 5][1] };
-  }
-
-  // --- 年齢早見表 ---
-
-  /**
-   * refYear 年の年齢早見表（生まれ年ごとに、誕生日を迎えた後・前の満年齢）
-   * @returns {Array<{birthYear:number, eras:Array<{era,year,from,to}>, eto:object, after:number, before:number}>}
-   */
-  function ageTable(refYear, maxAge) {
-    var rows = [];
-    var max = Math.min(Math.max(maxAge || 100, 1), 130);
-    for (var a = 0; a <= max; a++) {
-      var by = refYear - a;
-      rows.push({ birthYear: by, eras: erasOfYear(by), eto: eto(by), after: a, before: a - 1 });
-    }
-    return rows;
-  }
-
-  // --- 回忌・忌日（kaiki/） ---
-
-  var KANJI_NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
-  /** 1〜99 を漢数字に（二十三・五十） */
-  function kanjiNumber(n) {
-    if (n < 10) return KANJI_NUM[n];
-    var t = Math.floor(n / 10), o = n % 10;
-    return (t === 1 ? '' : KANJI_NUM[t]) + '十' + KANJI_NUM[o];
-  }
-  /** 回忌の名前: 一周忌・三回忌・二十三回忌 */
-  function kaikiName(n) { return n === 1 ? '一周忌' : kanjiNumber(n) + '回忌'; }
-
-  /**
-   * y 年の祥月命日（亡くなった月日）。2 月 29 日の命日は、2 月 29 日が無い年は 2 月 28 日を返し noLeap を立てる
-   * @returns {{date:{y,m,d}, noLeap:boolean}}
-   */
-  function memorialDay(death, y) {
-    if (death.m === 2 && death.d === 29 && !isLeap(y)) return { date: { y: y, m: 2, d: 28 }, noLeap: true };
-    return { date: { y: y, m: death.m, d: death.d }, noLeap: false };
-  }
-
-  /**
-   * 年回（年忌）法要の表
-   * @param {{y,m,d}} death 命日
-   * @param {object} [opt] n2x: 'both'（二十三・二十五・二十七回忌を出す。既定）| 'split'（二十三・二十七）| 'n25'（二十五だけ）
-   *                      extra: true なら 三十七・四十三・四十七回忌も
-   * @returns {Array<{n:number, name:string, years:number, date:{y,m,d}, noLeap:boolean}>|null} years は亡くなってからの年数
-   */
-  function kaikiList(death, opt) {
-    opt = opt || {};
-    if (!death || !validDate(death.y, death.m, death.d)) return null;
-    var V = K.kaiki.value;
-    var ns = V.base.slice();
-    var mode = opt.n2x || 'both';
-    if (mode === 'n25') ns = ns.filter(function (n) { return n !== 23 && n !== 27; });
-    if (mode === 'n25' || mode === 'both') ns = ns.concat(V.n25);
-    if (opt.extra) ns = ns.concat(V.extra);
-    ns.sort(function (a, b) { return a - b; });
-    return ns.map(function (n) {
-      var years = n === 1 ? 1 : n - 1;
-      var md = memorialDay(death, death.y + years);
-      return { n: n, name: kaikiName(n), years: years, date: md.date, noLeap: md.noLeap };
-    });
-  }
-
-  /**
-   * 忌日（中陰）法要の日。正当日は亡くなった日を 1 日目（N 日目 = 命日 + N − 1）、逮夜はその前日
-   * @param {'shoto'|'taiya'} [mode]
-   * @returns {Array<{day:number, date:{y,m,d}}>|null}
-   */
-  function chuinList(death, mode) {
-    if (!death || !validDate(death.y, death.m, death.d)) return null;
-    var shift = mode === 'taiya' ? 2 : 1;
-    return K.chuin.value.days.map(function (n) { return { day: n, date: addDays(death, n - shift) }; });
-  }
-
-  /**
-   * y 年に年回法要がある没年の表（「令和8年の回忌早見表」）。没年 = y − 年数
-   * @returns {Array<{n:number, name:string, deathYear:number}>}
-   */
-  function kaikiYearTable(y, opt) {
-    var list = kaikiList({ y: 2000, m: 1, d: 1 }, opt);
-    return list.map(function (r) { return { n: r.n, name: r.name, deathYear: y - r.years }; });
-  }
+  // --- 学年（gakunen/）と年祝い（nenpyo/）は gakunen-calc.js・yakudoshi-calc.js（生成物。正本は root の tools/common/calc。yorozu-plans D484） ---
 
   /** 曜日（0 = 日曜）。グレゴリオ暦で数える（明治5年以前の旧暦の日付には使わない） */
   function weekdayOf(o) { return new Date(Date.UTC(o.y, o.m - 1, o.d)).getUTCDay(); }
@@ -417,11 +316,10 @@
     formatEraYear: formatEraYear, formatWareki: formatWareki, formatAbbr: formatAbbr, MONTHS_EN: MONTHS_EN,
     toSeireki: toSeireki, parseJaNumber: parseJaNumber, parseInput: parseInput, inputToDate: inputToDate,
     ageAt: ageAt, anniversary: anniversary, isHayaumare: G.isHayaumare, schoolEntryYear: G.schoolEntryYear,
-    schoolHistory: G.schoolHistory, gradeAt: G.gradeAt, eto: eto, ehou: ehou, ageTable: ageTable,
+    schoolHistory: G.schoolHistory, gradeAt: G.gradeAt,
     fiscalYearOf: G.fiscalYearOf, gradeNumber: G.gradeNumber, gradeTable: G.gradeTable, resumeHistory: G.resumeHistory, gradeByAge: gradeByAge,
-    kazoeAge: Y.kazoeAge, yakuTable: Y.yakuTable, yakuOf: Y.yakuOf, toshiiwaiTable: Y.toshiiwaiTable, toshiiwaiOf: Y.toshiiwaiOf,
-    kanjiNumber: kanjiNumber, kaikiName: kaikiName, memorialDay: memorialDay, kaikiList: kaikiList, chuinList: chuinList,
-    kaikiYearTable: kaikiYearTable, weekdayOf: weekdayOf, esc: esc
+    toshiiwaiOf: Y.toshiiwaiOf,
+    weekdayOf: weekdayOf, esc: esc
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Calc = api;

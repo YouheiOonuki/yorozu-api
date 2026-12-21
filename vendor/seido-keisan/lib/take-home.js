@@ -209,7 +209,7 @@
 
   /**
    * 給与階級別の構成比の図（結果の下）と、年収が入る階級の印
-   * bunpu は lib/kyuyo-bunpu-values.js（引数で受ける。lifeplan など take-home.js だけを読む画面に読み込みを足さないため）
+   * bunpu は lib/kyuyo-bunpu-values.js（引数で受ける。take-home.js だけを読む画面に読み込みを足さないため）
    * yearYen は画面が年収に直した額（月給からなら 月給 × 12 ＋ 賞与）。0・空・数でないときは印を出さない（mark: null）
    * 階級は「以下」で区切る（ちょうど 100 万円は 100 万円以下の階級）。構成比と累計は人数（千人）÷ 合計 × 100
    * 戻り値 { bars: [{ upTo, count, share }], mark: 階級の番号 | null, cumShare: 下からその階級の上の端までの累計 | null }

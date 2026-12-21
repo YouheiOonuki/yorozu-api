@@ -63,7 +63,7 @@ export const CALCS_SEIDO = [
       income: '給与の収入金額（円。mode=kyuyo のとき）', shotoku: '総所得金額等（円。mode=shotoku のとき）', kojo: '所得控除の合計（円、医療費控除の前）',
       shakai: '所得控除が分からないときの社会保険料（円）', rateMode: 'auto か manual', rate: '税率 %（rateMode=manual のとき。5・10・20・23・33・40・45）',
       'self.use': 'セルフメディケーション税制も比べる（true/false）', 'self.torikumi': '健康診断などの取組をしている（true/false）',
-      'self.amount': '対象医薬品の購入費（円）', 'self.hoten': '対象医薬品の補てん額（円）', jumin: '住民税の減額も出す（true/false）',
+      'self.amount': '対象医薬品の購入費（円）', 'self.hoten': '対象医薬品の補てん額（円）', jumin: '住民税の減額も出す（true/false）', ninzu: '同一生計配偶者と扶養親族（16 歳未満を含む）の人数（0〜5。住民税の所得割の非課税限度額に使う。無ければ 0）',
     },
     // 給与の収入（income）か総所得金額等（mode=shotoku と shotoku）の択一なので、必ず要るのは hiyo だけ（D343）
     required: ['hiyo'],

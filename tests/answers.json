@@ -9,8 +9,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 39264,
-  "sha256": "78bb8903f6c79d528550fc97941f89d12b8c1f7ca78f4bf6fdfb542878b44560"
+  "bytes": 39439,
+  "sha256": "c5853d4754599c2e69e3a9bb7a05b3f632b61f09793e092221df7089abe6c278"
  },
  "GET /v1": {
   "status": 200,
@@ -22,8 +22,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 39264,
-  "sha256": "78bb8903f6c79d528550fc97941f89d12b8c1f7ca78f4bf6fdfb542878b44560"
+  "bytes": 39439,
+  "sha256": "c5853d4754599c2e69e3a9bb7a05b3f632b61f09793e092221df7089abe6c278"
  },
  "GET /v1/": {
   "status": 200,
@@ -35,8 +35,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 39264,
-  "sha256": "78bb8903f6c79d528550fc97941f89d12b8c1f7ca78f4bf6fdfb542878b44560"
+  "bytes": 39439,
+  "sha256": "c5853d4754599c2e69e3a9bb7a05b3f632b61f09793e092221df7089abe6c278"
  },
  "GET /v1/nenmatsu": {
   "status": 200,
@@ -178,8 +178,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 12716,
-  "sha256": "060a7aa2f461cc367ac2caac8977e083bbd5e8576b8faabf29ea0ddc6197625a"
+  "bytes": 12761,
+  "sha256": "60c903d8004426859c5f32e07c6004eca8f9595140545cd6b0866d4775f02ea9"
  },
  "GET /v1/koko": {
   "status": 200,
@@ -620,8 +620,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 62748,
-  "sha256": "2fa2524e0fec13c749f762c823a175552d99e20a3c771817c7c00ffa86aa72bd"
+  "bytes": 63136,
+  "sha256": "86f77c087e8beb63a175e55817a4d2d6dc8f5f9c318b7e5340fa67be48faeaf8"
  },
  "MCP tools/call calc_year_end_tax_adjustment": {
   "status": 200,
@@ -763,8 +763,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 24832,
-  "sha256": "51950a95eff94286c72bd3e2bf2b5cd5de46d61bf8a6405787e3ea6c90085fd4"
+  "bytes": 24920,
+  "sha256": "8477ecce0ed1797dcddae1e12939873c202dfbf185fd1498a349a5d76e907a56"
  },
  "MCP tools/call calc_high_school_tuition_support": {
   "status": 200,

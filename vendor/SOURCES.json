@@ -5,7 +5,7 @@
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
       "ref": "main",
-      "commit": "ffbbcc31c2a08bf30d9a7c40689c24398766402f",
+      "commit": "eed88b26e2405753184f3ea4a2e57e91670fc415",
       "files": {
         "lib/kogaku.js": "43e621d868bcf80330e57927929941308af148b0",
         "lib/kogaku-values.js": "86c59dd3659de00232c2831c60c895ac0b072107",
@@ -24,7 +24,7 @@
         "lib/juminzei-values.js": "c2f9ad9dfc36036023de5c85450329bf670d220f",
         "lib/kaitei-values.js": "f94185bddce2ca13c7ee5e12eb600c7e90cb1076",
         "lib/ikukyu.js": "d9ec035b8df59bf1c2b940674f98e83a52484624",
-        "lib/iryohi.js": "ce91fe1d158947a809d98828275a327abf0f8f5e",
+        "lib/iryohi.js": "5958c97df122ace1590fe11f2b8f88ef8e0875dc",
         "lib/iryohi-values.js": "dd21dea4b2d7a1e40721fb81d0735759ab90a4c3",
         "lib/koko.js": "68669f833c8c94e2bb5b0045564b3f8753438a8e",
         "lib/koko-values.js": "4c9e4037c0b12bdf5daacf81c7a1852b99d0ec49",
@@ -41,7 +41,7 @@
     "gengo": {
       "url": "https://github.com/YouheiOonuki/gengo",
       "ref": "main",
-      "commit": "b2fdf94acbde59bc22a83c89bae0e484ad5d040c",
+      "commit": "67f7234a2ae3fa89721221417f5e6d3b0c2f24f0",
       "files": {
         "calc.js": "a56e48e77173e50f4d2149ba09c73f58fbc6dea6",
         "constants.js": "1029339582b8b02cdd74c12f3cd4596bbbf716f8",
@@ -52,7 +52,7 @@
     "gakko-keisan": {
       "url": "https://github.com/YouheiOonuki/gakko-keisan",
       "ref": "main",
-      "commit": "cad810ff46355eddffe87965e725ce473aa0561d",
+      "commit": "ff33c0b6e732a802dc60eb4d649b43d784e254fb",
       "files": {
         "lib/common.js": "471112357c2ea7d40585a8ea87b351d2289e48e4",
         "lib/naishin.js": "9612e75a6ef760f4a14a8c7656ff1e36f71ec1cb",
@@ -67,7 +67,7 @@
     "loan-sim": {
       "url": "https://github.com/YouheiOonuki/loan-sim",
       "ref": "main",
-      "commit": "317c6d78a1252aa2afad3d925e4e6eaa0237be97",
+      "commit": "1d68d6ba53abd3fc12e56621f23de4a73fd6ac22",
       "files": {
         "calc.js": "b513a25070588bf08f69b1c90b641a07c3bcec31",
         "constants.js": "39806176025e25ba85da9fc406578d811b96ade4"
@@ -76,7 +76,7 @@
     "denki-dai": {
       "url": "https://github.com/YouheiOonuki/denki-dai",
       "ref": "main",
-      "commit": "96698ba86355dc281ac362043d19c9513436deb2",
+      "commit": "4b854336bf8104d52d7acc0fc96711f9a5617299",
       "files": {
         "calc.js": "e4747ee857edb03eda4b339bd31f367037987499",
         "constants.js": "778c83895923b7d1fb1b0a068d09b15dbc3fa5f8"
@@ -85,7 +85,7 @@
     "shaho-check": {
       "url": "https://github.com/YouheiOonuki/shaho-check",
       "ref": "main",
-      "commit": "bc5873d1262cdf1d623ed6fd560107940ab07953",
+      "commit": "6c80e044c68ca7997545604cce666b67a23f0ae6",
       "files": {
         "judge.js": "738933f34f11ca9ceea6e92ae8ae856f1a619490"
       }

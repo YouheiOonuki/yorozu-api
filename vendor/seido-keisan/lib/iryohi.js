@@ -92,6 +92,9 @@
     var n = Math.floor(Number(v));
     return isFinite(n) && n > 0 ? Math.min(n, NINZU_MAX) : 0;
   }
+  // 本人の区分（源泉徴収票の「本人が障害者」「未成年者」「寡婦」「ひとり親」の欄）。住民税の非課税（地方税法 24条の5・295条 1項2号）だけに使う
+  var HONNIN = ['none', 'shogai', 'minor', 'kafu', 'hitorioya'];
+  var HONNIN_LABEL = { shogai: '障害者', minor: '未成年者', kafu: '寡婦', hitorioya: 'ひとり親' };
   function normalizeInput(raw) {
     var r = raw && typeof raw === 'object' ? raw : {};
     var s = r.self && typeof r.self === 'object' ? r.self : {};
@@ -109,6 +112,7 @@
       self: { use: !!s.use, torikumi: !!s.torikumi, amount: amount(s.amount), hoten: amount(s.hoten) },
       jumin: r.jumin === undefined ? true : !!r.jumin,
       ninzu: ninzuOf(r.ninzu),                                 // 同一生計配偶者と扶養親族（16 歳未満を含む）の人数。住民税の所得割の非課税限度額だけに使う
+      honnin: pick(r.honnin, HONNIN, 'none'),                  // 本人の区分。住民税の非課税だけに使う
     };
   }
 
@@ -193,25 +197,30 @@
     }
 
     // 5. 住民税（翌年度）
-    var jumin = null, juminWari = null, ninzuMatters = false;
+    var jumin = null, juminWari = null, ninzuMatters = false, honninMatters = false;
     if (d.jumin) {
       var nendo = Y + 1;
       var jKiso = J.kisoKojo(shotoku, nendo);
       var gap = Math.max(0, N.kisoKojo(shotoku, Y) - jKiso);
       var jKojo = kojoTotal === null ? jKiso : Math.max(jKiso, kojoTotal - gap);
-      var wariAt = function (n) {
-        var a = J.shotokuwari(shotoku, jKojo, nendo, { n: n }), b = J.shotokuwari(shotoku, jKojo + kojo, nendo, { n: n });
+      var wariAt = function (n, honnin) {
+        var o = { n: n, honnin: honnin };
+        var a = J.shotokuwari(shotoku, jKojo, nendo, o), b = J.shotokuwari(shotoku, jKojo + kojo, nendo, o);
         return { before: a, after: b, gen: a.wari - b.wari };
       };
-      var at = wariAt(d.ninzu), w0 = at.before, w1 = at.after;
+      var at = wariAt(d.ninzu, d.honnin !== 'none'), w0 = at.before, w1 = at.after;
       jumin = at.gen;
-      var base0 = d.ninzu === 0 ? at.gen : wariAt(0).gen;
-      for (var n = 1; n <= NINZU_MAX && !ninzuMatters; n++) ninzuMatters = (n === d.ninzu ? at.gen : wariAt(n).gen) !== base0;
+      // 欄を出すかは、もう一方の欄の値によらず決める（互いに隠し合って戻せなくならないように）
+      var base0 = wariAt(0, false).gen;
+      for (var n = 1; n <= NINZU_MAX && !ninzuMatters; n++) ninzuMatters = wariAt(n, false).gen !== base0;
+      honninMatters = wariAt(0, true).gen !== base0;
       juminWari = { before: w0, after: w1, kojo: jKojo };
       push('jkojo', '住民税の所得控除（医療費控除の前）', jKojo, kojoTotal === null
         ? '見積もり: 住民税の基礎控除だけ（所得控除の合計を入れると、そこから出します）'
         : '見積もり: 所得控除の合計 ' + yen(kojoTotal) + ' − 基礎控除の差 ' + yen(gap) + '（所得税 ' + yen(gap + jKiso) + '・住民税 ' + yen(jKiso) + '）');
-      push('jwari0', '住民税の所得割（医療費控除の前）', w0.wari, w0.hikazei
+      push('jwari0', '住民税の所得割（医療費控除の前）', w0.wari, w0.special
+        ? '本人が' + HONNIN_LABEL[d.honnin] + 'で、合計所得金額 ' + yen(shotoku) + ' が ' + yen(w0.honninLimit) + ' 以下のため非課税'
+        : w0.hikazei
         ? '総所得金額等 ' + yen(shotoku) + ' が所得割の非課税限度額 ' + yen(w0.sLimit) + ' 以下のため非課税（' + (d.ninzu ? '同一生計配偶者と扶養親族 ' + d.ninzu + '人' : '扶養なし') + 'の限度額）'
         : '課税総所得金額 ' + yen(w0.taxable) + ' × 10% − 調整控除 ' + yen(w0.chosei) + (w0.gen ? ' − 非課税限度額に近い人の減額' : '') + '（100円未満切り捨て）');
       push('jwari1', '住民税の所得割（医療費控除の後）', w1.wari, w1.hikazei
@@ -236,6 +245,7 @@
     res.jumin = jumin;
     res.juminWari = juminWari;
     res.ninzuMatters = ninzuMatters;
+    res.honninMatters = honninMatters;
     res.total = (tax ? tax.refund : 0) + (jumin || 0);
     res.noTax = !!(tax && !tax.manual && tax.before.total === 0);
     return res;
@@ -254,7 +264,7 @@
   }
 
   var api = {
-    TOOL_ID: TOOL_ID, FILE_VERSION: FILE_VERSION, NINZU_MAX: NINZU_MAX,
+    TOOL_ID: TOOL_ID, FILE_VERSION: FILE_VERSION, NINZU_MAX: NINZU_MAX, HONNIN: HONNIN,
     iryohiKojo: iryohiKojo, selfKojo: selfKojo, bracket: bracket,
     shinkokuTax: shinkokuTax, nenchoTax: nenchoTax, kyuyoShotoku: kyuyoShotoku,
     calc: calc, normalizeInput: normalizeInput, toExportFile: toExportFile, fromExportFile: fromExportFile,

@@ -86,6 +86,20 @@ test('iryohi: 医療費が無いと error: hiyo、給与の収入が無いと er
   const b = await get('iryohi', { hiyo: 300000 });
   assert.deepEqual([b.result.ok, b.result.error], [false, 'income']);
 });
+// Q-2222: 本人の区分（honnin）。出どころ: seido-keisan tests/iryohi.test.js「Q-2214: 寡婦・給与 205 万（合計所得 131 万）は住民税の減額 0」
+// （地方税法 24条の5・295条 1項2号: 前年の合計所得金額 135 万円以下は住民税を課さない）。所得税の答えに要る kojo の代わりに shakai を入れる
+test('iryohi honnin: 寡婦・給与 205 万 → 住民税の減額 0（API と MCP）。渡さない・none は今の答えのまま', async () => {
+  const q = { hiyo: 300000, income: 2050000, shakai: 300000 };
+  const { result: r } = await get('iryohi', { ...q, honnin: 'kafu' });
+  assert.equal(r.shotoku, 1310000);
+  assert.equal(r.jumin, 0);
+  const m = await rpc({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'calc_medical_expense_deduction', arguments: { ...q, honnin: 'kafu' } } });
+  assert.equal(m.result.structuredContent.result.jumin, 0);
+  const { result: none } = await get('iryohi', q);
+  assert.equal(none.jumin, 23500);
+  assert.equal(none.input.honnin, 'none');
+  assert.deepEqual((await get('iryohi', { ...q, honnin: 'none' })).result, none);
+});
 
 // ===========================
 // koko（高校の授業料）

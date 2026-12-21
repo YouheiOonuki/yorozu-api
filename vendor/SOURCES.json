@@ -5,7 +5,7 @@
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
       "ref": "main",
-      "commit": "1a7d9d4e91204bd2a64563685c4abb6df660e879",
+      "commit": "89ad77417be1ad5b286b2d0e9d76593b77165b8d",
       "files": {
         "lib/kogaku.js": "43e621d868bcf80330e57927929941308af148b0",
         "lib/kogaku-values.js": "86c59dd3659de00232c2831c60c895ac0b072107",
@@ -24,7 +24,7 @@
         "lib/juminzei-values.js": "c2f9ad9dfc36036023de5c85450329bf670d220f",
         "lib/kaitei-values.js": "f94185bddce2ca13c7ee5e12eb600c7e90cb1076",
         "lib/ikukyu.js": "d9ec035b8df59bf1c2b940674f98e83a52484624",
-        "lib/iryohi.js": "2982b127b917aa2bd3b3087599114cfda78d7441",
+        "lib/iryohi.js": "4f5acb262d05330daf717e092c1f0eb59fe38fc0",
         "lib/iryohi-values.js": "dd21dea4b2d7a1e40721fb81d0735759ab90a4c3",
         "lib/koko.js": "0bc9a0441c41deed860d78f22a7d10924c497939",
         "lib/koko-values.js": "7b9fc85a4853439b4a9aa281fd95ab8fb90c2e64",
@@ -52,7 +52,7 @@
     "gakko-keisan": {
       "url": "https://github.com/YouheiOonuki/gakko-keisan",
       "ref": "main",
-      "commit": "ff33c0b6e732a802dc60eb4d649b43d784e254fb",
+      "commit": "aaf9f84a268704088c73b29be5f05d724db97995",
       "files": {
         "lib/common.js": "471112357c2ea7d40585a8ea87b351d2289e48e4",
         "lib/naishin.js": "9612e75a6ef760f4a14a8c7656ff1e36f71ec1cb",
@@ -75,10 +75,10 @@
     "denki-dai": {
       "url": "https://github.com/YouheiOonuki/denki-dai",
       "ref": "main",
-      "commit": "4b854336bf8104d52d7acc0fc96711f9a5617299",
+      "commit": "4d1d08b0ab7c7c2b4eed9dd61262a8264de02b50",
       "files": {
-        "calc.js": "e4747ee857edb03eda4b339bd31f367037987499",
-        "constants.js": "778c83895923b7d1fb1b0a068d09b15dbc3fa5f8"
+        "calc.js": "d8e85dd00d529dcf09a07b3dce1d4441e138ec9f",
+        "constants.js": "ab5ac18f7441a3a0b71bbda5305631b2af2b6244"
       }
     },
     "shaho-check": {

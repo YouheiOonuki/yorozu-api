@@ -37,7 +37,7 @@
         start: '1926-12-25', end: '1989-01-07',
         note: '詔書「大正十五年十二月二十五日以後ヲ改メテ昭和元年ト為ス」',
         source: '国立公文書館デジタルアーカイブ「大正十五年十二月二十五日以後ヲ改メテ昭和元年ト為ス」（御署名原本・大正十五年・詔書一二月二五日）',
-        url: 'https://www.digital.archives.go.jp/file/2515429.html',
+        url: 'https://www.digital.archives.go.jp/file/2515429',
         checked: CHECKED
       },
       {

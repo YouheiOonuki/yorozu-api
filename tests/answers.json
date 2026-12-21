@@ -126,8 +126,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 2739,
-  "sha256": "b1239dff46b7f84ee92515310ffa19cbf516da7d7ab9ec5f3c2e2b82851fa4b8"
+  "bytes": 2734,
+  "sha256": "df60b02d558d8af7e0fdd00fc5e51ed3908fb367164b239dbe30949c1e81e947"
  },
  "GET /v1/gakunen": {
   "status": 200,
@@ -178,8 +178,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 12929,
-  "sha256": "d4bf6cc08872442d359e7517094e2d0449a7d7fcdfdd2e56d26bf2aae2b4e128"
+  "bytes": 12895,
+  "sha256": "2ccd48543d9c9154a228d9c9cf0ca74ab42a8ca80d67762532fa540cf4450c0d"
  },
  "GET /v1/koko": {
   "status": 200,
@@ -698,8 +698,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 5586,
-  "sha256": "3260348ca984d979b0666f20970ada70a887ff878d1573b7d29db3186e30a045"
+  "bytes": 5576,
+  "sha256": "d6e11c6358164457415190dba111978d35d50dbff0659935a6af217d1b78f628"
  },
  "MCP tools/call school_grade_by_birthdate": {
   "status": 200,
@@ -750,8 +750,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 25240,
-  "sha256": "fce98cd9d14c36729fd1c36ebccc7a7b6583841d7e4e1d4bec7855ec9b258140"
+  "bytes": 25159,
+  "sha256": "39c1ccdb056125831d8684a8e19aeff5ec470de49ce50862ee99ae908e6939cc"
  },
  "MCP tools/call calc_high_school_tuition_support": {
   "status": 200,

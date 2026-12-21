@@ -99,6 +99,7 @@
   function normalizeInput(raw) {
     var r = raw && typeof raw === 'object' ? raw : {};
     var s = r.self && typeof r.self === 'object' ? r.self : {};
+    var p2 = r.p2 && typeof r.p2 === 'object' ? r.p2 : {};
     var rate = Number(r.rate);
     return {
       hiyo: amount(r.hiyo),                                    // 支払った医療費の合計
@@ -114,6 +115,8 @@
       jumin: r.jumin === undefined ? true : !!r.jumin,
       ninzu: ninzuOf(r.ninzu),                                 // 同一生計配偶者と扶養親族（16 歳未満を含む）の人数。住民税の所得割の非課税限度額だけに使う
       honnin: pick(r.honnin, HONNIN, 'none'),                  // 本人の区分。住民税の非課税だけに使う
+      // 2 人目（同じ医療費を、もう 1 人の名前で申告する時。Q-2187）。欄は 1 人目の同じ名前の欄と同じ意味
+      p2: { income: amount(p2.income), kojo: amount(p2.kojo), ninzu: ninzuOf(p2.ninzu), honnin: pick(p2.honnin, HONNIN, 'none'), torikumi: !!p2.torikumi },
     };
   }
 
@@ -263,6 +266,24 @@
     return res;
   }
 
+  /**
+   * 同じ医療費を 2 人それぞれの名前で申告した時を比べる（calc を 2 回呼ぶ。Q-2187）
+   * 医療費・補てん・対象医薬品の購入額・住民税を含めるかは 2 人とも同じ。健康診断などの取組は申告する本人の要件なので、2 人それぞれの答え（SOURCES の ta1129）。2 人目の税率は、入れた所得控除の合計から決める
+   * @returns {object} { first, second, two: 2 人とも答えが出たか, best: 多く戻る側（1・2。同じ額は 0）, diff: 差 }
+   */
+  function calcFutari(input) {
+    var d = normalizeInput(input);
+    var first = calc(d);
+    var second = calc({
+      hiyo: d.hiyo, hoten: d.hoten, jumin: d.jumin,
+      self: { use: d.self.use, torikumi: d.p2.torikumi, amount: d.self.amount, hoten: d.self.hoten },
+      mode: 'kyuyo', income: d.p2.income, kojo: d.p2.kojo, ninzu: d.p2.ninzu, honnin: d.p2.honnin,
+    });
+    var two = first.ready && second.ready;
+    var gap = two ? first.total - second.total : 0;
+    return { first: first, second: second, two: two, best: gap > 0 ? 1 : gap < 0 ? 2 : 0, diff: Math.abs(gap) };
+  }
+
   // --- ファイルへの書き出し・読み込み（D31） ---
   function toExportFile(data, now) {
     return { tool: TOOL_ID, version: FILE_VERSION, exportedAt: (now || new Date()).toISOString(), data: normalizeInput(data) };
@@ -279,7 +300,7 @@
     TOOL_ID: TOOL_ID, FILE_VERSION: FILE_VERSION, NINZU_MAX: NINZU_MAX, HONNIN: HONNIN,
     iryohiKojo: iryohiKojo, selfKojo: selfKojo, bracket: bracket,
     shinkokuTax: shinkokuTax, nenchoTax: nenchoTax, kyuyoShotoku: kyuyoShotoku,
-    calc: calc, normalizeInput: normalizeInput, toExportFile: toExportFile, fromExportFile: fromExportFile,
+    calc: calc, calcFutari: calcFutari, normalizeInput: normalizeInput, toExportFile: toExportFile, fromExportFile: fromExportFile,
   };
   if (NODE) module.exports = api;
   else root.Iryohi = api;

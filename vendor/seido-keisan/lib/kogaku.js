@@ -35,12 +35,19 @@
 
   function defaultRate(age, plan) { return plan === 'kouki' ? 0.1 : age === 'o70' ? 0.2 : 0.3; }
 
+  // 窓口で払った額（保険の対象分）→ 医療費（10割）。窓口の額は医療費 × 割合なので、割合で割り戻す。
+  // 切り上げにして、selfPay（医療費 × 割合の切り捨て）が入れた額に戻るようにする
+  function costFromPaid(paid, rate) { return Math.ceil(num(paid) * 10 / Math.round(rate * 10)); }
+
   function normalizeRow(r, plan, i) {
     r = r || {};
     var age = plan === 'kouki' ? 'o70' : pick(r.age, AGES, 'u70');
     var rate = Number(r.rate);
     if (V.RATES.indexOf(rate) < 0) rate = defaultRate(age, plan);
-    return { who: pick(r.who, WHO, i === 0 ? 'self' : 'f1'), age: age, place: pick(r.place, PLACES, 'in'), cost: num(r.cost), rate: rate };
+    var row = { who: pick(r.who, WHO, i === 0 ? 'self' : 'f1'), age: age, place: pick(r.place, PLACES, 'in'), cost: num(r.cost), rate: rate };
+    // paid: 窓口で払った額から入れたとき（1 行目の欄）。在れば医療費はそこから決める
+    if (num(r.paid)) { row.paid = num(r.paid); row.cost = costFromPaid(row.paid, rate); }
+    return row;
   }
 
   function normalizeInput(raw) {
@@ -155,6 +162,37 @@
     return r;
   }
 
+  // 窓口の額から入れた時の、もう 1 つの読み方（yorozu-plans Q-2197・D1868 案 B）:
+  // マイナ保険証・限度額適用認定証では窓口で上限まで払って止まるので、入れた額がその上限そのものかもしれない。
+  // 入れた額が区分の上限の式（base ＋（医療費 − thr）× 1%）で出うる額で、割合どおりの読み方では戻る額がある時だけ、
+  // 「上限まで払っていた時」の 10 割の医療費（式を逆に解いた額）とその時の計算を返す。それ以外は null。
+  // 定額の上限（thr が 0・多数回該当）は、入れた額が上限ちょうどなら割合どおりの読み方でも戻る額が 0 で、答えは 1 つになる。
+  // 1 か所だけ（1 行目だけに医療費がある）の時に限る
+  // 2 つを同じ大きさで並べるのは、上限まで払っていた時の 10 割の医療費がこの額以下の時だけ（D1877）。
+  // それを超える額は割合どおりの答えを 1 つ出し、上限まで払っていた時は下の 1 行にする。
+  // 1,000 万円は Fable が 2026-12-22 に置いた仮の線で、出典は無い（区分ウなら窓口の額 182,940 円まで）
+  var TWO_MAX_COST = 10000000;
+
+  function capReading(raw, todayYm) {
+    var d = normalizeInput(raw);
+    var P = d.rows[0].paid;
+    if (!P) return null;
+    if (d.rows.some(function (x, i) { return i > 0 && x.cost > 0; })) return null;
+    var main = calc(raw, todayYm);
+    if (!main.ready || main.refund <= 0) return null;
+    var c = main.cat, found = null;
+    [c.u70, c.o70].forEach(function (l) {
+      if (found || !l.thr || (d.many && l.many !== null) || P <= l.base) return;
+      var cost = (P - l.base) * 100 + l.thr;
+      var rows = d.rows.map(function (x) { var y = {}; for (var k in x) if (k !== 'paid') y[k] = x[k]; return y; });
+      rows[0].cost = cost;
+      var alt = calc({ plan: d.plan, period: main.period.id, cat: d.cat, many: d.many, rows: rows, yearPaid: d.yearPaid }, todayYm);
+      // 上限まで払っていた時: 割合どおりなら P 以上を払う額で、上限（自己負担）が P ちょうど
+      if (alt.ready && alt.self === P && alt.paid >= P) found = { cost: cost, self: P, refund: 0, calc: alt, two: cost <= TWO_MAX_COST };
+    });
+    return found;
+  }
+
   // 医療費（10割）→ 上限額だけを知りたいとき（1人・1か所・入院）
   function limitFor(periodId, catId, age, cost, many) {
     var p = periodById(periodId), c = p && catById(p, catId);
@@ -175,7 +213,7 @@
   var api = {
     TOOL_ID: TOOL_ID, MAX_ROWS: MAX_ROWS, normalizeInput: normalizeInput, normalizeRow: normalizeRow, defaultRate: defaultRate,
     periodFor: periodFor, periodById: periodById, catById: catById,
-    onePercent: onePercent, limitOf: limitOf, limitFor: limitFor, selfPay: selfPay, calc: calc,
+    onePercent: onePercent, limitOf: limitOf, limitFor: limitFor, selfPay: selfPay, costFromPaid: costFromPaid, calc: calc, capReading: capReading, TWO_MAX_COST: TWO_MAX_COST,
     toExportFile: toExportFile, fromExportFile: fromExportFile,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

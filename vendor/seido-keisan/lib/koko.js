@@ -247,6 +247,23 @@
     return res;
   }
 
+  // --- 学校を並べて比べる（yorozu-plans Q-2188）: 2 校以上の時だけ行を返す。1 校なら空（比べの表を出さない） ---
+  // 各行は、その学校の入力で calc を単独で呼んだ値（1 年目の授業料の自己負担と、卒業までの合計 res.total）
+  var COMPARE_MAX = 3;
+  function compare(list) {
+    if (!Array.isArray(list) || list.length < 2) return [];
+    return list.slice(0, COMPARE_MAX).map(function (raw) {
+      var r = calc(raw), d = r.input, fee = annualFee(d);
+      return {
+        input: d, ready: r.ready, years: d.years,
+        label: SETCHI_LABEL[d.setchi] + '・' + TYPE_LABEL[d.type],
+        sub: [fee === null ? '' : '授業料 年' + yen(fee), d.pref].filter(Boolean).join('・'),
+        perYear: r.ready ? r.first.selfFee : null,
+        total: r.ready ? r.total : null,
+      };
+    });
+  }
+
   // --- お金の流れ（Q-2207）: 答えの所に出す、国と都府県の支援が誰に・いつ払われるかの字（V.PAY） ---
   // 国の支援が 0 でない時に国の 1 行。都府県は、その都府県の支援が額に入った時だけ（東京都は新制度の対象の時だけ。対象外の生徒の払い方は確かめていない）
   function payLines(r) {
@@ -277,7 +294,7 @@
 
   var api = {
     TOOL_ID: TOOL_ID, FILE_VERSION: FILE_VERSION, TYPES: TYPES, UNIT_TYPES: UNIT_TYPES, TYPE_LABEL: TYPE_LABEL, SETCHI_LABEL: SETCHI_LABEL,
-    normalizeInput: normalizeInput, annualFee: annualFee, kuni: kuni, pref: pref, calc: calc, payLines: payLines, supportYears: supportYears, otherPrefMsg: otherPrefMsg,
+    normalizeInput: normalizeInput, annualFee: annualFee, kuni: kuni, pref: pref, calc: calc, payLines: payLines, compare: compare, COMPARE_MAX: COMPARE_MAX, supportYears: supportYears, otherPrefMsg: otherPrefMsg,
     toExportFile: toExportFile, fromExportFile: fromExportFile, yen: yen,
   };
   if (NODE) module.exports = api;

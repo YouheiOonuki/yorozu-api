@@ -216,6 +216,46 @@
   function mulRate(taxable, pct) {
     return Math.floor(taxable * Math.round(pct * 1000) / 100000);
   }
+  // 調整控除（37条・314条の6）。diffSum = 人的控除の差の合計。戻り値 { base, pref, city }
+  function choseiOf(goukei, taxable, diffSum, prefRaw, cityRaw, kind, nendo) {
+    var ck = JV.nendo[nendo].chosei, cpct = ck.pct[kind];
+    var base = 0;
+    if (goukei <= ck.honninLimit && taxable > 0) {
+      base = taxable <= ck.line ? Math.min(diffSum, taxable) : Math.max(diffSum - (taxable - ck.line), ck.base);
+    }
+    return { base: base, pref: Math.min(Math.floor(base * cpct.pref / 100), prefRaw), city: Math.min(Math.floor(base * cpct.city / 100), cityRaw) };
+  }
+  // 所得割の非課税と、限度額のすぐ上の人の減額（附則3条の3）。100円未満切り捨て。戻り値 { hikazei, gen, pref, city, wari }
+  function wariOf(goukei, sLimit, prefB, cityB, special) {
+    var hikazei = !!special || goukei <= sLimit;
+    var gen = 0;
+    if (!hikazei && prefB + cityB > 0) {
+      var over = sLimit - (goukei - (prefB + cityB));
+      if (over > 0) {
+        gen = over;
+        var gp = over * prefB / (prefB + cityB);
+        prefB = prefB - gp; cityB = cityB - (over - gp);
+      }
+    }
+    var pref = hikazei ? 0 : Math.floor(Math.max(0, prefB) / 100) * 100;
+    var city = hikazei ? 0 : Math.floor(Math.max(0, cityB) / 100) * 100;
+    return { hikazei: hikazei, gen: gen, pref: pref, city: city, wari: pref + city };
+  }
+  // 住民税の基礎控除（314条の2 第2項）
+  function kisoKojo(goukei, nendo) { return band(JV.nendo[nendo].kiso, goukei, 0); }
+  // 合計所得金額と所得控除の合計（住民税の額）から、標準税率の所得割を出す（医療費控除の計算が使う）。
+  // opts: { n: 同一生計配偶者＋扶養親族の人数（既定 0）, diffSum: 人的控除の差の合計（既定 基礎控除の差 5万円） }
+  function shotokuwari(goukei, kojo, nendo, opts) {
+    var o = opts || {}, y = JV.nendo[nendo];
+    var taxable = Math.max(0, Math.floor((goukei - kojo) / 1000) * 1000);
+    var std = y.rate.normal;
+    var prefRaw = mulRate(taxable, std.pref), cityRaw = mulRate(taxable, std.city);
+    var ch = choseiOf(goukei, taxable, o.diffSum === undefined ? y.chosei.base : o.diffSum, prefRaw, cityRaw, 'normal', nendo);
+    var sLimit = shotokuwariLimit(o.n || 0, nendo);
+    var w = wariOf(goukei, sLimit, prefRaw - ch.pref, cityRaw - ch.city, null);
+    return { taxable: taxable, raw: prefRaw + cityRaw, chosei: ch.pref + ch.city, sLimit: sLimit, hikazei: w.hikazei, gen: w.gen, wari: w.wari };
+  }
+
 
   // 月々の納め方
   // 特別徴収（給与から引く）: 年税額の 12 分の 1 を 6 月〜翌年 5 月。100 円未満の端数は 6 月（地方税法 321条の5・20条の4の2 第6項・第8項）
@@ -272,7 +312,7 @@
       if (goukei <= y.kinroLimit) kinro = y.kinro;
       else kinroNote = '本人の合計所得金額が' + man(y.kinroLimit) + 'を超えるため対象外';
     }
-    var kiso = band(y.kiso, goukei, 0);
+    var kiso = kisoKojo(goukei, nendo);
     var shogaiTotal = selfShogai + spouseShogai + rel.shogai;
 
     var items = [
@@ -310,12 +350,8 @@
     var prefRaw = mulRate(taxable, R.pref), cityRaw = mulRate(taxable, R.city);
     var ck = y.chosei, cpct = ck.pct[R.kind];
     var diffSum = ck.base + hai.chosei + rel.chosei + spouseShogaiDiff + shogaiDiff(d.self.shogai, y) + kafuDiff + (kinro ? ck.diff.kinro : 0);
-    var choseiBase = 0;
-    if (goukei <= ck.honninLimit && taxable > 0) {
-      choseiBase = taxable <= ck.line ? Math.min(diffSum, taxable) : Math.max(diffSum - (taxable - ck.line), ck.base);
-    }
-    var choseiPref = Math.min(Math.floor(choseiBase * cpct.pref / 100), prefRaw);
-    var choseiCity = Math.min(Math.floor(choseiBase * cpct.city / 100), cityRaw);
+    var cho = choseiOf(goukei, taxable, diffSum, prefRaw, cityRaw, R.kind, nendo);
+    var choseiBase = cho.base, choseiPref = cho.pref, choseiCity = cho.city;
     var prefA = prefRaw - choseiPref, cityA = cityRaw - choseiCity;   // 調整控除後（ふるさと納税の上限に使う）
 
     // 住宅借入金等特別税額控除（所得税から引ききれなかった分）
@@ -346,19 +382,8 @@
     var prefB = prefA - jutaku.pref, cityB = cityA - jutaku.city;
 
     // 所得割の非課税と、限度額のすぐ上の人の減額（附則3条の3）
-    var shotokuHikazei = !!special || goukei <= sLimit;
-    var genKei = 0;
-    if (!shotokuHikazei && prefB + cityB > 0) {
-      var over = sLimit - (goukei - (prefB + cityB));
-      if (over > 0) {
-        genKei = over;
-        var gp = over * prefB / (prefB + cityB);
-        prefB = prefB - gp; cityB = cityB - (over - gp);
-      }
-    }
-    var prefWari = shotokuHikazei ? 0 : Math.floor(Math.max(0, prefB) / 100) * 100;
-    var cityWari = shotokuHikazei ? 0 : Math.floor(Math.max(0, cityB) / 100) * 100;
-    var wari = prefWari + cityWari;
+    var wo = wariOf(goukei, sLimit, prefB, cityB, special);
+    var shotokuHikazei = wo.hikazei, genKei = wo.gen, prefWari = wo.pref, cityWari = wo.city, wari = wo.wari;
 
     // --- 均等割・森林環境税 ---
     var kintoHikazei = !!special || (wari === 0 && goukei <= kLimit);
@@ -529,6 +554,7 @@
     shiki: shiki, seimeiKojo: seimeiKojo, jishinKojo: jishinKojo, haigushaKojo: haigushaKojo, relativesKojo: relativesKojo,
     haigushaTokubetsuAmount: haigushaTokubetsuAmount, tokuteiShinzokuAmount: tokuteiShinzokuAmount,
     shotokuwariLimit: shotokuwariLimit, kintowariLimit: kintowariLimit, incomeLine: incomeLine,
+    kisoKojo: kisoKojo, shotokuwari: shotokuwari,
     installments: installments, calc: calc,
     normalizeInput: normalizeInput, fromNenmatsu: fromNenmatsu, toExportFile: toExportFile, fromExportFile: fromExportFile,
   };

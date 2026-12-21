@@ -192,39 +192,9 @@
       checked: '2026-10-03'
     },
 
-    // --- 厄年・年祝い（yakudoshi/）と回忌（kaiki/）。法令ではなく慣習なので、寺社・宗派の公式ページで確かめた「例」として持つ ---
+    // --- 厄年・年祝い（家族の年表の年祝いの列）。法令ではなく慣習なので、寺社・宗派の公式ページで確かめた「例」として持つ ---
     // 2026-09-25 に各ページを開いて本文と令和8年の表を読んだ。決まった一つの規則は無い（寺社・地域で違う）
-    yakudoshi: Y.VALUES.yakudoshi,
-    toshiiwai: Y.VALUES.toshiiwai,
-    kaiki: {
-      value: {
-        // n: 回忌の数（一周忌は 1）。年は命日の年 + n − 1（一周忌だけ + 1）
-        base: [1, 3, 7, 13, 17, 23, 27, 33, 50],
-        n25: [25],            // 二十五回忌（浄土真宗本願寺派の寺院の例。23・27 に分ける地域もある）
-        extra: [37, 43, 47]   // 曹洞宗の年回表・真宗大谷派の寺院の例
-      },
-      source: '浄土宗「よくあるご質問」ほか（sources）',
-      url: 'https://jodo.or.jp/faq/',
-      label: '年回（年忌）法要。亡くなって 1 年後が一周忌、2 年後が三回忌（亡くなった年を 1 回と数える）。以後 回忌の数 − 1 年後',
-      sources: [
-        { name: '浄土宗「よくあるご質問」（年回法要とはなんですか？）', url: 'https://jodo.or.jp/faq/', note: '一年目を一周忌、仏事では数え年を用いるので二年目が三回忌、六年目が七回忌、以降 十三・十七・二十三・二十七・三十三回忌。五十回忌の後は五十年ごと' },
-        { name: '曹洞宗 SOTOZEN-NET「忌日表（中陰表）・年回表」', url: 'https://sotozen-net.or.jp/hayamihyo/', note: '年回表は 1・3・7・13・17・23・27・33・37・43・47・50 回忌、以後 50 年ずつ。「21・25・30 回忌など、所により施行する回忌法要もある」。中陰は正当日（命日を 1 日目）と逮夜日（その前日）を選べる' },
-        { name: '浄土真宗本願寺派 光寿山 正宣寺「年忌法要」', url: 'https://www.shosenji.or.jp/service/anniversary.html', note: '三回忌は往生された年を 1 回として数えるため 2 年後。七・十三・十七・二十五・三十三・五十回忌、以降 50 年ごと。地域によって二十五回忌を二十三・二十七回忌に分ける' },
-        { name: '真宗大谷派 三宝寺「回忌法要の数え方」', url: 'https://www.sampoji.or.jp/archives/ufaqs/kaiki', note: '1 年後が一周忌、2 年後が三回忌、以後 七・十三・十七・二十三・二十七・三十三・三十七・四十三・四十七・五十回忌。地域によって二十五回忌' }
-      ],
-      checked: '2026-09-25'
-    },
-    chuin: {
-      value: { days: [7, 14, 21, 28, 35, 42, 49, 100] },
-      source: 'はせがわ「四十九日はどう計算する？」ほか（sources）',
-      url: 'https://www.hasegawa.jp/blogs/kuyou/shijukunichi-kiake',
-      label: '忌日（中陰）法要。亡くなった日を 1 日目として 7 日ごと、49 日目が四十九日（満中陰）、100 日目が百か日。関西では前日（逮夜）から数える',
-      sources: [
-        { name: 'はせがわ「四十九日はどう計算する？」', url: 'https://www.hasegawa.jp/blogs/kuyou/shijukunichi-kiake', note: '亡くなった日を 1 日目と数え 49 日目。関西では亡くなった前日を 1 日目と数えるので 1 日早い（お逮夜）' },
-        { name: '曹洞宗 SOTOZEN-NET「忌日表（中陰表）・年回表」', url: 'https://sotozen-net.or.jp/hayamihyo/', note: '令和8年5月1日の命日で 初七日 5月7日・四十九日 6月18日・百箇日 8月8日（正当日）。逮夜日は 1 日前（1月1日の命日で初七日 1月6日）' }
-      ],
-      checked: '2026-09-25'
-    }
+    toshiiwai: Y.VALUES.toshiiwai
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = CONSTANTS;

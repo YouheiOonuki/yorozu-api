@@ -74,7 +74,6 @@
     ],
     fukkou: 21,                   // 復興特別所得税 = 基準所得税額 × 21/1000（1円未満切り捨て）
     rates: [5, 10, 20, 23, 33, 40, 45],
-    jumin: 10,                    // 住民税の所得割の標準税率（道府県民税 4% ＋ 市町村民税 6%）
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = V;

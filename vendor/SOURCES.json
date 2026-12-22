@@ -5,9 +5,9 @@
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
       "ref": "main",
-      "commit": "b19066738f6fe62921a15df2b6215a88ba61ac85",
+      "commit": "67b2e7af3c05cd00dd96376bdb67b394853297d2",
       "files": {
-        "lib/kogaku.js": "b4245c4736d49b3e607880889d854000198aef74",
+        "lib/kogaku.js": "0521ce4efcc1e0f52a4fde002c98abfc0d3062c1",
         "lib/kogaku-values.js": "86c59dd3659de00232c2831c60c895ac0b072107",
         "lib/kuriage.js": "d369ddda10ffd8be7a6d7ec6358aeca84822f9d7",
         "lib/kuriage-values.js": "5f938eb09d774f4fafec15598608fb457241aead",
@@ -34,8 +34,8 @@
         "lib/kaitei.js": "3e1b765617147a7f3d303e70a4c69475088362bf",
         "lib/take-home.js": "e85a9aea3706ae71475316b9cc758f3adf2a6607",
         "lib/take-home-values.js": "d94df47d187d4a4043220dae2daa26e40b3ac4fb",
-        "lib/yobosesshu.js": "cd15b1b1d3c69ca225b887f6526fb39a7d8db59f",
-        "lib/yobosesshu-values.js": "432a715f24fb48538703565d831a5476f34a98c3"
+        "lib/yobosesshu.js": "4933b71dd6df39ea13f1ce0c0f715e0b86a33afe",
+        "lib/yobosesshu-values.js": "2cc43ccc2f513e3b290b7858f90866d1dbb51349"
       }
     },
     "gengo": {
@@ -75,7 +75,7 @@
     "denki-dai": {
       "url": "https://github.com/YouheiOonuki/denki-dai",
       "ref": "main",
-      "commit": "096aed4d570ab880216ec1bf6bd7294bb422aaeb",
+      "commit": "148ca0eec8ec77af25e5e6f53dc70baf2fc599e8",
       "files": {
         "calc.js": "d8e85dd00d529dcf09a07b3dce1d4441e138ec9f",
         "constants.js": "ab5ac18f7441a3a0b71bbda5305631b2af2b6244"

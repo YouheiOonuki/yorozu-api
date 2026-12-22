@@ -5,12 +5,12 @@
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
       "ref": "main",
-      "commit": "60cc519cc318f7ed213696c020858897e1639493",
+      "commit": "fa6f87bc3b8222a5228e548a56ba9077daa53c9a",
       "files": {
         "lib/kogaku.js": "0521ce4efcc1e0f52a4fde002c98abfc0d3062c1",
         "lib/kogaku-values.js": "86c59dd3659de00232c2831c60c895ac0b072107",
-        "lib/kuriage.js": "d369ddda10ffd8be7a6d7ec6358aeca84822f9d7",
-        "lib/kuriage-values.js": "5f938eb09d774f4fafec15598608fb457241aead",
+        "lib/kuriage.js": "665f225a1fb87be21fae663990f8331e8dea1b35",
+        "lib/kuriage-values.js": "d558916ba9d53afb953640e3abfeb2a73a3f10ab",
         "lib/shienkin.js": "64ad5f2ee30cd0fd34f4f1c277d52262b3a7e285",
         "lib/shienkin-values.js": "b258aa7c372b048ec7f1c493e03ee93be623bf9d",
         "lib/ikukyu-values.js": "d0861060c716de3189a9805f2d1f226be17ae2e1",
@@ -28,14 +28,14 @@
         "lib/iryohi-values.js": "1064847cde40303e934ae00ffc8384f463ec7692",
         "lib/koko.js": "1f27b3ff905974ee8f75610473dbe8b27861769f",
         "lib/koko-values.js": "eed26e4419e69320e72ead1a25092de3a6d34f95",
-        "lib/pension-refund.js": "d0b846560e0f12d1ccb0a688182fc83fe7e9cec6",
+        "lib/pension-refund.js": "8211313a2f84fdc58391bfcb2e907f342ec7c6b4",
         "lib/sokusan.js": "f92649bcdcf764cb2c74660fc8bffddf650e9cc5",
-        "lib/dattai-values.js": "2f90b78bd890f7278bfc3092a15736522dbcc3d6",
+        "lib/dattai-values.js": "91902b38e57310585c9094f9d1fd2f18ccfb3615",
         "lib/kaitei.js": "3e1b765617147a7f3d303e70a4c69475088362bf",
         "lib/take-home.js": "e85a9aea3706ae71475316b9cc758f3adf2a6607",
         "lib/take-home-values.js": "d94df47d187d4a4043220dae2daa26e40b3ac4fb",
-        "lib/yobosesshu.js": "4933b71dd6df39ea13f1ce0c0f715e0b86a33afe",
-        "lib/yobosesshu-values.js": "2cc43ccc2f513e3b290b7858f90866d1dbb51349"
+        "lib/yobosesshu.js": "412595df5263b79e14260583b30a33e1345d944e",
+        "lib/yobosesshu-values.js": "dc934c0a53897ada9e302b1737a24431317fa960"
       }
     },
     "gengo": {

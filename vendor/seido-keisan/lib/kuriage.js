@@ -5,6 +5,7 @@
 //   繰上げ: 請求した月（0 より前）の翌月分から、減額率 ＝ 0.4%（昭和37年4月1日以前生まれは0.5%）× 月数
 //   繰下げ: 申出をした月（12〜120）の翌月分から、増額率 ＝ 0.7% × 月数。在職で止まる分は増額しない（平均支給率）
 //   65歳から: 65歳に達した月の翌月分から
+//   加給年金（配偶者の生年月日があるときだけ）: 65歳に達した月の翌月分から配偶者が65歳に達した月の分まで。増額はなく、厚生年金の繰下げを待つ月と、在職で厚生年金が全部止まる月は 0
 // 累計は「その月の分まで」の合計（振込は偶数月に前2か月分だが、ここでは月の分で数える）。
 // ブラウザでは window.Kuriage、Node（テスト）では module.exports で使う
 // ===========================
@@ -26,7 +27,7 @@
 
   function normalizeInput(raw) {
     raw = raw || {};
-    return {
+    var d = {
       birth: validDate(raw.birth) ? raw.birth : '',
       kiso: num(raw.kiso),               // 65歳からの老齢基礎年金（年額）
       kosei: num(raw.kosei),             // 65歳からの老齢厚生年金（年額。加給年金額を除く）
@@ -38,6 +39,8 @@
       wage: num(raw.wage),               // 65歳以降も会社で働くときの総報酬月額相当額（月）
       workTo: int(raw.workTo, 66, 80, 70), // 何歳まで働くか（その年齢に達した月の前月まで）
     };
+    if (validDate(raw.spouse) && raw.spouse <= '2010-12-31') d.spouse = raw.spouse;   // 配偶者の生年月日（加給年金。入れた人だけ欄を持つ）
+    return d;
   }
 
   // 年齢に達した日（誕生日の前日。年齢計算ニ関スル法律）の年・月 → 月の通し番号
@@ -74,6 +77,15 @@
     return Math.max(0, Math.min(kihon, stop));
   }
 
+  // 配偶者の加給年金: 年額と、65歳に達した月の翌月分から何か月分か（0 なら受け取る月がない）。配偶者か厚生年金がなければ null
+  function kakyu(d) {
+    if (!d.spouse || !d.kosei) return null;
+    var K = V.kakyu, amount = 0;
+    for (var i = 0; i < K.bands.length && !amount; i++) if (d.birth <= K.bands[i][0]) amount = K.bands[i][1];
+    var months = Math.max(0, reachIndex(d.spouse, 65) - reachIndex(d.birth, 65));
+    return { year: amount || K.after.amount, revised: !amount, months: months };
+  }
+
   // 1つの受け取り方（基礎は k1 か月、厚生は k2 か月。負は繰上げ）の年額と、月ごとの受け取り
   function plan(d, k1, k2) {
     var workMonths = d.wage ? (d.workTo - 65) * 12 : 0;      // 65歳に達した月から、働く月数
@@ -88,6 +100,12 @@
     }
     var add = k2 > 0 ? d.kosei * permille(k2, d.birth) / 1000 * avg : 0;
     var kosei = k2 > 0 ? Math.round(d.kosei + add) : koseiBase;
+    var kk = kakyu(d);
+    // 月 t の加給年金（厚生年金を受け取っている月だけ。在職で厚生年金が全部止まる月は加給年金も止まる）
+    function kakyuMonth(t) {
+      if (!kk || t < 1 || t > kk.months || t < k2 + 1) return 0;
+      return t < workMonths && k2 >= 0 && stop >= d.kosei / 12 ? 0 : kk.year / 12;
+    }
     // 月 t（65歳に達した月が 0）の受け取り（年額 ÷ 12）
     function month(t) {
       var m = 0;
@@ -97,9 +115,9 @@
         if (t >= 0 && t < workMonths && k2 >= 0) base = Math.max(0, d.kosei / 12 - stop);   // 在職で止まる（繰下げの加算額は止まらない）
         m += base + (kosei - koseiBase) / 12;
       }
-      return m;
+      return m + kakyuMonth(t);
     }
-    return { k1: k1, k2: k2, kiso: kiso, kosei: kosei, total: kiso + kosei, avg: avg, month: month };
+    return { k1: k1, k2: k2, kiso: kiso, kosei: kosei, total: kiso + kosei, avg: avg, month: month, kakyuMonth: kakyuMonth };
   }
 
   // 累計が逆転する月（65歳に達した月からの月数）。繰下げは「追いつく」、繰上げは「65歳からに追い越される」
@@ -180,6 +198,21 @@
       var e = breakEven(p, b0, limitT);
       return { age: a, k: k, pct: permille(k, d.birth) / 10, total: p.total, breakEven: e === null ? null : e < 0 ? { never: true } : { t: e, age: ageOf(e) } };
     });
+    // 加給年金: 待つ間に受け取れない額と、基礎年金だけを同じ年齢まで繰り下げる形（厚生年金と加給年金は65歳から）との比べ方
+    var kk = kakyu(d);
+    if (kk) {
+      var kakyuTotal = function (p) { var n = 0; for (var t = 1; t <= kk.months; t++) if (p.kakyuMonth(t)) n++; return { months: n, sum: Math.round(kk.year * n / 12) }; };
+      var full = kakyuTotal(base);
+      var kRow = function (key, p) {
+        var e = breakEven(p, base, limitT), got = kakyuTotal(p);
+        return { key: key, k1: p.k1, k2: p.k2, total: p.total, got: got.sum, lost: full.sum - got.sum, lostMonths: full.months - got.months,
+          breakEven: e === null ? null : e < 0 ? { never: true } : { t: e, age: ageOf(e), ym: indexYm(m65 + e) } };
+      };
+      r.kakyu = { year: kk.year, revised: kk.revised, months: full.months, sum: full.sum, untilYm: indexYm(m65 + kk.months), rows: [kRow('sel', opt)] };
+      r.kakyu.lost = r.kakyu.rows[0].lost; r.kakyu.lostMonths = r.kakyu.rows[0].lostMonths;
+      if (k2 > 0 && k1 > 0 && d.kiso) r.kakyu.rows.push(kRow('kiso', plan(dd, k1, 0)));
+      r.kakyu.rows.push(kRow('base', base));
+    }
     // 特別支給の老齢厚生年金（厚生年金に1年以上入っていた人）
     r.tokubetsu = { male: tokubetsuAge(d.birth, 'male'), female: tokubetsuAge(d.birth, 'female') };
     if (Math.min(k1, k2) < 0 && d.kosei && (r.tokubetsu.male || r.tokubetsu.female)) r.msgs.push('tokubetsu');
@@ -199,7 +232,7 @@
 
   var api = {
     TOOL_ID: TOOL_ID, normalizeInput: normalizeInput, validDate: validDate, reachIndex: reachIndex, indexYm: indexYm, ymIndex: ymIndex,
-    kuriageRate: kuriageRate, kurisageMax: kurisageMax, permille: permille, tokubetsuAge: tokubetsuAge, zairoStop: zairoStop,
+    kuriageRate: kuriageRate, kurisageMax: kurisageMax, permille: permille, tokubetsuAge: tokubetsuAge, zairoStop: zairoStop, kakyu: kakyu,
     plan: plan, breakEven: breakEven, cumulativeTo: cumulativeTo, ageOf: ageOf, calc: calc,
     toExportFile: toExportFile, fromExportFile: fromExportFile,
   };

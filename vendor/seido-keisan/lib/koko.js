@@ -269,7 +269,7 @@
   function payLines(r) {
     if (!r || !r.ready) return [];
     var out = [], f = r.first, p = f.pref || {}, d = r.input;
-    if (f.kuni.amount > 0) out.push(V.PAY.kuni.text);
+    if (f.kuni.amount > 0) out.push(V.PAY.kuni.text + (d.status === 'gai' ? V.PAY.kuni.tsuki : ''));
     if (p.status !== 'ok') return out;
     var k = p.key;
     if (k === 'tokyo' && d.status === 'shin' && r.sum.pref > 0) out.push(V.PAY.tokyo.text);
@@ -300,6 +300,16 @@
     };
   }
 
+  // --- 申請が遅れた時に受け取れなくなる額（yorozu-plans Q-2323）: 国の支援は申請した月の分から（法 6条2項）。1年目・4月入学 ---
+  // 出す条件は spring と同じ（新制度の対象で、国の支援が 0 でない時だけ）。lost は 1年分 ÷ 12 × 遅れた月数（円未満は切り上げ）
+  function shinsei(r) {
+    if (!r || !r.ready || r.input.status !== 'shin' || !(r.first.kuni.amount > 0)) return null;
+    var nat = r.first.kuni.amount, rows = [];
+    function lost(m) { return Math.ceil(nat * m / 12); }
+    for (var i = 0; i < V.SHINSEI.ROWS; i++) rows.push({ month: V.SHINSEI.MONTH + i, get: nat - lost(i), lost: lost(i) });
+    return { perMonth: lost(1), rows: rows };
+  }
+
   // --- ファイルへの書き出し・読み込み（D31） ---
   function toExportFile(data, now) {
     return { tool: TOOL_ID, version: FILE_VERSION, exportedAt: (now || new Date()).toISOString(), data: normalizeInput(data) };
@@ -314,7 +324,7 @@
 
   var api = {
     TOOL_ID: TOOL_ID, FILE_VERSION: FILE_VERSION, TYPES: TYPES, UNIT_TYPES: UNIT_TYPES, TYPE_LABEL: TYPE_LABEL, SETCHI_LABEL: SETCHI_LABEL,
-    normalizeInput: normalizeInput, annualFee: annualFee, kuni: kuni, pref: pref, calc: calc, payLines: payLines, spring: spring, compare: compare, COMPARE_MAX: COMPARE_MAX, supportYears: supportYears, otherPrefMsg: otherPrefMsg,
+    normalizeInput: normalizeInput, annualFee: annualFee, kuni: kuni, pref: pref, calc: calc, payLines: payLines, spring: spring, shinsei: shinsei, compare: compare, COMPARE_MAX: COMPARE_MAX, supportYears: supportYears, otherPrefMsg: otherPrefMsg,
     toExportFile: toExportFile, fromExportFile: fromExportFile, yen: yen,
   };
   if (NODE) module.exports = api;

@@ -89,7 +89,7 @@
     // 参考: 令和10年度について国が示した機械的な計算（本人0.2%）。確定した率ではない
     var refPct = SV.MIKOMI.refRate2028;
     var refFull = rateSen(hyojun, refPct);
-    r.ref2028Sen = d.kind === 'ninkei' ? refFull : refFull / 2;
+    r.ref2028Yen = d.kind === 'ninkei' ? floorYen(refFull) : deductYen(refFull / 2);   // 丸めは今年度の月の額と同じ
     return r;
   }
 

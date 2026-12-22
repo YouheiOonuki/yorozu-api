@@ -100,8 +100,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 9708,
-  "sha256": "64a670bd42c214c9bfc217e7b8dd5ec298edd6d0ec965ca91554c88a495010dc"
+  "bytes": 9706,
+  "sha256": "82ab8f3eea896248bf945c238c51bc5bf233fd59b92879124867be2b20ac58e9"
  },
  "GET /v1/invoice": {
   "status": 200,
@@ -191,8 +191,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 9446,
-  "sha256": "55c24a9e49b43012ba088ec7230e3204a28fe644bb1d2336eec4ac0c0330a303"
+  "bytes": 9713,
+  "sha256": "21d542713fde193c89a30e6e764c356fa90fb198ef31d855ef307b4abbef4695"
  },
  "GET /v1/dattai": {
   "status": 200,
@@ -672,8 +672,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 19192,
-  "sha256": "fb85e971b061a529364a68c9b30d601985edfd219445f0006c49a5dce3200683"
+  "bytes": 19188,
+  "sha256": "17dc69a4aedb4f1a761672609de8da0cc6ee2d89214a0ed034854a03349c167f"
  },
  "MCP tools/call calc_consumption_tax_after_20pct_rule": {
   "status": 200,
@@ -763,8 +763,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 18490,
-  "sha256": "b4cfd7513b7787d8ca1f1deceecd0b7979fc215465fbf12c12d7251e492baa9a"
+  "bytes": 19014,
+  "sha256": "22c5f55d55276612392f0fc5662aa860cab6fd47a697e8189eca4df8f36e7ce3"
  },
  "MCP tools/call calc_pension_lump_sum_withdrawal": {
   "status": 200,

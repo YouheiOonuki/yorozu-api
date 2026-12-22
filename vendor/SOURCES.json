@@ -5,13 +5,13 @@
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
       "ref": "main",
-      "commit": "1e947d922eaf84435e094c0576b0f2b8c7c498a9",
+      "commit": "f522eb70fb9e5f917b749cd7e419ab445d1d00e4",
       "files": {
         "lib/kogaku.js": "b4245c4736d49b3e607880889d854000198aef74",
         "lib/kogaku-values.js": "86c59dd3659de00232c2831c60c895ac0b072107",
         "lib/kuriage.js": "d369ddda10ffd8be7a6d7ec6358aeca84822f9d7",
         "lib/kuriage-values.js": "5f938eb09d774f4fafec15598608fb457241aead",
-        "lib/shienkin.js": "7e9e54462b069c30f53841094b5aff0fc7e7ddee",
+        "lib/shienkin.js": "64ad5f2ee30cd0fd34f4f1c277d52262b3a7e285",
         "lib/shienkin-values.js": "b258aa7c372b048ec7f1c493e03ee93be623bf9d",
         "lib/ikukyu-values.js": "d0861060c716de3189a9805f2d1f226be17ae2e1",
         "lib/invoice.js": "64cabc7e76e60939fcff3d6bddcb4bd71e7c048e",
@@ -26,8 +26,8 @@
         "lib/ikukyu.js": "6d82f248418b0587699095843999488c10bca459",
         "lib/iryohi.js": "a6f1a5fc6f9f0ba3369ad1263ded821d407e1a59",
         "lib/iryohi-values.js": "1064847cde40303e934ae00ffc8384f463ec7692",
-        "lib/koko.js": "bd967737548a690d1009484ac3a1ea20f694e5ff",
-        "lib/koko-values.js": "8ef1219e7682a33972180d59a3b9fecc5b811c45",
+        "lib/koko.js": "1f27b3ff905974ee8f75610473dbe8b27861769f",
+        "lib/koko-values.js": "eed26e4419e69320e72ead1a25092de3a6d34f95",
         "lib/pension-refund.js": "d0b846560e0f12d1ccb0a688182fc83fe7e9cec6",
         "lib/sokusan.js": "f92649bcdcf764cb2c74660fc8bffddf650e9cc5",
         "lib/dattai-values.js": "2f90b78bd890f7278bfc3092a15736522dbcc3d6",
@@ -41,9 +41,9 @@
     "gengo": {
       "url": "https://github.com/YouheiOonuki/gengo",
       "ref": "main",
-      "commit": "ced5b37681872d52f1e826dcb7fb5ebb46cfb945",
+      "commit": "a50135555b3e4f22ccbc642cea219f54affa6eb8",
       "files": {
-        "calc.js": "a56e48e77173e50f4d2149ba09c73f58fbc6dea6",
+        "calc.js": "c7adfd4d615a427815b2da3ec5d9b6d512895165",
         "constants.js": "9ee061971792b9af0a23631ddab0f0837de1aa41",
         "gakunen-calc.js": "74491d93ba8630a8546fd9b3f03a7c24f747eb89",
         "yakudoshi-calc.js": "cf1143202e60a0b813f13b7addabc08d18b03a17"

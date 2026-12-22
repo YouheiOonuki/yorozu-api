@@ -1,6 +1,6 @@
 // 計算の一覧（API と MCP の両方が使う）。計算そのものはしない: vendor/ に写したサイトの lib/*.js の関数を呼ぶだけ
 // 各項目: name（URL の名前）・tool（MCP のツール名、英語）・title・area（分野の短い名前、日英。MCP の接続の頭の説明に並ぶ）・description（日英）・params（受け取る入力の説明）・
-//         run(input) → 結果（lib の戻り値をそのまま）・meta() → 出典と確認日（値ファイルの SOURCES・CHECKED から）
+//         run(input) → 結果（lib の戻り値。年末調整だけ、入れていない控除の note を足すことがある）・meta() → 出典と確認日（値ファイルの SOURCES・CHECKED から）
 import Kogaku from '../vendor/seido-keisan/lib/kogaku.js';
 import KogakuV from '../vendor/seido-keisan/lib/kogaku-values.js';
 import Kuriage from '../vendor/seido-keisan/lib/kuriage.js';
@@ -59,6 +59,26 @@ function preMeijiYear(text) {
   };
 }
 
+/**
+ * 年末調整の所得金額調整控除（yorozu-plans D1936）。画面と同じく、入れた家族か choseiFamily で当たると分かる時に入れる。
+ * 給与が from を超えるのに分からない時は入れずに、その事と引数の名前を note・note_en で返す（choseiFamily=false は「いない」の答えなので、何も足さない）。
+ * 引数の説明に載せていない chosei は、真なら必ず入れ、偽なら入れない
+ */
+const CHOSEI_FROM = { ja: (y) => y.chosei.from / 10000 + '万円', en: (y) => y.chosei.from.toLocaleString('en-US') + ' yen' };
+const CHOSEI_NOTE = {
+  ja: '所得金額調整控除は入れていない。23歳未満の扶養親族か、特別障害者（本人・同一生計配偶者・扶養親族）がいれば、choseiFamily=true を足すと入る。',
+  en: 'The exemption of amount of income adjustment is not included. If you have a dependent relative under 23, or if you, your spouse living in the same household or a dependent relative is a special disabled person, add choseiFamily=true to include it.',
+};
+function runNenmatsu(input, year) {
+  const given = input.chosei !== undefined && input.chosei !== null && input.chosei !== '';
+  // lib は真偽の true だけを読む。JSON の本文に文字で入れた "true"・"false" も同じ答えにする
+  const family = { true: true, false: false }[input.choseiFamily];
+  const r = Nenmatsu.calc({ ...input, choseiFamily: family }, year, { chosei: given ? !!input.chosei : 'auto' });
+  const unknown = r.ok && !given && family !== false
+    && r.steps.find((s) => s.key === 'income').amount > Tax.years[year].chosei.from && !r.steps.some((s) => s.key === 'chosei');
+  return unknown ? { ...r, note: CHOSEI_NOTE.ja, note_en: CHOSEI_NOTE.en } : r;
+}
+
 export const CALCS = [
   {
     name: 'nenmatsu', tool: 'calc_year_end_tax_adjustment', page: SITE + 'seido-keisan/nenmatsu/',
@@ -73,12 +93,14 @@ export const CALCS = [
       shokibo: '小規模企業共済等掛金（円）', 'seimei.newIppan': '生命保険料（新・一般）など seimei.*', 'jishin.jishin': '地震保険料',
       'spouse.has': '配偶者あり（true/false）', 'spouse.amount': '配偶者の給与の収入（円）', relatives: '扶養親族の配列 [{age, incomeType, amount, shogai}]',
       jutaku: '住宅借入金等特別控除の額（円）',
+      choseiFamily: '23歳未満の扶養親族か、特別障害者（本人・同一生計配偶者・扶養親族）がいるか（true/false）。配偶者の扶養に入れている子も数える。給与が' + CHOSEI_FROM.ja(Tax.years[Tax.CURRENT]) + 'を超え、入れた家族から分からない時に、所得金額調整控除を入れるかを決める'
+        + ' / Do you have a dependent relative under 23, or are you, your spouse living in the same household or a dependent relative a special disabled person (true/false)? Count children claimed as dependents by your spouse. When salary is over ' + CHOSEI_FROM.en(Tax.years[Tax.CURRENT]) + ' and the family entered does not settle it, this decides whether the exemption of amount of income adjustment is included',
     },
     required: ['income'],
     run(input) {
       const year = num(input.year, Tax.CURRENT);
       if (!Tax.years[year]) return { ok: false, error: 'year', message: '年分は ' + Object.keys(Tax.years).join('・') + ' のどれか' };
-      return Nenmatsu.calc(input, year, { chosei: !!input.chosei });
+      return runNenmatsu(input, year);
     },
     meta(input) {
       const year = num(input && input.year, Tax.CURRENT);

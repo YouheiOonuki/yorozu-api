@@ -1,5 +1,5 @@
 // K150（yorozu-plans ROADMAP 7.69.1・企画書 93）: くらしの計算（住宅ローン loan-sim・電気代 denki-dai・社会保険の判定 shaho-check）。
-// 形は calcs.mjs の CALCS と同じ（name・tool・page・title・description（日英）・params・required・run(input)・meta(input)）。
+// 形は calcs.mjs の CALCS と同じ（name・tool・page・title・area（分野の短い名前、日英。MCP の接続の頭の説明に並ぶ）・description（日英）・params・required・run(input)・meta(input)）。
 // 計算は vendor/ に写したサイトの lib の関数を呼ぶだけ（写さない・手で直さない。tools/sync-lib.mjs の FILES）
 import LoanCalc from '../vendor/loan-sim/calc.js';
 import LoanK from '../vendor/loan-sim/constants.js';
@@ -16,6 +16,7 @@ export const CALCS_KURASHI = [
   {
     name: 'loan', tool: 'calc_mortgage_repayment', page: SITE + 'loan-sim/',
     title: '住宅ローンの返済（毎月の返済額・利息の総額・完済まで）',
+    area: { ja: '住宅ローン', en: 'mortgage' },
     description: {
       ja: '借入額・返済期間・金利から、住宅ローンの毎月の返済額・利息の総額・完済までの月数を計算します。元利均等と元金均等、金利の変更、繰上返済（期間短縮か返済額軽減）、変動金利の 5 年ルール・125% ルールに対応します。',
       en: 'Home loan repayment: the monthly payment, total interest and number of months to repay, from the amount, term and interest rate. Covers equal-payment and equal-principal repayment, rate changes, prepayments (shorten the term or reduce the payment) and the 5-year and 125% rules for variable-rate loans.',
@@ -53,6 +54,7 @@ export const CALCS_KURASHI = [
   {
     name: 'denki', tool: 'calc_appliance_electricity_cost', page: SITE + 'denki-dai/',
     title: '家電の電気代（1 か月・1 年の電力量と金額）',
+    area: { ja: '家電の電気代', en: 'appliance electricity cost' },
     description: {
       ja: '家電ごとの消費電力と使う時間（または年間消費電力量）と電気料金の単価から、1 か月・1 年の電力量と電気代を計算し、金額の多い順に並べます。単価の既定は出典の目安単価です。',
       en: 'Electricity cost of home appliances: the monthly and yearly energy use and cost from each appliance\'s power and hours of use (or annual consumption) and the unit price, ranked by cost. The default unit price is the guide price in the source.',
@@ -79,6 +81,7 @@ export const CALCS_KURASHI = [
     // K150 の残り（yorozu-plans ROADMAP 7.70 の判断 6）: 画面の「買い替え比較」
     name: 'denki-kaikae', tool: 'calc_appliance_replacement_saving', page: SITE + 'denki-dai/',
     title: '家電の買い替え（年間の電気代の差と、元が取れる年数）',
+    area: { ja: '家電の買い替え', en: 'appliance replacement' },
     description: {
       ja: '今の家電と買い替え先の消費電力と使う時間（method=wh）、または年間消費電力量（method=annual）のどちらかと、電気料金の単価から、年間の電力量と電気代の差を計算します。購入価格を入れると、元が取れるまでの年数も返します（差が無いか増えるときは null）。単価の既定は出典の目安単価です。',
       en: 'Replacing a home appliance: the yearly difference in energy use and electricity cost between the current and the new appliance, from either their power and hours of use (method=wh) or their annual consumption (method=annual), and the unit price. With the purchase price it also returns the years to pay it back (null when there is no saving or the cost goes up). The default unit price is the guide price in the source.',
@@ -106,6 +109,7 @@ export const CALCS_KURASHI = [
   {
     name: 'shaho', tool: 'calc_social_insurance_eligibility', page: SITE + 'shaho-check/',
     title: '社会保険（厚生年金・健康保険）の加入判定',
+    area: { ja: '社会保険の加入', en: 'social insurance eligibility' },
     description: {
       ja: '週の所定労働時間・勤務先の規模・学生かどうか・雇用の見込みから、パート・アルバイトが社会保険（厚生年金・健康保険）の加入対象かを判定します。月の給与を送ると、保険料（本人負担）の目安も返します。',
       en: 'Social insurance (employees\' pension and health insurance) eligibility for part-time workers in Japan, judged from weekly contracted hours, employer size, student status and expected length of employment. If a monthly wage is sent, it also returns a guide to the employee share of the premiums.',

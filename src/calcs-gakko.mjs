@@ -1,5 +1,5 @@
 // K150（yorozu-plans ROADMAP 7.69.1・企画書 93）: gakko-keisan（内申点・出席日数・あと何日）。
-// 形は calcs.mjs の CALCS と同じ（name・tool・page・title・description（日英）・params・required・run(input)・meta(input)）。
+// 形は calcs.mjs の CALCS と同じ（name・tool・page・title・area（分野の短い名前、日英。MCP の接続の頭の説明に並ぶ）・description（日英）・params・required・run(input)・meta(input)）。
 // 計算は vendor/ に写したサイトの lib の関数を呼ぶだけ（写さない・手で直さない。tools/sync-lib.mjs の FILES）
 import Naishin from '../vendor/gakko-keisan/lib/naishin.js';
 import NaishinV from '../vendor/gakko-keisan/lib/naishin-values.js';
@@ -27,6 +27,7 @@ export const CALCS_GAKKO = [
   {
     name: 'naishin', tool: 'calc_high_school_naishin', page: SITE + 'gakko-keisan/naishin/',
     title: '内申点（公立高校入試の調査書点・総合点）',
+    area: { ja: '内申点', en: 'naishin school scores' },
     description: {
       ja: '東京・神奈川・兵庫・大阪・埼玉・千葉の公立高校入試について、9 教科の評定から内申点（調査書点）を計算し、学力検査の点を入れると総合点、目標を入れると必要な学力検査の点を出します。値は各県の実施要綱から。',
       en: "Japanese public high school entrance exams (Tokyo, Kanagawa, Hyogo, Osaka, Saitama, Chiba): the school report score from the nine subject grades, the total when you enter the exam score, and the exam score needed when you enter a target. Values follow each prefecture's guidelines.",
@@ -64,6 +65,7 @@ export const CALCS_GAKKO = [
   {
     name: 'shusseki', tool: 'calc_attendance_limit', page: SITE + 'gakko-keisan/shusseki/',
     title: '出席日数（休める上限と残り）',
+    area: { ja: '出席日数', en: 'attendance limit' },
     description: {
       ja: '授業の回数（または日数）と、学校が決めている出席の割合から、休める上限の回数と、あと何回休めるかを計算します。割合は法令の値ではなく学校ごとの決まりなので、自分で選びます。',
       en: 'The most classes (or days) you can miss and how many absences you have left, from the number of classes and the attendance ratio your school sets. The ratio is a school rule, not a value set by law, so you choose it.',
@@ -86,6 +88,7 @@ export const CALCS_GAKKO = [
   {
     name: 'atonannichi', tool: 'calc_days_until', page: SITE + 'gakko-keisan/atonannichi/',
     title: '○○まであと何日（日数・毎年の日・期間の残り）',
+    area: { ja: 'あと何日', en: 'days until a date' },
     description: {
       ja: '日付までの日数を数えます（今日は数えない。あしたなら 1）。毎年の日（誕生日など）は次の日と何回目かを、期間（夏休みなど）は始まる前・期間中・終わったあとと残りの日数を返します。今日は日本時間です。',
       en: 'Counts the days until a date (today is not counted; tomorrow is 1). For a yearly date such as a birthday it gives the next one and its number (the age for a birthday); for a period such as a summer break it says whether it is before, during or after, and the days left. Today is in Japan time.',

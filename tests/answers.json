@@ -568,8 +568,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 842,
-  "sha256": "65bd47e554b7aa5b2ba14a30795a436499c9fbdb79d09bc2d2e585b9fc4c242d"
+  "bytes": 1611,
+  "sha256": "8ee1a70db3929c8c5b12ddb8e5e5a932f1e29647dd463ef58f34c4f5b27b089a"
  },
  "MCP initialize 知らない版": {
   "status": 200,
@@ -581,8 +581,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 842,
-  "sha256": "bbc9b2b299ed6f35516fceb1f8e9be85c53f6d83c1c5163aace224d7581c599f"
+  "bytes": 1611,
+  "sha256": "9e0d1e4aff3403752809931eced3cd3e0e431acae8696a2f5486d234f83012c6"
  },
  "MCP ping": {
   "status": 200,

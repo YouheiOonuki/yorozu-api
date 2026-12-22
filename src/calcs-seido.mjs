@@ -1,5 +1,5 @@
 // K150（yorozu-plans ROADMAP 7.69.1・企画書 93）: seido-keisan の残り（育休・医療費控除・高校無償化・脱退一時金・改定・手取り・予防接種）。
-// 形は calcs.mjs の CALCS と同じ（name・tool・page・title・description（日英）・params・required・run(input)・meta(input)）。
+// 形は calcs.mjs の CALCS と同じ（name・tool・page・title・area（分野の短い名前、日英。MCP の接続の頭の説明に並ぶ）・description（日英）・params・required・run(input)・meta(input)）。
 // 計算は vendor/ に写したサイトの lib の関数を呼ぶだけ（写さない・手で直さない。tools/sync-lib.mjs の FILES）
 // 入力が足りない・形が違うときは run が { ok: false, error: '<欄名>', message } を返す
 import Ikukyu from '../vendor/seido-keisan/lib/ikukyu.js';
@@ -30,6 +30,7 @@ export const CALCS_SEIDO = [
   {
     name: 'ikukyu', tool: 'calc_childcare_leave_benefit', page: SITE + 'seido-keisan/ikukyu/',
     title: '育休・産休の給付（出産手当金・育児休業給付金など）',
+    area: { ja: '育休・産休の給付', en: 'maternity and childcare leave' },
     description: {
       ja: '会社員本人の出産手当金・出産育児一時金・出生時育児休業給付金・育児休業給付金・出生後休業支援給付金・育児時短就業給付金の目安と、産休・育休中の社会保険料の免除を、健康保険法・雇用保険法の式で計算します。',
       en: 'Estimates of the benefits for an employee on maternity and childcare leave in Japan: the maternity allowance, the childbirth lump sum, the childcare leave benefits, the post-birth leave support benefit, the reduced-hours childcare benefit, and the social insurance premium exemption, following the Health Insurance Act and the Employment Insurance Act.',
@@ -54,6 +55,7 @@ export const CALCS_SEIDO = [
   {
     name: 'iryohi', tool: 'calc_medical_expense_deduction', page: SITE + 'seido-keisan/iryohi/',
     title: '医療費控除（控除額と戻る税金の目安）',
+    area: { ja: '医療費控除', en: 'medical expense deduction' },
     description: {
       ja: '支払った医療費から医療費控除の額（またはセルフメディケーション税制の額）を、国税庁の明細書の計算欄の順で出し、戻る所得税と住民税の減額の目安を計算します。給与の収入（income）か、総所得金額等（mode=shotoku と shotoku）のどちらかが要ります。',
       en: 'Japan medical expense deduction: the deduction (or the self-medication tax deduction) in the order of the National Tax Agency statement form, with an estimate of the income tax refund and the resident tax reduction. Either the salary income (income) or the total income (mode=shotoku with shotoku) is needed.',
@@ -86,6 +88,7 @@ export const CALCS_SEIDO = [
   {
     name: 'koko', tool: 'calc_high_school_tuition_support', page: SITE + 'seido-keisan/koko-mushoka/',
     title: '高校の授業料（就学支援金と都道府県の上乗せのあとの自己負担）',
+    area: { ja: '高校の就学支援金', en: 'high school tuition support' },
     description: {
       ja: '高校の授業料から国の就学支援金と、東京都・大阪府・神奈川県・埼玉県・愛知県・兵庫県の私立の上乗せを引いた自己負担を、学年ごとに計算して合計します。授業料は、年額（fee）か、単位制の 1 単位の授業料と単位数（feeMode=unit と unitFee・units）のどちらかで入れます。',
       en: 'Japan high school tuition: the out-of-pocket amount after the national tuition support and the added support of Tokyo, Osaka, Kanagawa, Saitama, Aichi and Hyogo for private schools, calculated for each school year and summed. Enter the tuition either as a yearly amount (fee) or, for credit-based schools, as the fee per credit and the number of credits (feeMode=unit with unitFee and units).',
@@ -108,6 +111,7 @@ export const CALCS_SEIDO = [
   {
     name: 'dattai', tool: 'calc_pension_lump_sum_withdrawal', page: SITE + 'seido-keisan/dattai-ichiji/',
     title: '脱退一時金（外国人の厚生年金・国民年金）',
+    area: { ja: '脱退一時金', en: 'pension lump-sum withdrawal' },
     description: {
       ja: '日本を出る外国人の脱退一時金の額（厚生年金・国民年金）と、源泉徴収された額、退職所得の選択課税での還付の目安、請求の期限を、日本年金機構の表の順で計算します。厚生年金の月数（ep.months）か国民年金の月数（np.months）のどちらかが要ります。',
       en: 'Lump-sum withdrawal payment for foreign residents leaving Japan: the amount from the employees\' pension and the national pension, the tax withheld, an estimate of the refund through the retirement income election, and the claim deadline, following the Japan Pension Service tables. Either the months of employees\' pension (ep.months) or the months of national pension (np.months) is needed.',
@@ -131,6 +135,7 @@ export const CALCS_SEIDO = [
   {
     name: 'kaitei', tool: 'calc_upcoming_system_changes', page: SITE + 'seido-keisan/kaitei/',
     title: '制度の改定カレンダー（次に変わる日）',
+    area: { ja: '制度の改定予定', en: 'rule changes' },
     description: {
       ja: '指定した日（空なら日本時間の今日）より後の、税・社会保険・子育てなどの制度の施行日を日付順に返します。いちばん近い日の分は next にまとめ、日数も付けます。',
       en: 'Upcoming effective dates of Japanese tax, social insurance and child-rearing rules after a given date (default: today in Japan time), in date order. The nearest date is returned as next, with the number of days.',
@@ -165,6 +170,7 @@ export const CALCS_SEIDO = [
   {
     name: 'take-home', tool: 'calc_take_home_pay', page: SITE + 'seido-keisan/en/take-home-pay/',
     title: '手取り（月給・賞与から、社会保険料と税を引いた額）',
+    area: { ja: '手取り', en: 'take-home pay' },
     description: {
       ja: '会社員（協会けんぽ・厚生年金・雇用保険）の月給と賞与から、社会保険料・所得税・住民税を引いた月と年の手取りを、年末調整と住民税の計算を使って出します。令和8年分、年収 2,000 万円まで。',
       en: 'Take-home pay for a salaried employee in Japan (Kyokai Kenpo health insurance, employees\' pension, employment insurance): monthly and annual pay after social insurance, income tax and resident tax, using the year-end adjustment and resident tax calculations. Tax year 2026, up to 20 million yen a year.',
@@ -195,6 +201,7 @@ export const CALCS_SEIDO = [
   {
     name: 'yobosesshu', tool: 'calc_childhood_vaccination_schedule', page: SITE + 'seido-keisan/yobosesshu/',
     title: '子どもの定期の予防接種（生年月日から日付の一覧）',
+    area: { ja: '子どもの予防接種', en: 'childhood vaccinations' },
     description: {
       ja: '生年月日から、定期接種の各回の標準的な時期と接種できる期間を日付で一覧にし、今の時期の回・これから始まる最初の回・標準の時期を過ぎた回を示します。日付は厚生労働省の事務連絡（平成26年3月11日）の数え方です。',
       en: 'Routine childhood vaccinations in Japan: from the date of birth, the standard period and the eligible period of each dose as dates, with the doses in their standard period now, the next one to start, and those past the standard period. Dates are counted as in the Ministry of Health, Labour and Welfare notice of March 11, 2014.',

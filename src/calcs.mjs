@@ -1,5 +1,5 @@
 // 計算の一覧（API と MCP の両方が使う）。計算そのものはしない: vendor/ に写したサイトの lib/*.js の関数を呼ぶだけ
-// 各項目: name（URL の名前）・tool（MCP のツール名、英語）・title・description（日英）・params（受け取る入力の説明）・
+// 各項目: name（URL の名前）・tool（MCP のツール名、英語）・title・area（分野の短い名前、日英。MCP の接続の頭の説明に並ぶ）・description（日英）・params（受け取る入力の説明）・
 //         run(input) → 結果（lib の戻り値をそのまま）・meta() → 出典と確認日（値ファイルの SOURCES・CHECKED から）
 import Kogaku from '../vendor/seido-keisan/lib/kogaku.js';
 import KogakuV from '../vendor/seido-keisan/lib/kogaku-values.js';
@@ -63,6 +63,7 @@ export const CALCS = [
   {
     name: 'nenmatsu', tool: 'calc_year_end_tax_adjustment', page: SITE + 'seido-keisan/nenmatsu/',
     title: '年末調整（所得税の年税額と還付・不足）',
+    area: { ja: '年末調整', en: 'year-end tax adjustment' },
     description: {
       ja: '給与の年末調整の年調年税額と、源泉徴収された税額との差（還付か不足）を、国税庁「年末調整のしかた」の手順で計算します。',
       en: 'Year-end tax adjustment for salaried employees in Japan: annual income tax and the refund or shortfall against tax withheld, following the National Tax Agency procedure.',
@@ -88,6 +89,7 @@ export const CALCS = [
   {
     name: 'juminzei', tool: 'calc_residence_tax', page: SITE + 'seido-keisan/juminzei/',
     title: '住民税（個人住民税の年税額・非課税の判定）',
+    area: { ja: '住民税', en: 'resident tax' },
     description: {
       ja: '給与の人の個人住民税（所得割・均等割・森林環境税）の年税額と、非課税になるかの判定を、地方税法の手順で計算します。',
       en: 'Japanese individual residence tax for salaried employees: income-based and per-capita levies, forest environment tax, and whether you are exempt, following the Local Tax Act.',
@@ -108,6 +110,7 @@ export const CALCS = [
   {
     name: 'kogaku', tool: 'calc_high_cost_medical_expense', page: SITE + 'seido-keisan/kogaku-ryoyohi/',
     title: '高額療養費（月の自己負担の上限と払い戻し）',
+    area: { ja: '高額療養費', en: 'high-cost medical benefit' },
     description: {
       ja: '医療費の自己負担の上限額（高額療養費）と払い戻しの額を、健康保険法施行令 41・42 条の順で計算します。区分（cat）は /v1/kogaku/categories で選びます。',
       en: 'Japan high-cost medical expense benefit: the monthly out-of-pocket cap and the refund, in the order of the Health Insurance Act Enforcement Order arts. 41-42. Pick the income category (cat) from the categories list.',
@@ -127,6 +130,7 @@ export const CALCS = [
   {
     name: 'nenkin-kuriage', tool: 'calc_pension_start_age', page: SITE + 'seido-keisan/nenkin-kuriage/',
     title: '年金の繰上げ・繰下げ（受け取り始める年齢と月額）',
+    area: { ja: '年金の繰上げ・繰下げ', en: 'pension start age' },
     description: {
       ja: '老齢年金を 60〜75 歳のどこから受け取るかで、月額がどう変わるか（繰上げは 1 か月 0.4%、繰下げは 0.7%）を計算します。',
       en: 'Japanese old-age pension: how the monthly amount changes if you start between age 60 and 75 (0.4% less per month early, 0.7% more per month late).',
@@ -139,6 +143,7 @@ export const CALCS = [
   {
     name: 'shienkin', tool: 'calc_child_support_levy', page: SITE + 'seido-keisan/shienkin/',
     title: '子ども・子育て支援金（給与から引かれる額）',
+    area: { ja: '子ども・子育て支援金', en: 'child support levy' },
     description: {
       ja: '会社員・任意継続の子ども・子育て支援金の月額と賞与の額を、標準報酬月額 × 支援金率で計算します。国保・後期は国のモデル試算（/v1/shienkin/model）を返します。',
       en: 'Japan child and child-rearing support levy deducted from pay: monthly and bonus amounts from the standard monthly remuneration times the levy rate. For National Health Insurance and the late-stage elderly system, returns the government model estimates.',
@@ -154,6 +159,7 @@ export const CALCS = [
   {
     name: 'invoice', tool: 'calc_consumption_tax_after_20pct_rule', page: SITE + 'seido-keisan/invoice/',
     title: 'インボイス 2割特例の後の消費税（2割特例・3割特例・簡易課税・本則の比較）',
+    area: { ja: 'インボイスの2割特例後の消費税', en: 'invoice consumption tax' },
     description: {
       ja: '課税売上（税込）から、2割特例・3割特例・簡易課税・本則課税の納付税額を、国税庁の申告書の欄の順で計算して比べます（標準税率 10% だけ）。',
       en: 'Japanese consumption tax for small invoice issuers after the 20% special rule ends: compares the 20% rule, the 30% rule, simplified taxation and the general method, following the NTA return form (10% standard rate only).',
@@ -166,6 +172,7 @@ export const CALCS = [
   {
     name: 'wareki', tool: 'convert_japanese_era', page: SITE + 'gengo/',
     title: '和暦と西暦の変換（元号）',
+    area: { ja: '和暦', en: 'era years' },
     description: {
       ja: '「令和8年5月1日」「S60.4.1」「2026-05-01」などの日付を、西暦と和暦の両方にします（明治 6 年以降。改元の日は新しい元号）。明治より前（慶長〜慶応、1596〜1867 年）は「慶応元年」「1850」のような年だけを受け、年の対応だけを返します（改元の日が旧暦のため）。',
       en: 'Convert dates between Japanese era (Reiwa, Heisei, Showa, Taisho, Meiji) and the Western calendar, e.g. "令和8年5月1日", "S60.4.1" or "2026-05-01". For years before the Meiji era (Keichō to Keiō, 1596–1867), such as "慶応元年" or "1850", only the year is converted, because eras changed on lunisolar-calendar dates.',
@@ -188,6 +195,7 @@ export const CALCS = [
   {
     name: 'gakunen', tool: 'school_grade_by_birthdate', page: SITE + 'gengo/gakunen/',
     title: '学年（生年月日から、その年度の学年）',
+    area: { ja: '学年', en: 'school grade' },
     description: {
       ja: '生年月日から、指定した年度（4 月〜翌 3 月）の学年（年少〜大学 4 年）と小学校に入る年を出します。4 月 1 日生まれは早生まれ。',
       en: 'Japanese school grade for a birth date in a given school year (April to March), from kindergarten to university, and the year the child starts elementary school. April 1 birthdays belong to the earlier grade.',
@@ -212,6 +220,7 @@ export const CALCS = [
     // yorozu-plans ROADMAP 7.35.2 K156、企画書 82。LINE の「今夜の星空」が使う
     name: 'tonight', tool: 'tonight_sky_japan', page: SITE + 'hoshizora-night/',
     title: '今夜の星空（都道府県庁の場所の 21 時）',
+    area: { ja: '今夜の星空', en: 'night sky' },
     description: {
       ja: '都道府県（空なら東京都）の県庁の場所で、その日の 21 時（日本時間）に南に見える星座 3 つ・月齢と月の出入り・明るい惑星 1 つと、星空のページの URL を返します。場所は都道府県だけで、市町村や位置情報は受けません。',
       en: 'For a Japanese prefecture (default Tokyo), returns three constellations in the southern sky at 21:00 JST from the prefectural office, the moon\'s age and rise and set times, one bright planet, and a link to the star map. Only prefectures are accepted, not cities or coordinates.',

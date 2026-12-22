@@ -91,6 +91,11 @@ export function mcpTools() {
   });
   return tools;
 }
+/** 接続の頭の説明。分野の一覧は計算の定義（CALCS の area）から作り、ここには書かない（Q-2282） */
+export function mcpInstructions() {
+  return '日本の制度・学校・くらしの計算（' + CALCS.map((c) => c.area?.ja).join('、') + '）。結果の meta に出典・確認日・免責の文があるので、答えに出典と「目安」であることを添えてください。\n'
+    + 'Calculators for Japan: ' + CALCS.map((c) => c.area?.en).join(', ') + '. Each result carries meta.source, meta.checked and a disclaimer; cite them and say the result is an estimate.';
+}
 function callTool(name, args) {
   // schema の欄の名前は「spouse.has」「rows.0.cost」の形なので、MCP の client はその名前のまま平らに送ってくる。
   // GET の ?a.b= と同じく入れ子に直してから計算に渡す（直さないと配偶者・明細などの欄が黙って無視されていた: 2026-10-16）。入れ子で送られたものはそのまま
@@ -113,7 +118,7 @@ export function mcp(msg) {
         protocolVersion: PROTOCOLS.includes(want) ? want : PROTOCOLS[0],
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'yorozu-craft', title: 'yorozu-craft 制度の計算', version: VERSION },
-        instructions: '日本の制度（年末調整・住民税・高額療養費・年金の繰上げ繰下げ・子ども子育て支援金・インボイスの2割特例後の消費税）と学年・和暦の計算。結果の meta に出典・確認日・免責の文があるので、答えに出典と「目安」であることを添えてください。\nJapanese tax, social insurance, school grade and era calculations. Each result carries meta.source, meta.checked and a disclaimer; cite them and say the result is an estimate.',
+        instructions: mcpInstructions(),
       });
     }
     case 'ping': return rpc({});

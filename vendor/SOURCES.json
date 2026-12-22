@@ -5,7 +5,7 @@
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
       "ref": "main",
-      "commit": "254a1a0370295de6bfde650fae7b62d34550cf73",
+      "commit": "60cc519cc318f7ed213696c020858897e1639493",
       "files": {
         "lib/kogaku.js": "0521ce4efcc1e0f52a4fde002c98abfc0d3062c1",
         "lib/kogaku-values.js": "86c59dd3659de00232c2831c60c895ac0b072107",
@@ -52,7 +52,7 @@
     "gakko-keisan": {
       "url": "https://github.com/YouheiOonuki/gakko-keisan",
       "ref": "main",
-      "commit": "0eda2b33e2bfdfb62391d848e89d0e42f70167de",
+      "commit": "afcfeca2f709a11032a249aede73f0449b62359f",
       "files": {
         "lib/common.js": "471112357c2ea7d40585a8ea87b351d2289e48e4",
         "lib/naishin.js": "9612e75a6ef760f4a14a8c7656ff1e36f71ec1cb",

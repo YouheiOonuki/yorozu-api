@@ -45,6 +45,21 @@
     return y + '-' + p[1] + '-' + (d < 10 ? '0' : '') + d;
   }
 
+  // 日付から n か月後の月（"2027-03-20" と 4 → "2027-07"）
+  function addMonthsYm(date, n) {
+    var i = ymIndex(date.slice(0, 7)) + n, mo = i % 12 + 1;
+    return Math.floor(i / 12) + '-' + (mo < 10 ? '0' : '') + mo;
+  }
+  // 出国から振り込みまでの日付。請求書がいちばん早く（日本に住所を有しなくなった日に）受け付けられた時の月と日
+  // 支払いは受付からおよそ payMonths か月後
+  // 還付の申告の日は出さない: 所得税法173条1項は「翌年一月一日（同日前に…総額が確定した場合には、その確定した日）以後」で、
+  // 脱退一時金の総額が確定した日が何の日かを書いた公式の字は見つかっていない（2026-12-22 に確認）
+  function schedule(left) {
+    var d = parseDate(left);
+    if (!d) return null;
+    return { left: d, claimBy: addYears(d, V.deadlineYears), payYm: addMonthsYm(d, V.payMonths) };
+  }
+
   // --- 入力の正規化（保存・ファイル読み込み・計算の前に必ず通す） ---
   // 数は 0 以上の整数。空欄は null（「入れていない」と 0 を分ける）
   function num(v, max) {
@@ -246,7 +261,7 @@
     parseYm: parseYm, parseDate: parseDate, fiscalYear: fiscalYear, addYears: addYears,
     gradeOf: gradeOf, bonusStd: bonusStd, rateTable: rateTable, rateFromHokenryo: rateFromHokenryo, kazu: kazu,
     withholding: withholding, sentakuTax: sentakuTax,
-    normalizeInput: normalizeInput, calc: calc, toExportFile: toExportFile, fromExportFile: fromExportFile,
+    normalizeInput: normalizeInput, calc: calc, schedule: schedule, toExportFile: toExportFile, fromExportFile: fromExportFile,
   };
   if (NODE) module.exports = api;
   else root.PensionRefund = api;

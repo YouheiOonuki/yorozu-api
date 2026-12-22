@@ -87,8 +87,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 6662,
-  "sha256": "9f7753617945d90c2a92be2251bcc7dd611c2a79822f58ae8357af3544d51eee"
+  "bytes": 7272,
+  "sha256": "008b05806aedf0fff7e15bb4a87163a5172b446699a94ac4f96527681b7db0ec"
  },
  "GET /v1/shienkin": {
   "status": 200,
@@ -204,8 +204,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 5768,
-  "sha256": "541b2f4c18d744e8c0cc3ea997c8897b03317435c547f370ffb5bfceae1b1857"
+  "bytes": 6196,
+  "sha256": "377b48ece367bce177d3cf394dee5c3e7fb009f32e8f9e959a83dbac7a41b9a6"
  },
  "GET /v1/kaitei": {
   "status": 200,
@@ -230,8 +230,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 20964,
-  "sha256": "2d590577957294ccae7fb6899886d138e17cf66d2b9464c1813e2ebc6fb050ef"
+  "bytes": 21392,
+  "sha256": "854606b9035999487f2e9dae24201923ecf509d79707b8055ba952bc478c1c92"
  },
  "GET /v1/yobosesshu": {
   "status": 200,
@@ -243,8 +243,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 23383,
-  "sha256": "bb25aef782557f607b8abc1fbeec06598083c7af147b464e61decc04571cb83b"
+  "bytes": 24822,
+  "sha256": "722b42048191dd6b61e099520a2e9643ede0bb2d41797ff42c794230b6abd093"
  },
  "GET /v1/naishin": {
   "status": 200,
@@ -672,8 +672,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 12650,
-  "sha256": "b4cf3f71f75d6b92c5b72366d9c3a67cb1a998bc39f4536396d8d2d80d1cc51a"
+  "bytes": 13840,
+  "sha256": "a554b39e88e39e2af717758c88beb356a5db891c43d519fa0f9c5b703670c0ac"
  },
  "MCP tools/call calc_child_support_levy": {
   "status": 200,
@@ -789,8 +789,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 11394,
-  "sha256": "a2395d9a721282e284172fc3bb6a402988074f717a275d3c231c8288227f0778"
+  "bytes": 12230,
+  "sha256": "499659e0f539ce34c6a8fcd2fd4096ac5f0db25ee587c2bf7ea84e7fdda2b136"
  },
  "MCP tools/call calc_upcoming_system_changes": {
   "status": 200,
@@ -815,8 +815,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 41093,
-  "sha256": "2af5ae51e16aef9f703be072c90739255b86776dd41a9058c60cc616a2063584"
+  "bytes": 41929,
+  "sha256": "b81a5a1580b40fa7398374d8bc3d32830cc48b22f4643d645696ead666826bde"
  },
  "MCP tools/call calc_childhood_vaccination_schedule": {
   "status": 200,
@@ -828,8 +828,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 44641,
-  "sha256": "3faa47e3f9355c5325c65400da6fd8c931d1b3cbccd5b1c6c9c3025c8b272080"
+  "bytes": 47294,
+  "sha256": "a5dcdfd14179b524d0920e6d1dbc5769d97c471a7f5104c71d28c5c3444bb47d"
  },
  "MCP tools/call calc_high_school_naishin": {
   "status": 200,

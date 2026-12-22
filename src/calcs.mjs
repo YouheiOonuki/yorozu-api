@@ -1,5 +1,6 @@
 // 計算の一覧（API と MCP の両方が使う）。計算そのものはしない: vendor/ に写したサイトの lib/*.js の関数を呼ぶだけ
 // 各項目: name（URL の名前）・tool（MCP のツール名、英語）・title・area（分野の短い名前、日英。MCP の接続の頭の説明に並ぶ）・description（日英）・params（受け取る入力の説明）・
+//         schema（あれば、MCP の inputSchema で欄ごとに説明へ足す型と enum）・check(input)（あれば、計算の前の入力の検査。誤りは { ok: false, error, message }、無ければ null）・
 //         run(input) → 結果（lib の戻り値。年末調整だけ、入れていない控除の note を足すことがある）・meta() → 出典と確認日（値ファイルの SOURCES・CHECKED から）
 import Kogaku from '../vendor/seido-keisan/lib/kogaku.js';
 import KogakuV from '../vendor/seido-keisan/lib/kogaku-values.js';
@@ -18,6 +19,7 @@ import Calc from '../vendor/gengo/calc.js';
 import GengoC from '../vendor/gengo/constants.js';
 import { tonight } from './tonight.mjs';
 
+import { PARAMS as NENMATSU_PARAMS, SCHEMA as NENMATSU_SCHEMA, checkNenmatsu } from './nenmatsu-input.mjs';
 import { SITE, src, uniqBy, thisMonth, lib, num, ymdObj } from './calc-util.mjs';
 import { CALCS_SEIDO } from './calcs-seido.mjs';
 import { CALCS_GAKKO } from './calcs-gakko.mjs';
@@ -64,15 +66,15 @@ function preMeijiYear(text) {
  * 給与が from を超えるのに分からない時は入れずに、その事と引数の名前を note・note_en で返す（choseiFamily=false は「いない」の答えなので、何も足さない）。
  * 引数の説明に載せていない chosei は、真なら必ず入れ、偽なら入れない
  */
-const CHOSEI_FROM = { ja: (y) => y.chosei.from / 10000 + '万円', en: (y) => y.chosei.from.toLocaleString('en-US') + ' yen' };
 const CHOSEI_NOTE = {
   ja: '所得金額調整控除は入れていない。23歳未満の扶養親族か、特別障害者（本人・同一生計配偶者・扶養親族）がいれば、choseiFamily=true を足すと入る。',
   en: 'The exemption of amount of income adjustment is not included. If you have a dependent relative under 23, or if you, your spouse living in the same household or a dependent relative is a special disabled person, add choseiFamily=true to include it.',
 };
 function runNenmatsu(input, year) {
   const given = input.chosei !== undefined && input.chosei !== null && input.chosei !== '';
-  // lib は真偽の true だけを読む。JSON の本文に文字で入れた "true"・"false" も同じ答えにする
-  const family = { true: true, false: false }[input.choseiFamily];
+  // lib は真偽の true だけを読むので、check を通った "true"・1 などを真偽に直す
+  const v = input.choseiFamily;
+  const family = v === undefined || v === null || v === '' ? undefined : !!v;
   const r = Nenmatsu.calc({ ...input, choseiFamily: family }, year, { chosei: given ? !!input.chosei : 'auto' });
   const unknown = r.ok && !given && family !== false
     && r.steps.find((s) => s.key === 'income').amount > Tax.years[year].chosei.from && !r.steps.some((s) => s.key === 'chosei');
@@ -88,18 +90,12 @@ export const CALCS = [
       ja: '給与の年末調整の年調年税額と、源泉徴収された税額との差（還付か不足）を、国税庁「年末調整のしかた」の手順で計算します。',
       en: 'Year-end tax adjustment for salaried employees in Japan: annual income tax and the refund or shortfall against tax withheld, following the National Tax Agency procedure.',
     },
-    params: {
-      year: '年分（既定は今の年分）', income: '給与の収入金額（円）', withheld: '源泉徴収された税額（円）', shakai: '社会保険料（円）',
-      shokibo: '小規模企業共済等掛金（円）', 'seimei.newIppan': '生命保険料（新・一般）など seimei.*', 'jishin.jishin': '地震保険料',
-      'spouse.has': '配偶者あり（true/false）', 'spouse.amount': '配偶者の給与の収入（円）', relatives: '扶養親族の配列 [{age, incomeType, amount, shogai}]',
-      jutaku: '住宅借入金等特別控除の額（円）',
-      choseiFamily: '23歳未満の扶養親族か、特別障害者（本人・同一生計配偶者・扶養親族）がいるか（true/false）。配偶者の扶養に入れている子も数える。給与が' + CHOSEI_FROM.ja(Tax.years[Tax.CURRENT]) + 'を超え、入れた家族から分からない時に、所得金額調整控除を入れるかを決める'
-        + ' / Do you have a dependent relative under 23, or are you, your spouse living in the same household or a dependent relative a special disabled person (true/false)? Count children claimed as dependents by your spouse. When salary is over ' + CHOSEI_FROM.en(Tax.years[Tax.CURRENT]) + ' and the family entered does not settle it, this decides whether the exemption of amount of income adjustment is included',
-    },
+    params: NENMATSU_PARAMS,
+    schema: NENMATSU_SCHEMA,
+    check: checkNenmatsu,
     required: ['income'],
     run(input) {
       const year = num(input.year, Tax.CURRENT);
-      if (!Tax.years[year]) return { ok: false, error: 'year', message: '年分は ' + Object.keys(Tax.years).join('・') + ' のどれか' };
       return runNenmatsu(input, year);
     },
     meta(input) {

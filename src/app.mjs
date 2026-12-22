@@ -56,6 +56,8 @@ export function parseQuery(params) {
 function runCalc(calc, input) {
   const miss = (calc.required || []).find((k) => input == null || input[k] === undefined || input[k] === null || input[k] === '');
   if (miss) return { result: { ok: false, error: miss, message: miss + ' が要ります / ' + miss + ' is required' }, meta: meta(calc, input) };
+  const bad = calc.check?.(input);
+  if (bad) return { result: bad, meta: meta(calc, input) };
   return { result: calc.run(input), meta: meta(calc, input) };
 }
 
@@ -80,7 +82,7 @@ export function mcpTools() {
     name: c.tool,
     title: c.title,
     description: c.description.ja + '\n' + c.description.en + '\n入力 / Inputs: ' + Object.entries(c.params).map(([k, v]) => k + ' = ' + v).join('; '),
-    inputSchema: { type: 'object', properties: Object.fromEntries(Object.entries(c.params).map(([k, v]) => [k, { description: v }])), required: c.required, additionalProperties: true },
+    inputSchema: { type: 'object', properties: Object.fromEntries(Object.entries(c.params).map(([k, v]) => [k, { description: v, ...c.schema?.[k] }])), required: c.required, additionalProperties: true },
     annotations: { readOnlyHint: true, openWorldHint: false, idempotentHint: true },
   }));
   tools.push({
@@ -100,10 +102,10 @@ function callTool(name, args) {
   // schema の欄の名前は「spouse.has」「rows.0.cost」の形なので、MCP の client はその名前のまま平らに送ってくる。
   // GET の ?a.b= と同じく入れ子に直してから計算に渡す（直さないと配偶者・明細などの欄が黙って無視されていた: 2026-10-16）。入れ子で送られたものはそのまま
   args = args && typeof args === 'object' && !Array.isArray(args) ? parseQuery(Object.entries(structuredClone(args))) : {};
-  if (name === 'list_high_cost_medical_categories') return { result: BY_NAME.kogaku.extra.categories(args), meta: meta(BY_NAME.kogaku, args) };
+  if (name === 'list_high_cost_medical_categories') return { out: { result: BY_NAME.kogaku.extra.categories(args), meta: meta(BY_NAME.kogaku, args) } };
   const c = BY_TOOL[name];
   if (!c) return null;
-  return runCalc(c, args);
+  return { out: runCalc(c, args), isError: Boolean(c.check?.(args)) };
 }
 export function mcp(msg) {
   const rpc = (result) => ({ jsonrpc: '2.0', id: msg.id, result });
@@ -125,10 +127,11 @@ export function mcp(msg) {
     case 'tools/list': return rpc({ tools: mcpTools() });
     case 'tools/call': {
       const p = msg.params || {};
-      let out;
-      try { out = callTool(p.name, p.arguments); } catch (e) { return rpc({ content: [{ type: 'text', text: '計算できませんでした / Calculation failed' }], isError: true }); }
-      if (!out) return err(-32602, 'Unknown tool: ' + p.name);
-      return rpc({ content: [{ type: 'text', text: JSON.stringify(out) }], structuredContent: out });
+      let done;
+      try { done = callTool(p.name, p.arguments); } catch (e) { return rpc({ content: [{ type: 'text', text: '計算できませんでした / Calculation failed' }], isError: true }); }
+      if (!done) return err(-32602, 'Unknown tool: ' + p.name);
+      const { out, isError } = done;   // check に落ちた入力は道具のエラー（isError）で、どの欄の何がだめかを返す
+      return rpc({ content: [{ type: 'text', text: JSON.stringify(out) }], structuredContent: out, ...(isError ? { isError } : {}) });
     }
     default: return err(-32601, 'Method not found');
   }

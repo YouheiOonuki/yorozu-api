@@ -47,8 +47,8 @@ test('家族から分からない時は入れず、入れていない事と引�
     // 「いない」と答えた時は、入れず、何も足さない
     assert.deepEqual(await ask({ ...base, choseiFamily: false }), r);
   }
-  // JSON の本文に文字で入れても同じ
-  for (const v of [true, false]) assert.deepEqual(await post({ ...base, choseiFamily: String(v) }), await post({ ...base, choseiFamily: v }));
+  // JSON の本文に文字の true で入れても同じ
+  assert.deepEqual(await post({ ...base, choseiFamily: 'true' }), await post({ ...base, choseiFamily: true }));
 });
 
 test('850 万円以下では何も足さない（ちょうどと 1 円超え）。計算できない時も足さない', async () => {

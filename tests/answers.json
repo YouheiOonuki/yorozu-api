@@ -9,8 +9,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 38557,
-  "sha256": "eebb71a6d44032a1085b578fabdb267effc5cda91bf02a03ff3f3b72ddd7897a"
+  "bytes": 52694,
+  "sha256": "b91f7f692cc263dd86a02bc7ba54e911c6db0ba6f866c87f0ddf1e09d51d6647"
  },
  "GET /v1": {
   "status": 200,
@@ -22,8 +22,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 38557,
-  "sha256": "eebb71a6d44032a1085b578fabdb267effc5cda91bf02a03ff3f3b72ddd7897a"
+  "bytes": 52694,
+  "sha256": "b91f7f692cc263dd86a02bc7ba54e911c6db0ba6f866c87f0ddf1e09d51d6647"
  },
  "GET /v1/": {
   "status": 200,
@@ -35,8 +35,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 38557,
-  "sha256": "eebb71a6d44032a1085b578fabdb267effc5cda91bf02a03ff3f3b72ddd7897a"
+  "bytes": 52694,
+  "sha256": "b91f7f692cc263dd86a02bc7ba54e911c6db0ba6f866c87f0ddf1e09d51d6647"
  },
  "GET /v1/nenmatsu": {
   "status": 200,
@@ -113,8 +113,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 12269,
-  "sha256": "bab73999c2c4cf352c000c319237848cd996dcf7dfdd915a92f7a092d4373da7"
+  "bytes": 12843,
+  "sha256": "384b74b02b17f88b2872027bde9efb160f663500e91c662c18f4a79390a706ce"
  },
  "GET /v1/wareki": {
   "status": 200,
@@ -217,8 +217,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 44608,
-  "sha256": "e2717c0180e8b762b410d14dd02a6d53770d9f4a2409b0ac976b8a8fb2dc53f6"
+  "bytes": 45414,
+  "sha256": "d3826c6ffe0d0673595876e594e266d67b705970036a686d8e4063decec38589"
  },
  "GET /v1/take-home": {
   "status": 200,
@@ -350,19 +350,6 @@
   "bytes": 7979,
   "sha256": "6a3470a8aec2cd0bd9a0cf9e557c322ddd8f7ba6a43d5387d67a95ac02c8d051"
  },
- "POST /v1/kogaku": {
-  "status": 200,
-  "headers": {
-   "content-type": "application/json; charset=utf-8",
-   "access-control-allow-origin": "*",
-   "access-control-allow-methods": "GET, POST, OPTIONS",
-   "access-control-allow-headers": "content-type, mcp-protocol-version, mcp-session-id",
-   "cache-control": "no-store",
-   "x-content-type-options": "nosniff"
-  },
-  "bytes": 7014,
-  "sha256": "1e6e20fd5cdca657bedf8d290dbb7782638d3d0e461ebe09ad45122ae443f1e4"
- },
  "POST /v1/denki": {
   "status": 400,
   "headers": {
@@ -399,8 +386,34 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 2666,
-  "sha256": "09fcc127603a1befa0c21d7ec3f9f1fa637577eaa71b5c64e2e5144a542d33d5"
+  "bytes": 3223,
+  "sha256": "fd2c95d403e07ef68607d49e820725d5d3049ce3e7db469b0da99c48ff2ceb53"
+ },
+ "POST /v1/kogaku": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json; charset=utf-8",
+   "access-control-allow-origin": "*",
+   "access-control-allow-methods": "GET, POST, OPTIONS",
+   "access-control-allow-headers": "content-type, mcp-protocol-version, mcp-session-id",
+   "cache-control": "no-store",
+   "x-content-type-options": "nosniff"
+  },
+  "bytes": 7627,
+  "sha256": "0a4ff7cd64ad0646398f6d6c1531e65d7da69b7a6966c4a55e557190f49d3df6"
+ },
+ "POST /v1/kogaku 平らな名前": {
+  "status": 400,
+  "headers": {
+   "content-type": "application/json; charset=utf-8",
+   "access-control-allow-origin": "*",
+   "access-control-allow-methods": "GET, POST, OPTIONS",
+   "access-control-allow-headers": "content-type, mcp-protocol-version, mcp-session-id",
+   "cache-control": "no-store",
+   "x-content-type-options": "nosniff"
+  },
+  "bytes": 2947,
+  "sha256": "81bc6bf2fd754cb34c91a0226f2fdb788ad300a5732b0e06b5dc5b753ca4a460"
  },
  "GET /v1/kogaku/categories?period=r8": {
   "status": 200,
@@ -568,8 +581,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 842,
-  "sha256": "65bd47e554b7aa5b2ba14a30795a436499c9fbdb79d09bc2d2e585b9fc4c242d"
+  "bytes": 1620,
+  "sha256": "8bd466657e995d7680f8b1da635c5a795190b2cc4251458fe696bd9281330de4"
  },
  "MCP initialize 知らない版": {
   "status": 200,
@@ -581,8 +594,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 842,
-  "sha256": "bbc9b2b299ed6f35516fceb1f8e9be85c53f6d83c1c5163aace224d7581c599f"
+  "bytes": 1620,
+  "sha256": "a6f7378c0717af96d3addc6706b1bfd4b88fe9ebc977ac479c76ae8335249398"
  },
  "MCP ping": {
   "status": 200,
@@ -607,8 +620,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 62131,
-  "sha256": "f39693af9e5b5b0570fd8c565a06ba864437c9e14c5b01d525d0d87f0ecf8bb0"
+  "bytes": 79916,
+  "sha256": "77da9ac7a7e88b575b5495bc338307fe04978e74de9ea2c6b46c749356516f3e"
  },
  "MCP tools/call calc_year_end_tax_adjustment": {
   "status": 200,
@@ -685,8 +698,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 23049,
-  "sha256": "faec4764c96297bc69296edec115b7681e935055a0d9812528db4b27d1708820"
+  "bytes": 24177,
+  "sha256": "0741c9d05dc6665349bb9bfc4e8d512b8233cf23adc5b2870fe65a7dda8b956a"
  },
  "MCP tools/call convert_japanese_era": {
   "status": 200,
@@ -789,8 +802,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 85559,
-  "sha256": "ad8f01beff2c2c8595dd2bc3290821e9ea44f89fd4e4de06b332a1ee58b015d0"
+  "bytes": 87045,
+  "sha256": "70448855e51753fd6e622e1db506b1b2184969324ca6323aa9a4782761da058e"
  },
  "MCP tools/call calc_take_home_pay": {
   "status": 200,

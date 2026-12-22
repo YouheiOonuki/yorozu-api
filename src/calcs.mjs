@@ -1,6 +1,7 @@
 // 計算の一覧（API と MCP の両方が使う）。計算そのものはしない: vendor/ に写したサイトの lib/*.js の関数を呼ぶだけ
-// 各項目: name（URL の名前）・tool（MCP のツール名、英語）・title・description（日英）・params（受け取る入力の説明）・
-//         run(input) → 結果（lib の戻り値をそのまま）・meta() → 出典と確認日（値ファイルの SOURCES・CHECKED から）
+// 各項目: name（URL の名前）・tool（MCP のツール名、英語）・title・area（分野の短い名前、日英。MCP の接続の頭の説明に並ぶ）・description（日英）・params（受け取る入力の説明）・
+//         schema（MCP の inputSchema で欄ごとに説明へ足す型と enum）・check(input)（計算の前の入力の検査）。この 3 つは input.mjs の inputOf が欄の表から作る・
+//         run(input) → 結果（lib の戻り値。年末調整・住民税・手取りは、入れていない控除の note を足すことがある）・meta() → 出典と確認日（値ファイルの SOURCES・CHECKED から）
 import Kogaku from '../vendor/seido-keisan/lib/kogaku.js';
 import KogakuV from '../vendor/seido-keisan/lib/kogaku-values.js';
 import Kuriage from '../vendor/seido-keisan/lib/kuriage.js';
@@ -18,6 +19,10 @@ import Calc from '../vendor/gengo/calc.js';
 import GengoC from '../vendor/gengo/constants.js';
 import { tonight } from './tonight.mjs';
 
+import { inputOf, num as number, yen, bool, oneOf, mapOf, date, list, own } from './input.mjs';
+import { CHOSEI_FAMILY, SPOUSE, SELF, HOKEN, relatives, hide } from './family-fields.mjs';
+import { withChosei } from './chosei.mjs';
+import { NENMATSU_INPUT } from './nenmatsu-input.mjs';
 import { SITE, src, uniqBy, thisMonth, lib, num, ymdObj } from './calc-util.mjs';
 import { CALCS_SEIDO } from './calcs-seido.mjs';
 import { CALCS_GAKKO } from './calcs-gakko.mjs';
@@ -73,25 +78,25 @@ function yearOnly(y, eras, dateIgnored, why, from) {
   };
 }
 
+const PERIOD = oneOf(
+  KogakuV.PERIODS.map((p) => [p.id, [p.label, [p.from, p.to].map((x) => x || '').join(' to ').replace(/^ to /, 'until ').replace(/ to $/, ' onward')]]),
+  '診療月の表', 'table by month of treatment', { def: ['今月の表', 'the table for the current month'] },
+);
+
 export const CALCS = [
   {
     name: 'nenmatsu', tool: 'calc_year_end_tax_adjustment', page: SITE + 'seido-keisan/nenmatsu/',
     title: '年末調整（所得税の年税額と還付・不足）',
+    area: { ja: '年末調整', en: 'year-end tax adjustment' },
     description: {
       ja: '給与の年末調整の年調年税額と、源泉徴収された税額との差（還付か不足）を、国税庁「年末調整のしかた」の手順で計算します。',
       en: 'Year-end tax adjustment for salaried employees in Japan: annual income tax and the refund or shortfall against tax withheld, following the National Tax Agency procedure.',
     },
-    params: {
-      year: '年分（既定は今の年分）', income: '給与の収入金額（円）', withheld: '源泉徴収された税額（円）', shakai: '社会保険料（円）',
-      shokibo: '小規模企業共済等掛金（円）', 'seimei.newIppan': '生命保険料（新・一般）など seimei.*', 'jishin.jishin': '地震保険料',
-      'spouse.has': '配偶者あり（true/false）', 'spouse.amount': '配偶者の給与の収入（円）', relatives: '扶養親族の配列 [{age, incomeType, amount, shogai}]',
-      jutaku: '住宅借入金等特別控除の額（円）',
-    },
+    ...NENMATSU_INPUT,
     required: ['income'],
     run(input) {
       const year = num(input.year, Tax.CURRENT);
-      if (!Tax.years[year]) return { ok: false, error: 'year', message: '年分は ' + Object.keys(Tax.years).join('・') + ' のどれか' };
-      return Nenmatsu.calc(input, year, { chosei: !!input.chosei });
+      return withChosei(input, year, (i, opt) => Nenmatsu.calc(i, year, opt), (r) => r.steps.find((s) => s.key === 'income').amount);
     },
     meta(input) {
       const year = num(input && input.year, Tax.CURRENT);
@@ -102,38 +107,65 @@ export const CALCS = [
   {
     name: 'juminzei', tool: 'calc_residence_tax', page: SITE + 'seido-keisan/juminzei/',
     title: '住民税（個人住民税の年税額・非課税の判定）',
+    area: { ja: '住民税', en: 'residence tax' },
     description: {
       ja: '給与の人の個人住民税（所得割・均等割・森林環境税）の年税額と、非課税になるかの判定を、地方税法の手順で計算します。',
       en: 'Japanese individual residence tax for salaried employees: income-based and per-capita levies, forest environment tax, and whether you are exempt, following the Local Tax Act.',
     },
-    params: { nendo: '年度（既定は今の年度）', income: '給与の収入金額（円）', shakai: '社会保険料（円）', 'city.shitei': '政令指定都市（true/false）',
-      'self.shogai': '本人の障害（none/ippan/tokubetsu）', 'self.kafu': '本人の寡婦・ひとり親（none/kafu/hitorioya）', 'self.parent': 'ひとり親の別（mother/father）',
-      'self.kinro': '勤労学生（true/false）', 'self.minor': '未成年（true/false）', 'self.seikatsuhogo': '生活扶助を受けている（true/false）',
-      'spouse.has': '配偶者あり（true/false）', 'spouse.incomeType': '配偶者の収入の種類（kyuyo=給与の収入金額 / shotoku=所得金額）', 'spouse.amount': '配偶者の収入か所得（円）',
-      'spouse.over70': '配偶者が70歳以上（true/false）', 'spouse.shogai': '配偶者の障害（none/ippan/tokubetsu/dokyo）', relatives: '扶養親族の配列' },
+    ...inputOf({
+      nendo: oneOf(Object.keys(JuminzeiV.nendo), '年度', 'residence tax year', { as: 'num', def: JuminzeiV.CURRENT }),
+      income: yen('給与の収入金額', '', { max: 1e8 }), shakai: yen('社会保険料', '', { max: 1e10 }), 'city.shitei': bool('政令指定都市'),
+      ...SELF,
+      'self.parent': oneOf({ mother: ['母', 'mother'], father: ['父', 'father'] }, 'ひとり親の別', 'which single parent you are', { def: 'mother' }),
+      'self.minor': bool('未成年'), 'self.seikatsuhogo': bool('生活扶助を受けている'),
+      ...SPOUSE,
+      relatives: relatives(['年度の前の年の12月31日', 'December 31 of the year before the residence tax year']),
+      choseiFamily: CHOSEI_FAMILY,
+      // lib が読むが、まだ説明していない欄
+      ...hide(HOKEN),
+      ...hide({
+        shokibo: yen('', '', { max: 1e10 }), chosei: bool(''),
+        'jutaku.amount': yen('', '', { max: 1e10 }), 'jutaku.year': oneOf(['h26_27', 'h28_r3', 'r4_r7', 'r8']), 'jutaku.tokutei': bool(''),
+        'city.kyuchi': oneOf([1, 2, 3], '', '', { as: 'num' }), 'city.custom': bool(''), 'city.prefRate': number('', '', { strip: /[%％\s]/g, max: 20 }), 'city.cityRate': number('', '', { strip: /[%％\s]/g, max: 20 }),
+        'city.prefKinto': yen('', '', { max: 100000 }), 'city.cityKinto': yen('', '', { max: 100000 }),
+      }),
+    }),
     required: ['income'],
     run(input) {
       const nendo = num(input.nendo, JuminzeiV.CURRENT);
-      if (!JuminzeiV.nendo[nendo]) return { ok: false, error: 'nendo', message: '年度は ' + Object.keys(JuminzeiV.nendo).join('・') + ' のどれか' };
-      return Juminzei.calc(input, nendo);
+      return withChosei(input, JuminzeiV.nendo[nendo].taxYear, (i, opt) => Juminzei.calc(i, nendo, opt), () => Juminzei.normalizeInput(input).income);
     },
     meta() { return { source: src(JuminzeiV.SOURCES), checked: JuminzeiV.CHECKED, lib: lib('seido-keisan', ['lib/juminzei.js', 'lib/juminzei-values.js', 'lib/nenmatsu.js']) }; },
   },
   {
     name: 'kogaku', tool: 'calc_high_cost_medical_expense', page: SITE + 'seido-keisan/kogaku-ryoyohi/',
     title: '高額療養費（月の自己負担の上限と払い戻し）',
+    area: { ja: '高額療養費', en: 'high-cost medical benefit' },
     description: {
       ja: '医療費の自己負担の上限額（高額療養費）と払い戻しの額を、健康保険法施行令 41・42 条の順で計算します。区分（cat）は /v1/kogaku/categories で選びます。',
       en: 'Japan high-cost medical expense benefit: the monthly out-of-pocket cap and the refund, in the order of the Health Insurance Act Enforcement Order arts. 41-42. Pick the income category (cat) from the categories list.',
     },
-    params: { period: '表（r7・r8・r9。省略すると今月の表）', cat: '所得区分の id（categories で調べる）', plan: 'kenpo（健保・国保）か kouki（後期高齢者）', 'rows.0.cost': '医療費の総額（円、10 割）', 'rows.0.age': 'u70 か o70', 'rows.0.place': 'in（入院）か out（外来）', 'rows.0.rate': '窓口の負担割合（0.3 など）', many: '多数回該当（true/false）' },
+    ...inputOf({
+      period: PERIOD,
+      cat: oneOf([...new Set(KogakuV.PERIODS.flatMap((p) => p.cats.map((c) => c.id)))], '所得区分の id（categories で調べる。period で変わる）', '', {
+        brief: true, valuesFor: (i) => mapOf(((i.period && Kogaku.periodById(i.period)) || Kogaku.periodFor(thisMonth())).cats.map((c) => [c.id, [c.name]])),
+      }),
+      plan: oneOf({ kenpo: ['健保・国保', 'employees\' health insurance or National Health Insurance'], kouki: ['後期高齢者医療', 'medical care system for the elderly aged 75 and over'] }, '医療保険', 'health insurance', { def: 'kenpo' }),
+      rows: list(null, 12, '', '', { hidden: true }),
+      'rows.0.cost': number('医療費の総額（円、10 割）'),
+      'rows.0.age': oneOf({ u70: ['70歳未満', 'under 70'], o70: ['70歳以上', '70 or older'] }, '年齢', 'age', { def: 'u70' }),
+      'rows.0.place': oneOf({ in: ['入院', 'inpatient'], out: ['外来', 'outpatient'] }, '入院か外来', 'inpatient or outpatient', { def: 'in' }),
+      'rows.0.rate': oneOf(KogakuV.RATES, '窓口の負担割合', 'co-payment rate', { as: 'num', def: ['70歳未満 0.3・70歳以上 0.2・後期高齢者 0.1', '0.3 under 70, 0.2 at 70 or older, 0.1 with plan kouki'] }),
+      many: bool('多数回該当'),
+      ...hide({ 'rows.0.who': oneOf(['self', 'f1', 'f2', 'f3', 'f4']), 'rows.0.paid': number(''), yearPaid: number('') }),
+    }),
     required: ['cat'],
     run(input) { return Kogaku.calc(input, thisMonth()); },
     meta() { return { source: src(KogakuV.SOURCES), checked: KogakuV.CHECKED, lib: lib('seido-keisan', ['lib/kogaku.js', 'lib/kogaku-values.js']) }; },
+    extraInput: { categories: inputOf({ period: PERIOD }) },
     extra: {
       categories(input) {
         const p = input.period ? Kogaku.periodById(input.period) : Kogaku.periodFor(thisMonth());
-        if (!p) return { ok: false, error: 'period', message: 'period は ' + KogakuV.PERIODS.map((x) => x.id).join('・') + ' のどれか' };
         return { period: { id: p.id, label: p.label, from: p.from, to: p.to }, categories: p.cats, periods: KogakuV.PERIODS.map((x) => ({ id: x.id, label: x.label, from: x.from, to: x.to })) };
       },
     },
@@ -141,11 +173,17 @@ export const CALCS = [
   {
     name: 'nenkin-kuriage', tool: 'calc_pension_start_age', page: SITE + 'seido-keisan/nenkin-kuriage/',
     title: '年金の繰上げ・繰下げ（受け取り始める年齢と月額）',
+    area: { ja: '年金の繰上げ・繰下げ', en: 'pension start age' },
     description: {
       ja: '老齢年金を 60〜75 歳のどこから受け取るかで、月額がどう変わるか（繰上げは 1 か月 0.4%、繰下げは 0.7%）を計算します。',
       en: 'Japanese old-age pension: how the monthly amount changes if you start between age 60 and 75 (0.4% less per month early, 0.7% more per month late).',
     },
-    params: { birth: '生年月日（YYYY-MM-DD）', kiso: '65 歳からの老齢基礎年金（年額、円）', kosei: '65 歳からの老齢厚生年金（年額、円）', age: '受け取り始める年齢（60〜75）', mon: 'その年齢の何か月目か（0〜11）' },
+    ...inputOf({
+      birth: date('生年月日（YYYY-MM-DD。1900 年から）', '', { from: 1900 }),
+      kiso: number('65 歳からの老齢基礎年金（年額、円）'), kosei: number('65 歳からの老齢厚生年金（年額、円）'),
+      age: number('受け取り始める年齢（60〜75）', '', { min: 60, max: 75 }), mon: number('その年齢の何か月目か（0〜11）', '', { max: 11 }),
+      ...hide({ sep: bool(''), kAge: number('', '', { min: 65, max: 75 }), kMon: number('', '', { max: 11 }), wage: number(''), workTo: number('', '', { min: 66, max: 80 }) }),
+    }),
     required: ['birth', 'kiso'],
     run(input) { return Kuriage.calc(input, thisMonth()); },
     meta() { return { source: src(KuriageV.SOURCES), checked: KuriageV.CHECKED, lib: lib('seido-keisan', ['lib/kuriage.js', 'lib/kuriage-values.js']) }; },
@@ -153,14 +191,23 @@ export const CALCS = [
   {
     name: 'shienkin', tool: 'calc_child_support_levy', page: SITE + 'seido-keisan/shienkin/',
     title: '子ども・子育て支援金（給与から引かれる額）',
+    area: { ja: '子ども・子育て支援金', en: 'child support contribution' },
     description: {
       ja: '会社員・任意継続の子ども・子育て支援金の月額と賞与の額を、標準報酬月額 × 支援金率で計算します。国保・後期は国のモデル試算（/v1/shienkin/model）を返します。',
-      en: 'Japan child and child-rearing support levy deducted from pay: monthly and bonus amounts from the standard monthly remuneration times the levy rate. For National Health Insurance and the late-stage elderly system, returns the government model estimates.',
+      en: 'Japan child and child-rearing support contribution deducted from pay: monthly and bonus amounts from the standard monthly remuneration times the contribution rate. For National Health Insurance and the late-stage elderly system, returns the government model estimates.',
     },
-    params: { kind: 'kaisha・ninkei・kokuho・kouki', mode: 'salary（月給から等級を引く）か hyojun（標準報酬月額）', amount: '月給か標準報酬月額（円）', bonus: '賞与（円）' },
+    ...inputOf({
+      kind: oneOf({
+        kaisha: ['会社員・公務員', 'company employee or public servant'], ninkei: ['任意継続', 'voluntarily continued health insurance after leaving a job'],
+        kokuho: ['国民健康保険', 'National Health Insurance'], kouki: ['後期高齢者医療', 'medical care system for the elderly aged 75 and over'],
+      }, '医療保険', 'health insurance', { def: 'kaisha' }),
+      mode: oneOf({ salary: ['月給。等級を引く', 'monthly salary, the grade is looked up'], hyojun: ['標準報酬月額', 'standard monthly remuneration'] }, 'amount に入れた額', 'what amount is', { def: 'salary' }),
+      amount: number('月給か標準報酬月額（円）'), bonus: number('賞与（円）'),
+    }),
     required: ['amount'],
     run(input) { return Shienkin.calc(input); },
     meta() { return { source: src(uniqBy([...ShienkinV.SOURCES, ...IkukyuV.SOURCES], 'url')), checked: [ShienkinV.CHECKED, IkukyuV.CHECKED].sort().at(-1), lib: lib('seido-keisan', ['lib/shienkin.js', 'lib/shienkin-values.js', 'lib/ikukyu-values.js']) }; },
+    extraInput: { model: inputOf({}) },
     extra: {
       model() { return { fiscal_year: ShienkinV.fiscalYear, rate_percent: ShienkinV.rate, model: ShienkinV.MODEL8, mikomi: ShienkinV.MIKOMI }; },
     },
@@ -168,11 +215,17 @@ export const CALCS = [
   {
     name: 'invoice', tool: 'calc_consumption_tax_after_20pct_rule', page: SITE + 'seido-keisan/invoice/',
     title: 'インボイス 2割特例の後の消費税（2割特例・3割特例・簡易課税・本則の比較）',
+    area: { ja: 'インボイスの2割特例後の消費税', en: 'invoice consumption tax' },
     description: {
       ja: '課税売上（税込）から、2割特例・3割特例・簡易課税・本則課税の納付税額を、国税庁の申告書の欄の順で計算して比べます（標準税率 10% だけ）。',
       en: 'Japanese consumption tax for small invoice issuers after the 20% special rule ends: compares the 20% rule, the 30% rule, simplified taxation and the general method, following the NTA return form (10% standard rate only).',
     },
-    params: { year: '年分（2026〜2030 など）', uriage: '課税売上（税込、円）', kubun: '簡易課税の事業区分（1〜6）', shiire: 'インボイスのある課税仕入（税込、円）', noinv: 'インボイスのない課税仕入（税込、円）', henkan: '返品・値引き（税込、円）' },
+    ...inputOf({
+      year: oneOf(Object.keys(InvoiceV.years), '年分', 'tax year', { as: 'num', def: InvoiceV.defaultYear }),
+      uriage: yen('課税売上（税込、円）', '', { max: 1e11 }), kubun: oneOf([1, 2, 3, 4, 5, 6], '簡易課税の事業区分（1〜6）', '', { as: 'num', brief: true }),
+      shiire: yen('インボイスのある課税仕入（税込、円）', '', { max: 1e11 }), noinv: yen('インボイスのない課税仕入（税込、円）', '', { max: 1e11 }), henkan: yen('返品・値引き（税込、円）', '', { max: 1e11 }),
+      ...hide({ noinvLate: yen('', '', { max: 1e11 }), kijun: oneOf(['le10m', 'le50m', 'gt50m']) }),
+    }),
     required: ['uriage'],
     run(input) { return Invoice.calc(input); },
     meta() { return { source: src(InvoiceV.SOURCES), checked: InvoiceV.CHECKED, lib: lib('seido-keisan', ['lib/invoice.js', 'lib/invoice-values.js']) }; },
@@ -180,11 +233,14 @@ export const CALCS = [
   {
     name: 'wareki', tool: 'convert_japanese_era', page: SITE + 'gengo/',
     title: '和暦と西暦の変換（元号）',
+    area: { ja: '和暦', en: 'era years' },
     description: {
       ja: '「令和8年5月1日」「S60.4.1」「2026-05-01」などの日付を、西暦と和暦の両方にします（明治 6 年以降。改元の日は新しい元号）。明治より前（慶長〜慶応、1596〜1867 年）は「慶応元年」「1850」のような年だけを受け、年の対応だけを返します（改元の日が旧暦のため）。',
       en: 'Convert dates between Japanese era (Reiwa, Heisei, Showa, Taisho, Meiji) and the Western calendar, e.g. "令和8年5月1日", "S60.4.1" or "2026-05-01". For years before the Meiji era (Keichō to Keiō, 1596–1867), such as "慶応元年" or "1850", only the year is converted, because eras changed on lunisolar-calendar dates.',
     },
-    params: { date: '日付の文字列（和暦か西暦）。明治より前は年だけ' },
+    ...inputOf({
+      date: own('日付の文字列（和暦か西暦）。明治より前は年だけ'),
+    }),
     required: ['date'],
     run(input) {
       const text = String(input.date || '');
@@ -204,11 +260,14 @@ export const CALCS = [
   {
     name: 'gakunen', tool: 'school_grade_by_birthdate', page: SITE + 'gengo/gakunen/',
     title: '学年（生年月日から、その年度の学年）',
+    area: { ja: '学年', en: 'school grade' },
     description: {
       ja: '生年月日から、指定した年度（4 月〜翌 3 月）の学年（年少〜大学 4 年）と小学校に入る年を出します。4 月 1 日生まれは早生まれ。',
       en: 'Japanese school grade for a birth date in a given school year (April to March), from kindergarten to university, and the year the child starts elementary school. April 1 birthdays belong to the earlier grade.',
     },
-    params: { birth: '生年月日（YYYY-MM-DD）', fy: '年度（西暦。既定は今の年度）' },
+    ...inputOf({
+      birth: own('生年月日（YYYY-MM-DD）'), fy: number('年度（西暦。既定は今の年度）', '', { min: 1, int: true }),
+    }),
     required: ['birth'],
     run(input) {
       const b = ymdObj(input.birth);
@@ -228,11 +287,14 @@ export const CALCS = [
     // yorozu-plans ROADMAP 7.35.2 K156、企画書 82。LINE の「今夜の星空」が使う
     name: 'tonight', tool: 'tonight_sky_japan', page: SITE + 'hoshizora-night/',
     title: '今夜の星空（都道府県庁の場所の 21 時）',
+    area: { ja: '今夜の星空', en: 'night sky' },
     description: {
       ja: '都道府県（空なら東京都）の県庁の場所で、その日の 21 時（日本時間）に南に見える星座 3 つ・月齢と月の出入り・明るい惑星 1 つと、星空のページの URL を返します。場所は都道府県だけで、市町村や位置情報は受けません。',
       en: 'For a Japanese prefecture (default Tokyo), returns three constellations in the southern sky at 21:00 JST from the prefectural office, the moon\'s age and rise and set times, one bright planet, and a link to the star map. Only prefectures are accepted, not cities or coordinates.',
     },
-    params: { pref: '都道府県の名前（「大阪」「大阪府」。空なら東京都）', date: 'YYYY-MM-DD（空なら日本時間の今日）' },
+    ...inputOf({
+      pref: own('都道府県の名前（「大阪」「大阪府」。空なら東京都）'), date: date('YYYY-MM-DD（空なら日本時間の今日）'),
+    }),
     required: [],
     run(input) { return tonight(input); },
     meta() {

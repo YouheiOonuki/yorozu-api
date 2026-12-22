@@ -15,6 +15,7 @@ import { nextKaitei, todayJst } from './now.mjs';
 
 export const VERSION = '0.1.0';
 const BY_NAME = Object.fromEntries(CALCS.map((c) => [c.name, c]));
+const CATEGORIES = BY_NAME.kogaku.extraInput.categories;
 const BY_TOOL = Object.fromEntries(CALCS.map((c) => [c.tool, c]));
 
 const HEADERS = {
@@ -56,6 +57,8 @@ export function parseQuery(params) {
 function runCalc(calc, input) {
   const miss = (calc.required || []).find((k) => input == null || input[k] === undefined || input[k] === null || input[k] === '');
   if (miss) return { result: { ok: false, error: miss, message: miss + ' が要ります / ' + miss + ' is required' }, meta: meta(calc, input) };
+  const bad = calc.check(input);
+  if (bad) return { result: bad, meta: meta(calc, input) };
   return { result: calc.run(input), meta: meta(calc, input) };
 }
 
@@ -79,26 +82,34 @@ export function mcpTools() {
   const tools = CALCS.map((c) => ({
     name: c.tool,
     title: c.title,
-    description: c.description.ja + '\n' + c.description.en + '\n入力 / Inputs: ' + Object.entries(c.params).map(([k, v]) => k + ' = ' + v).join('; '),
-    inputSchema: { type: 'object', properties: Object.fromEntries(Object.entries(c.params).map(([k, v]) => [k, { description: v }])), required: c.required, additionalProperties: true },
+    description: c.description.ja + '\n' + c.description.en,
+    inputSchema: { type: 'object', properties: Object.fromEntries(Object.entries(c.params).map(([k, v]) => [k, { description: v, ...c.schema[k] }])), required: c.required, additionalProperties: true },
     annotations: { readOnlyHint: true, openWorldHint: false, idempotentHint: true },
   }));
   tools.push({
     name: 'list_high_cost_medical_categories', title: '高額療養費の所得区分の表',
     description: '高額療養費の所得区分（cat の id）と、各区分の上限額の式。calc_high_cost_medical_expense の前に呼びます。\nIncome categories (cat ids) and cap formulas for the Japan high-cost medical expense benefit. Call before calc_high_cost_medical_expense.',
-    inputSchema: { type: 'object', properties: { period: { description: 'r7・r8・r9（省略すると今月の表） / omit for the current month' } }, additionalProperties: false },
+    inputSchema: { type: 'object', properties: { period: { description: CATEGORIES.params.period, ...CATEGORIES.schema.period } }, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false, idempotentHint: true },
   });
   return tools;
+}
+/** 接続の頭の説明。分野の一覧は計算の定義（CALCS の area）から作り、ここには書かない（Q-2282） */
+export function mcpInstructions() {
+  return '日本の制度・学校・くらしの計算（' + CALCS.map((c) => c.area?.ja).join('、') + '）。結果の meta に出典・確認日・免責の文があるので、答えに出典と「目安」であることを添えてください。\n'
+    + 'Calculators for Japan: ' + CALCS.map((c) => c.area?.en).join(', ') + '. Each result carries meta.source, meta.checked and a disclaimer; cite them and say the result is an estimate.';
 }
 function callTool(name, args) {
   // schema の欄の名前は「spouse.has」「rows.0.cost」の形なので、MCP の client はその名前のまま平らに送ってくる。
   // GET の ?a.b= と同じく入れ子に直してから計算に渡す（直さないと配偶者・明細などの欄が黙って無視されていた: 2026-10-16）。入れ子で送られたものはそのまま
   args = args && typeof args === 'object' && !Array.isArray(args) ? parseQuery(Object.entries(structuredClone(args))) : {};
-  if (name === 'list_high_cost_medical_categories') return { result: BY_NAME.kogaku.extra.categories(args), meta: meta(BY_NAME.kogaku, args) };
+  if (name === 'list_high_cost_medical_categories') {
+    const bad = CATEGORIES.check(args);
+    return { out: { result: bad || BY_NAME.kogaku.extra.categories(args), meta: meta(BY_NAME.kogaku, args) }, isError: Boolean(bad) };
+  }
   const c = BY_TOOL[name];
   if (!c) return null;
-  return runCalc(c, args);
+  return { out: runCalc(c, args), isError: Boolean(c.check(args)) };
 }
 export function mcp(msg) {
   const rpc = (result) => ({ jsonrpc: '2.0', id: msg.id, result });
@@ -113,17 +124,18 @@ export function mcp(msg) {
         protocolVersion: PROTOCOLS.includes(want) ? want : PROTOCOLS[0],
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'yorozu-craft', title: 'yorozu-craft 制度の計算', version: VERSION },
-        instructions: '日本の制度（年末調整・住民税・高額療養費・年金の繰上げ繰下げ・子ども子育て支援金・インボイスの2割特例後の消費税）と学年・和暦の計算。結果の meta に出典・確認日・免責の文があるので、答えに出典と「目安」であることを添えてください。\nJapanese tax, social insurance, school grade and era calculations. Each result carries meta.source, meta.checked and a disclaimer; cite them and say the result is an estimate.',
+        instructions: mcpInstructions(),
       });
     }
     case 'ping': return rpc({});
     case 'tools/list': return rpc({ tools: mcpTools() });
     case 'tools/call': {
       const p = msg.params || {};
-      let out;
-      try { out = callTool(p.name, p.arguments); } catch (e) { return rpc({ content: [{ type: 'text', text: '計算できませんでした / Calculation failed' }], isError: true }); }
-      if (!out) return err(-32602, 'Unknown tool: ' + p.name);
-      return rpc({ content: [{ type: 'text', text: JSON.stringify(out) }], structuredContent: out });
+      let done;
+      try { done = callTool(p.name, p.arguments); } catch (e) { return rpc({ content: [{ type: 'text', text: '計算できませんでした / Calculation failed' }], isError: true }); }
+      if (!done) return err(-32602, 'Unknown tool: ' + p.name);
+      const { out, isError } = done;   // check に落ちた入力は道具のエラー（isError）で、どの欄の何がだめかを返す
+      return rpc({ content: [{ type: 'text', text: JSON.stringify(out) }], structuredContent: out, ...(isError ? { isError } : {}) });
     }
     default: return err(-32601, 'Method not found');
   }
@@ -193,6 +205,8 @@ export const handler = {
       const fn = calc.extra && calc.extra[m[2]];
       if (!fn) return json({ error: 'not found' }, 404);
       // 本体の計算（runCalc）と同じく、投げたら 400 の JSON（10-19 の Workers の点検 #6。前は 500 で JSON でも CORS 付きでもなかった）
+      const bad = calc.extraInput[m[2]].check(input);
+      if (bad) return json({ result: bad, meta: meta(calc, input) }, 400);
       try { return json({ result: fn(input), meta: meta(calc, input) }); } catch { return json({ error: '計算できませんでした / calculation failed', meta: meta(calc, input) }, 400); }
     }
     let out;

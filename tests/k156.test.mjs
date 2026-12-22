@@ -48,11 +48,13 @@ test('場所は都道府県だけ: 「大阪」「大阪府」は受け、市町
   assert.deepEqual([dir8(0), dir8(90), dir8(180), dir8(225), dir8(359)], ['北', '東', '南', '南西', '北']);
 });
 
-test('/v1/tonight: 計算の一覧にあり、meta に出典と写した元。pref 以外の場所のパラメータ（lat・lon）は使わない', async () => {
-  const r = await W.fetch(new Request('http://localhost/v1/tonight?pref=' + encodeURIComponent('大阪') + '&date=2026-10-11&lat=0&lon=0'));
+test('/v1/tonight: 計算の一覧にあり、meta に出典と写した元。場所は pref だけで、ほかのパラメータ（lat・lon）は 400', async () => {
+  const r = await W.fetch(new Request('http://localhost/v1/tonight?pref=' + encodeURIComponent('大阪') + '&date=2026-10-11'));
   const j = await r.json();
   assert.equal(j.result.pref, '大阪府');
-  assert.match(j.result.url, /#34\.69,135\.52,/, 'lat・lon を渡しても大阪府庁の場所');
+  assert.match(j.result.url, /#34\.69,135\.52,/, '大阪府庁の場所');
+  const at = await W.fetch(new Request('http://localhost/v1/tonight?pref=' + encodeURIComponent('大阪') + '&lat=0&lon=0'));
+  assert.deepEqual([at.status, (await at.json()).result.error], [400, 'lat']);
   assert.ok(j.meta.source.some((s) => s.label.includes('Yale Bright Star Catalogue')));
   assert.equal(j.meta.lib.repo, 'https://github.com/YouheiOonuki/hoshizora-night');
 });

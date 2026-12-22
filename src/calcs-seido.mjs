@@ -62,7 +62,7 @@ export const CALCS_SEIDO = [
       }, '配偶者', 'spouse', { def: 'leave14' }),
       pref: oneOf(KYOKAI, '協会けんぽの支部（tokyo など）', '', { brief: true, also: ['custom'] }), over40: bool('40 歳以上'),
       juminzei: yen('月の住民税', '', { max: 1e6 }), 'jitan.use': bool('育児時短就業給付金を計算する'), 'jitan.salary': yen('時短中の月の賃金'),
-      ...hide({ sanka: bool(''), customRate: num('', '', { strip: /[%％\s]/g, max: 20 }), tedori: yen('') }),
+      ...hide({ sanka: bool(''), customRate: num('', '', { strip: /[%％\s]/g, max: 20 }), tedori: yen(''), nenshu: yen('', '', { max: 1e8 }) }),
     }),
     required: ['dueDate'],
     run(input) {

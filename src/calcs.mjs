@@ -191,10 +191,10 @@ export const CALCS = [
   {
     name: 'shienkin', tool: 'calc_child_support_levy', page: SITE + 'seido-keisan/shienkin/',
     title: '子ども・子育て支援金（給与から引かれる額）',
-    area: { ja: '子ども・子育て支援金', en: 'child support levy' },
+    area: { ja: '子ども・子育て支援金', en: 'child support contribution' },
     description: {
       ja: '会社員・任意継続の子ども・子育て支援金の月額と賞与の額を、標準報酬月額 × 支援金率で計算します。国保・後期は国のモデル試算（/v1/shienkin/model）を返します。',
-      en: 'Japan child and child-rearing support levy deducted from pay: monthly and bonus amounts from the standard monthly remuneration times the levy rate. For National Health Insurance and the late-stage elderly system, returns the government model estimates.',
+      en: 'Japan child and child-rearing support contribution deducted from pay: monthly and bonus amounts from the standard monthly remuneration times the contribution rate. For National Health Insurance and the late-stage elderly system, returns the government model estimates.',
     },
     ...inputOf({
       kind: oneOf({

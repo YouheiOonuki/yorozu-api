@@ -9,8 +9,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 52613,
-  "sha256": "0b6a7309edff3ffbfc0789b18c96bfdf3d4cdea891d89d40338b26655d1f145d"
+  "bytes": 52629,
+  "sha256": "29eebcf0035ab105a3d5d9f677d1c43a9c190d510901cdb3a1326d0587754925"
  },
  "GET /v1": {
   "status": 200,
@@ -22,8 +22,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 52613,
-  "sha256": "0b6a7309edff3ffbfc0789b18c96bfdf3d4cdea891d89d40338b26655d1f145d"
+  "bytes": 52629,
+  "sha256": "29eebcf0035ab105a3d5d9f677d1c43a9c190d510901cdb3a1326d0587754925"
  },
  "GET /v1/": {
   "status": 200,
@@ -35,8 +35,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 52613,
-  "sha256": "0b6a7309edff3ffbfc0789b18c96bfdf3d4cdea891d89d40338b26655d1f145d"
+  "bytes": 52629,
+  "sha256": "29eebcf0035ab105a3d5d9f677d1c43a9c190d510901cdb3a1326d0587754925"
  },
  "GET /v1/nenmatsu": {
   "status": 200,
@@ -581,8 +581,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 1612,
-  "sha256": "a4ced90180bc9c6cc83847b7d7021f5a561c2d2da6f3f2efb548f8989c37a446"
+  "bytes": 1620,
+  "sha256": "8bd466657e995d7680f8b1da635c5a795190b2cc4251458fe696bd9281330de4"
  },
  "MCP initialize 知らない版": {
   "status": 200,
@@ -594,8 +594,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 1612,
-  "sha256": "accbcc81620cfa0bd2cdcfe984cfce5b3aead05b40733a0539713778a506e716"
+  "bytes": 1620,
+  "sha256": "a6f7378c0717af96d3addc6706b1bfd4b88fe9ebc977ac479c76ae8335249398"
  },
  "MCP ping": {
   "status": 200,
@@ -620,8 +620,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 79835,
-  "sha256": "9225e543d6bed2547cccd19656d8270dcf07d8415dbb6c97eb62bd80f041efe1"
+  "bytes": 79851,
+  "sha256": "643bcf8b1efe144b632b791dc6e5d8577f3e84f6f29a49cffd4fb239f5ba6f9d"
  },
  "MCP tools/call calc_year_end_tax_adjustment": {
   "status": 200,

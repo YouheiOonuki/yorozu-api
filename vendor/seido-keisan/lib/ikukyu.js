@@ -49,6 +49,11 @@
   }
   // 1 歳の誕生日（2月29日生まれは翌年の3月1日。「1歳に達する日」はその前日＝2月28日）
   function firstBirthday(birth) { var p = parts(birth); return dayOf(p.y + 1, p.m, p.d); }
+  // k か月に達する日（応当日の前日。応当する日がない月は、その月の末日。民法143条2項）
+  function reachDay(birth, k) {
+    var p = parts(birth), mm = p.m - 1 + k, y = p.y + Math.floor(mm / 12), m = mm % 12 + 1, last = daysInMonth(y, m);
+    return p.d > last ? dayOf(y, m, last) : dayOf(y, m, p.d) - 1;
+  }
   function overlap(a1, a2, b1, b2) { var s = Math.max(a1, b1), e = Math.min(a2, b2); return e >= s ? e - s + 1 : 0; }
 
   // --- 端数 ---
@@ -221,12 +226,19 @@
       over40: !!r.over40,
       juminzei: num(r.juminzei, 1000000),
       tedori: num(r.tedori, 10000000),
+      nenshu: num(r.nenshu, 100000000),   // 前の年の年収（住民税の見立て。lib/ikukyu-jumin.js が使う）
       jitan: { use: !!ji.use, salary: num(ji.salary, 10000000) },
     };
   }
 
-  // --- 本体 ---
-  function calc(raw) {
+  /**
+   * 本体
+   * @param {object} raw 入力（normalizeInput を通す）
+   * @param {object} [opt] { extend: true } は、1歳を過ぎた育休を、保育所に入れないときなどの延長（雇用保険法61条の7第1項）として計算する。
+   *   1歳6か月・2歳に達する日の前日まで給付を出し、2歳を過ぎた育休は、給付も保険料の免除も2歳に達する日で止める。無ければ、給付は1歳まで
+   */
+  function calc(raw, opt) {
+    var extend = !!opt && opt.extend === true;
     var d = normalizeInput(raw);
     var k = IV.koyo, kp = IV.kenpo;
     var res = { ok: false, input: d, messages: [], notes: [], steps: [] };
@@ -263,6 +275,8 @@
     var tatsu = bday1 - 1;          // 1歳に達する日（誕生日の前日）
     var payLimit = bday1 - 2;       // 給付は「1歳に達する日の前日」＝誕生日の前々日まで
     res.bday1 = bday1; res.payLimit = payLimit;
+
+    if (extend) { res.extend = true; res.reach18 = reachDay(birth, 18); res.reach24 = reachDay(birth, 24); }
 
     // 出産手当金・産前産後休業（本人が出産する場合だけ）
     var segments = [];
@@ -315,12 +329,22 @@
     if (leaveEnd < leaveStart) {
       if (d.leaveEnd) res.messages.push('育児休業の終了日が開始日より前です（' + jp(leaveStart) + '〜' + jp(leaveEnd) + '）。');
     } else {
-      var payEnd = Math.min(leaveEnd, payLimit);
-      if (leaveEnd > tatsu) res.messages.push('子が1歳になった後の育児休業（保育所に入れないときの延長など）は、この計算の対象外です。1歳の誕生日の前々日までで計算しています。');
+      if (extend && leaveEnd > res.reach24) {
+        res.messages.push('育休は、延ばしても子が2歳になる前日までです。' + jp(res.reach24) + 'までで計算しています。');
+        leaveEnd = res.reach24;
+      }
+      // 延長の回数: 1歳から1歳6か月まで 1、2歳まで 2。給付は、達する日の前日まで
+      var stage = !extend || leaveEnd <= tatsu ? 0 : leaveEnd <= res.reach18 ? 1 : 2;
+      var payEnd = Math.min(leaveEnd, stage === 2 ? res.reach24 - 1 : stage === 1 ? res.reach18 - 1 : payLimit);
+      if (stage) {
+        res.notes.push('1歳を過ぎた分の給付は、認可保育所などに入れないときなどに限り出ます。' + jp(tatsu) + 'までに市区町村へ、' + jp(bday1) + '以前の入所を申し込み、延長事由認定申告書・申込書の写し・入所保留の通知を勤め先へ。' +
+          (stage === 2 ? '1歳6か月（' + jp(res.reach18) + 'まで）でも、もう一度同じ申し込みと書類が要ります。' : ''));
+      } else if (leaveEnd > tatsu) res.messages.push('子が1歳になった後の育児休業（保育所に入れないときの延長など）は、この計算の対象外です。1歳の誕生日の前々日までで計算しています。');
       var used = res.papa ? res.papa.paidDays : 0;
       var periods = payEnd >= leaveStart ? ikukyuPeriods(leaveStart, payEnd, wd.daily, used) : [];
       var sum = periods.reduce(function (a, p) { return a + p.amount; }, 0);
       res.leave = { start: leaveStart, end: leaveEnd, payEnd: payEnd, periods: periods, total: sum };
+      if (extend) res.leave.stage = stage;
       segments.push({ s: leaveStart, e: leaveEnd, iku: true, label: '育休' });
       var hi = pctFloor(wd.daily * k.unitDays, k.rateHigh), lo = pctFloor(wd.daily * k.unitDays, k.rateLow);
       res.leave.monthlyHigh = hi; res.leave.monthlyLow = lo;
@@ -457,7 +481,7 @@
 
   var api = {
     TOOL_ID: TOOL_ID, FILE_VERSION: FILE_VERSION,
-    parseDate: parseDate, fmt: fmt, jp: jp, monthLabel: monthLabel, ouDate: ouDate, firstBirthday: firstBirthday,
+    parseDate: parseDate, fmt: fmt, jp: jp, monthLabel: monthLabel, ouDate: ouDate, firstBirthday: firstBirthday, reachDay: reachDay,
     hyojunFromSalary: hyojunFromSalary, hyojunKounen: hyojunKounen,
     under12Amount: under12Amount, teateDaily: teateDaily, teatePeriod: teatePeriod, wageDaily: wageDaily, ikukyuPeriods: ikukyuPeriods,
     jitanAmount: jitanAmount, exemptMonths: exemptMonths, monthlyPremium: monthlyPremium,

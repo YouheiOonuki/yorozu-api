@@ -96,17 +96,18 @@
     if (lang === 'en') return era.romaji + ' ' + year;
     return era.kanji + (year === 1 ? '元' : String(year)) + '年';
   }
-  /** 和暦の日付の表記: 令和元年5月1日／Reiwa 1 (2019) May 1 は画面側で */
+  /** 和暦の日付の表記: 令和元年5月1日／Reiwa 1 (2019) May 1 は画面側で。旧暦の間（1872-12-31 まで）は月日が西暦と違うので年だけ */
   function formatWareki(date, lang) {
     var w = eraOf(date);
     if (!w) return '';
+    if (w.lunar) return formatEraYear(w.era, w.year, lang);
     if (lang === 'en') return w.era.romaji + ' ' + w.year + ', ' + MONTHS_EN[date.m - 1] + ' ' + date.d;
     return formatEraYear(w.era, w.year) + date.m + '月' + date.d + '日';
   }
-  /** 略記: R8.9.24 */
+  /** 略記: R8.9.24（旧暦の間は M5） */
   function formatAbbr(date) {
     var w = eraOf(date);
-    return w ? w.era.abbr + w.year + '.' + date.m + '.' + date.d : '';
+    return w ? w.era.abbr + w.year + (w.lunar ? '' : '.' + date.m + '.' + date.d) : '';
   }
   var MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 

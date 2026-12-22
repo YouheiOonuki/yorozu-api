@@ -173,18 +173,29 @@
     return null;
   }
 
-  // 所得金額調整控除（年末調整の画面には欄が無い。源泉徴収票の計算 gensen と国税庁の設例の再現で使う）
+  // 所得金額調整控除の額（租税特別措置法 41 条の 3 の 11 第 1 項。1 円未満切り上げ）。当たる人かは choseiFamily で見る
   function choseiKojo(income, year) {
     var c = TAX.years[year].chosei;
     if (income <= c.from) return 0;
     return Math.ceil((Math.min(income, c.capIncome) - c.from) * c.pct / 100);
   }
 
+  // 所得金額調整控除に当たる人か（同項）: 本人が特別障害者、23 歳未満の扶養親族がいる、特別障害者の同一生計配偶者か扶養親族がいる。
+  // false は「入れた家族の中には当たる人がいない」。共働きの配偶者の扶養に入れた子でも当たる（No.1411 の注）ので、入力に無いだけのことがある
+  function choseiFamily(d, rel, year) {
+    var y = TAX.years[year];
+    var toku = function (kind) { return kind === 'tokubetsu' || kind === 'dokyo'; };
+    return rel.hasU23 || toku(d.self.shogai) ||
+      (d.spouse.has && toku(d.spouse.shogai) && relativeShotoku(d.spouse, year) <= y.fuyoLimit) ||
+      d.relatives.some(function (p) { return toku(p.shogai) && relativeShotoku(p, year) <= y.fuyoLimit; });
+  }
+
   /**
    * 年末調整を計算する
    * @param {object} input normalizeInput() を通した入力
    * @param {number} year 2026（令和8年分）/ 2025（令和7年分）
-   * @param {object} [opt] { chosei: true } で所得金額調整控除を入れる（源泉徴収票の計算と設例の再現）
+   * @param {object} [opt] 所得金額調整控除の入れ方。{ chosei: 'auto' } は入力の家族か問いの答え（choseiFamily）で当たるときに入れる（年末調整の画面）、
+   *   { chosei: true } は必ず入れる（源泉徴収票の計算 gensen。票に額がある）、無ければ入れない
    * @returns {object} { ok, error?, steps: [{key,label,amount,rule,sub?}], ... }
    */
   function calc(input, year, opt) {
@@ -202,15 +213,16 @@
     push('income', '給与の収入金額', d.income, '入力した金額');
     push('kyuyo', '給与所得控除後の給与等の金額', k.value, y.label + 'の「給与所得控除後の給与等の金額の表」: ' + k.rule);
     var shotoku = k.value;
-    if (opt.chosei) {
-      var ch = choseiKojo(d.income, year);
+    var rel = relativesKojo(d.relatives, year);
+    var family = choseiFamily(d, rel, year);
+    var ch = opt.chosei === true || (opt.chosei === 'auto' && (family || d.choseiFamily)) ? choseiKojo(d.income, year) : 0;
+    if (opt.chosei === true || ch > 0) {
       shotoku = k.value - ch;
-      push('chosei', '所得金額調整控除', ch, '（給与の総額 − 850万円）× 10%');
+      push('chosei', '所得金額調整控除', ch, '（給与の総額 − 850万円）× 10%（給与の総額は1,000万円まで。1円未満切り上げ）');
     }
     var goukei = shotoku;   // 給与のほかに所得がない前提で、本人の合計所得金額 = 給与所得
 
     // 所得控除
-    var rel = relativesKojo(d.relatives, year);
     var sei = seimeiKojo(d.seimei, rel.hasU23, year);
     var ji = jishinKojo(d.jishin, year);
     var hai = haigushaKojo(goukei, d.spouse, year);
@@ -251,7 +263,7 @@
     push('kojo', '所得控除の合計', kojo, '上の控除の合計');
 
     var taxable = Math.max(0, Math.floor((shotoku - kojo) / 1000) * 1000);
-    push('taxable', '課税給与所得金額', taxable, '給与所得控除後の金額 − 所得控除の合計（1,000円未満切り捨て）');
+    push('taxable', '課税給与所得金額', taxable, '給与所得控除後の金額 − ' + (ch > 0 ? '所得金額調整控除 − ' : '') + '所得控除の合計（1,000円未満切り捨て）');
     if (taxable > y.maxTaxable) {
       return { ok: false, error: 'taxable', message: '課税給与所得金額が1,805万円を超える人は年末調整の対象外です（確定申告で精算します）。', steps: steps };
     }
@@ -274,8 +286,7 @@
       kojo: kojo, taxable: taxable, sanshutsu: st.value, jutaku: jutaku, jutakuLeft: d.jutaku - jutaku,
       nencho: nencho, nenzei: nenzei, withheld: d.withheld,
       diff: diff,   // プラスなら戻る（還付）、マイナスなら足りない（不足）
-      choseiMaybe: d.income > y.chosei.from && (rel.hasU23 || d.self.shogai === 'tokubetsu' || d.spouse.shogai === 'tokubetsu' || d.spouse.shogai === 'dokyo' ||
-        (d.relatives || []).some(function (p) { return p.shogai === 'tokubetsu' || p.shogai === 'dokyo'; })),
+      choseiMaybe: d.income > y.chosei.from && family,   // 入れた家族だけで所得金額調整控除に当たると分かる
     };
   }
 
@@ -308,6 +319,7 @@
       }),
       self: { shogai: pick(sf.shogai, ['none', 'ippan', 'tokubetsu'], 'none'), kafu: pick(sf.kafu, ['none', 'kafu', 'hitorioya'], 'none'), kinro: !!sf.kinro },
       jutaku: num(r.jutaku),
+      choseiFamily: r.choseiFamily === true,   // 問い（給与が 850 万円を超え、入れた家族では分からないときだけ出す）の答え
     };
   }
 

@@ -75,10 +75,10 @@
     V.VACCINES.forEach(function (v) {
       var target = range(b, v.target);
       v.doses.forEach(function (d, i) {
-        var std = range(b, d.std);
+        var std = range(b, d.std), st = today ? status(today, std, target) : null;
         rows.push({ id: v.id + '-' + i, vaccine: v.id, name: v.name, short: v.short, girls: !!v.girls, dose: d.label, first: i === 0,
           std: std, stdText: d.stdText || '', gap: d.gap || '', target: target, targetText: v.targetText, note: v.note,
-          status: today ? status(today, std, target) : null });
+          status: st, lateNote: st === 'late' && d.lateNote ? d.lateNote : '' });   // lateNote: 過ぎた後は国がすすめていない回だけ
       });
     });
     var now = rows.filter(function (r) { return r.status === 'now'; });

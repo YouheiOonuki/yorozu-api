@@ -5,7 +5,7 @@
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
       "ref": "main",
-      "commit": "f522eb70fb9e5f917b749cd7e419ab445d1d00e4",
+      "commit": "b19066738f6fe62921a15df2b6215a88ba61ac85",
       "files": {
         "lib/kogaku.js": "b4245c4736d49b3e607880889d854000198aef74",
         "lib/kogaku-values.js": "86c59dd3659de00232c2831c60c895ac0b072107",
@@ -34,8 +34,8 @@
         "lib/kaitei.js": "3e1b765617147a7f3d303e70a4c69475088362bf",
         "lib/take-home.js": "e85a9aea3706ae71475316b9cc758f3adf2a6607",
         "lib/take-home-values.js": "d94df47d187d4a4043220dae2daa26e40b3ac4fb",
-        "lib/yobosesshu.js": "02e82568841f81335eb737c5189a43fe0bbe4148",
-        "lib/yobosesshu-values.js": "1e37075f637b7f9a5d7786d8c7bd585cfe7c4524"
+        "lib/yobosesshu.js": "cd15b1b1d3c69ca225b887f6526fb39a7d8db59f",
+        "lib/yobosesshu-values.js": "432a715f24fb48538703565d831a5476f34a98c3"
       }
     },
     "gengo": {

@@ -243,8 +243,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 20107,
-  "sha256": "d90f9a0c8c0d2f47104b33576b52b08b4de1a7b1e5582ac52aa2bfa691c4ed22"
+  "bytes": 21302,
+  "sha256": "dfa0c70fd7d90ad43cf21d20057f99db01e329c431589f632f80952928fde738"
  },
  "GET /v1/naishin": {
   "status": 200,
@@ -815,8 +815,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 38546,
-  "sha256": "ddcff8fd4ca4e4de08e1fb1b46c20a5c49ab76dfa0c243a39fbabd10c120d851"
+  "bytes": 40870,
+  "sha256": "397efd72e8cac0401679686e983d20ffba75ecb38b8e6e40a58ea4297c81f8b0"
  },
  "MCP tools/call calc_high_school_naishin": {
   "status": 200,

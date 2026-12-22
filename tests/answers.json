@@ -113,8 +113,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 12269,
-  "sha256": "bab73999c2c4cf352c000c319237848cd996dcf7dfdd915a92f7a092d4373da7"
+  "bytes": 12843,
+  "sha256": "384b74b02b17f88b2872027bde9efb160f663500e91c662c18f4a79390a706ce"
  },
  "GET /v1/wareki": {
   "status": 200,
@@ -217,8 +217,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 45405,
-  "sha256": "f484250ecd6c0ca42caa7c1bd76fb8452232a7d701beb9c8116fe1c4cc7dc138"
+  "bytes": 45414,
+  "sha256": "d3826c6ffe0d0673595876e594e266d67b705970036a686d8e4063decec38589"
  },
  "GET /v1/take-home": {
   "status": 200,
@@ -698,8 +698,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 23049,
-  "sha256": "faec4764c96297bc69296edec115b7681e935055a0d9812528db4b27d1708820"
+  "bytes": 24177,
+  "sha256": "0741c9d05dc6665349bb9bfc4e8d512b8233cf23adc5b2870fe65a7dda8b956a"
  },
  "MCP tools/call convert_japanese_era": {
   "status": 200,
@@ -802,8 +802,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 87027,
-  "sha256": "01f1e5d8ee9df42e6c105ae6ce2f212b5d1ad7a23505418468bfcfe58dd6f740"
+  "bytes": 87045,
+  "sha256": "70448855e51753fd6e622e1db506b1b2184969324ca6323aa9a4782761da058e"
  },
  "MCP tools/call calc_take_home_pay": {
   "status": 200,

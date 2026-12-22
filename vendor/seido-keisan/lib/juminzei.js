@@ -466,6 +466,39 @@
     };
   }
 
+  /**
+   * 本人と配偶者の 2 人とも、住民税（均等割まで）がかからないか（yorozu-plans Q-2320）。配偶者がいなければ null。
+   * 境目は calc と同じ（295 条 1 項 2 号・3 項、施行令 47 条の 3）。2 人の間の数え方:
+   *   ・同一生計配偶者は、納税義務者ごとに見る（292 条 1 項 7 号）。本人の合計所得金額が 62 万円以下なら、配偶者の側でも本人を 1 人と数える
+   *   ・扶養親族は、2 人のどちらか一方だけが数える（292 条 4 項）。この計算に入れた扶養親族は、calc と同じく本人が数える
+   *   ・それで 2 人とも非課税にならない時は、夫婦で分けた時も全部試す（splits）。非課税の境目に効くのは人数だけなので、配偶者に移す人数 1〜全員で足りる
+   *     （16 歳未満も控除対象扶養親族も同じ 1 人。295 条 1 項 2 号の障害者は納税義務者本人の事で、扶養親族の障害では変わらない。所得控除は、限度額以下なら所得割も 0 円なので効かない）
+   * 生活保護は世帯の受け方をこの入力では分けられないので null
+   * @returns {null|{ own: boolean, spouse: boolean, both: boolean, line: number, count: number, splits: {toSpouse: number, line: number}[] }}
+   *   line: 2 人とも非課税になる本人の給与の収入の上限（配偶者がどうしても課税なら -1）。count: 本人の側で数えた扶養親族の人数
+   *   splits: both でない時だけ、2 人とも非課税になる分け方（配偶者が数える人数と、その分け方での line）
+   */
+  function futari(input, nendo, opt) {
+    var d = normalizeInput(input), y = JV.nendo[nendo];
+    if (!d.spouse.has || d.self.seikatsuhogo) return null;
+    var r = calc(d, nendo, opt);
+    var s = r.haigusha.spouseShotoku;
+    var cap = function (limit, tokubetsu) { return tokubetsu ? Math.max(limit, y.hikazei.tokubetsu) : limit; };
+    var ownSp = d.self.shogai !== 'none' || d.self.minor || d.self.kafu !== 'none', spouseSp = d.spouse.shogai !== 'none';
+    var withMe = r.goukei <= y.fuyoLimit ? 1 : 0;   // 配偶者の側で、本人を同一生計配偶者として数えるか
+    var ownOk = function (k) { return r.goukei <= cap(kintowariLimit(r.count - k, d.city.kyuchi, nendo), ownSp); };
+    var spouseOk = function (n) { return s <= cap(kintowariLimit(n, d.city.kyuchi, nendo), spouseSp); };
+    // 扶養親族のうち k 人を配偶者が数える時の、2 人とも非課税になる本人の給与の上限
+    var lineOf = function (k) {
+      if (!spouseOk(k + 1)) return -1;
+      var own = incomeLine(cap(kintowariLimit(r.count - k, d.city.kyuchi, nendo), ownSp), nendo);
+      return spouseOk(k) ? own : Math.min(own, incomeLine(y.fuyoLimit, nendo));   // 本人の所得が 62 万円を超えると、配偶者の側の人数が 1 人減って課税になる
+    };
+    var spouse = spouseOk(withMe), both = r.kintoHikazei && spouse, splits = [];
+    for (var k = 1; !both && k <= r.relatives.count; k++) if (ownOk(k) && spouseOk(k + withMe)) splits.push({ toSpouse: k, line: lineOf(k) });
+    return { own: r.kintoHikazei, spouse: spouse, both: both, line: lineOf(0), count: r.relatives.count, splits: splits };
+  }
+
   // 年末調整（所得税）の計算に渡す形に直す（住宅ローン控除・ふるさと納税の上限に使う）
   function nenmatsuInput(d) {
     return {
@@ -565,7 +598,7 @@
     haigushaTokubetsuAmount: haigushaTokubetsuAmount, tokuteiShinzokuAmount: tokuteiShinzokuAmount,
     shotokuwariLimit: shotokuwariLimit, kintowariLimit: kintowariLimit, incomeLine: incomeLine,
     kisoKojo: kisoKojo, shotokuwari: shotokuwari,
-    installments: installments, calc: calc,
+    installments: installments, calc: calc, futari: futari,
     normalizeInput: normalizeInput, fromNenmatsu: fromNenmatsu, toExportFile: toExportFile, fromExportFile: fromExportFile,
   };
   if (isNode) module.exports = api;

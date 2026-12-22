@@ -77,5 +77,4 @@ test('引数の説明は日英で、REST の一覧と MCP で同じ字', async (
   assert.equal((await http('/v1')).calcs.find((c) => c.name === 'nenmatsu').params.choseiFamily, d);
   const t = mcpTools().find((x) => x.name === TOOL);
   assert.equal(t.inputSchema.properties.choseiFamily.description, d);
-  assert.ok(t.description.includes('choseiFamily = ' + d));
 });

@@ -200,10 +200,17 @@
   }
   // 施行済みか（施行日の当日を含む。2026-10-01 の行は 10/1 から「施行済み」）
   function isEnforced(date, today) { return date <= today; }
-  // 今日より後（当日は施行済みなので含まない）で最も近い行
-  function nextItem(today) {
+  // 今日より後（当日は施行済みなので含まない）で最も近い日の、全部の行
+  function nextItems(today) {
     var s = sorted(V.ITEMS).filter(function (it) { return !isEnforced(it.date, today); });
-    return s.length ? s[0] : null;
+    return s.filter(function (it) { return it.date === s[0].date; });
+  }
+  // 頁の頭の字: 次に変わる日・あと何日・その日の行（これからの行が無ければ null）
+  function nextHead(today) {
+    var its = nextItems(today);
+    if (!its.length) return null;
+    var p = parts(its[0].date);
+    return { text: '次に変わるのは ' + p.y + '年' + p.m + '月' + p.d + '日（あと' + daysBetween(today, its[0].date) + '日）', items: its };
   }
   function daysBetween(a, b) {
     var pa = parts(a), pb = parts(b);
@@ -217,7 +224,7 @@
 
   var api = {
     esc: esc, group: group, sorted: sorted, inRange: inRange, renderList: renderList, renderYearly: renderYearly, renderPending: renderPending, renderAll: renderAll,
-    buildIcs: buildIcs, calDesc: calDesc, fold: fold, icsText: icsText, nextDay: nextDay, byId: byId, filterCats: filterCats, nextItem: nextItem, isEnforced: isEnforced, daysBetween: daysBetween, monthsSince: monthsSince,
+    buildIcs: buildIcs, calDesc: calDesc, fold: fold, icsText: icsText, nextDay: nextDay, byId: byId, filterCats: filterCats, nextItems: nextItems, nextHead: nextHead, isEnforced: isEnforced, daysBetween: daysBetween, monthsSince: monthsSince,
   };
   if (NODE) module.exports = api;
   else root.Kaitei = api;

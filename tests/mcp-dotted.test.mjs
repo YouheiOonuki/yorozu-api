@@ -5,12 +5,13 @@ import { mcp, mcpTools } from '../src/app.mjs';
 
 const call = (name, args) => mcp({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }).result.structuredContent.result;
 
-test('プロパティ名はすべて ^[a-zA-Z0-9_.-]{1,64}$（Anthropic API が読み込む形）。説明の「入力」の欄と schema の欄が同じ', () => {
+test('プロパティ名はすべて ^[a-zA-Z0-9_.-]{1,64}$（Anthropic API が読み込む形）', () => {
   for (const t of mcpTools()) {
     const keys = Object.keys(t.inputSchema.properties);
     for (const k of keys) assert.match(k, /^[a-zA-Z0-9_.-]{1,64}$/, `${t.name}: ${k}`);
-    const inputs = t.description.split('入力 / Inputs: ')[1];
-    if (inputs) assert.deepEqual(inputs.split('; ').map((s) => s.split(' = ')[0]), keys, t.name);
+    // 欄の説明は schema の 1 か所だけ（tools/list は、つなぐ AI が毎回読む）
+    assert.ok(!t.description.includes('Inputs'), t.name);
+    for (const [k, p] of Object.entries(t.inputSchema.properties)) assert.ok(p.description, t.name + ' ' + k);
   }
 });
 

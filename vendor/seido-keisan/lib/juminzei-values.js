@@ -16,7 +16,7 @@
   var SOUMU = 'https://www.soumu.go.jp/';
 
   var SOURCES = [
-    { key: 'law', label: '地方税法（e-Gov 法令検索）', url: EGOV, where: '23条・292条（定義）、295条（非課税）、310条・38条（均等割）、313条・314条の2（所得控除）、314条の3・35条（税率）、314条の6・37条（調整控除）、314条の7（寄附金税額控除）、320条・321条の5（納期・特別徴収）、20条の4の2（端数計算）、附則3条の3（所得割の非課税）、附則5条の4（住宅借入金等特別税額控除）、附則5条の6（特例控除の割合）' },
+    { key: 'law', label: '地方税法（e-Gov 法令検索）', url: EGOV, where: '32条2項・313条2項（総所得金額は所得税に関する法令の計算の例による）、23条・292条（定義）、295条（非課税）、310条・38条（均等割）、313条・314条の2（所得控除）、314条の3・35条（税率）、314条の6・37条（調整控除）、314条の7（寄附金税額控除）、320条・321条の5（納期・特別徴収）、20条の4の2（端数計算）、附則3条の3（所得割の非課税）、附則5条の4（住宅借入金等特別税額控除）、附則5条の6（特例控除の割合）' },
     { key: 'law2027', label: '地方税法（令和9年1月1日施行版。令和8年法律第2号による改正後）', url: 'https://laws.e-gov.go.jp/law/325AC0000000226/20270101_508AC0000000002', where: '292条1項7号・9号（同一生計配偶者・扶養親族の合計所得金額 62万円以下）' },
     { key: 'rei', label: '地方税法施行令（e-Gov 法令検索）', url: 'https://laws.e-gov.go.jp/law/325CO0000000245', where: '47条の3（均等割の非課税の基準: 基本額 35万円×級地の率 ×（同一生計配偶者・扶養親族の数＋1）＋10万円、同一生計配偶者・扶養親族がいれば加算額 21万円×級地の率）、48条の7の2（調整控除のひとり親の区分）' },
     { key: 'kisoku', label: '地方税法施行規則（e-Gov 法令検索）', url: 'https://laws.e-gov.go.jp/law/329M50000002023', where: '9条の21第2項（級地の率 1級地 1.0・2級地 0.9・3級地 0.8）' },
@@ -29,6 +29,9 @@
     { key: 'kintoPdf', label: '総務省「個人住民税」の図（PDF。均等割・所得割の標準税率）', url: SOUMU + 'main_content/001005155.pdf', where: '均等割の標準税率 市町村民税 3,000円・道府県民税 1,000円（森林環境税 1,000円は令和6年度から）、所得割の標準税率 市町村民税 6%・道府県民税 4%（指定都市は 8%・2%）' },
     { key: 'furusato', label: '総務省 ふるさと納税ポータル「税金の控除について」', url: SOUMU + 'main_sosiki/jichi_zeisei/czaisei/czaisei_seido/furusato/mechanism/deduction.html', where: '控除額の計算（1）〜（3）′。特例分は住民税所得割額の2割まで' },
     { key: 'yokohama', label: '横浜市「令和８年度市民税・県民税・森林環境税の計算（例）」', url: 'https://www.city.yokohama.lg.jp/kurashi/koseki-zei-hoken/zeikin/y-shizei/kojin-shiminzei-kenminzei/kojin-shiminzei-shosai/kojinkeisan.html', where: '市区町村の公式の計算例（テストで数字を再現）' },
+    { key: 'sochiho', label: '租税特別措置法（e-Gov 法令検索）', url: 'https://laws.e-gov.go.jp/law/332AC0000000026', checked: '2026-12-22', where: '41条の3の11 第1項・第3項（所得金額調整控除: 給与等の収入金額 850万円超、1,000万円まで、10%、当たる人と12月31日の現況）' },
+    { key: 'yokohamaChosei', label: '横浜市「必要経費（給与所得控除・公的年金等控除・所得金額調整控除等）（令和８年度課税以降）」', url: 'https://www.city.yokohama.lg.jp/kurashi/koseki-zei-hoken/zeikin/y-shizei/kojin-shiminzei-kenminzei/kojin-shiminzei-shosai/keihiR8.html', checked: '2026-12-22', where: '所得金額調整控除: 給与所得金額から控除する額と、当たる人' },
+    { key: 'hiroshima', label: '広島市「個人市民税・県民税の計算例（給与所得者の場合　※給与収入850万円超）」', url: 'https://www.city.hiroshima.lg.jp/living/zei/1006016/1025578/1025579/1019103.html', checked: '2026-12-22', where: '所得金額調整控除の入った公式の計算例（テストで数字を再現）' },
     { key: 'nagoya', label: '名古屋市「市民税・県民税の計算例」（令和8年度）', url: 'https://www.city.nagoya.jp/kurashi/zeikin/1037356/1011880/1011883/1011891.html', where: '市区町村の公式の計算例（テストで数字を再現）' },
   ];
 

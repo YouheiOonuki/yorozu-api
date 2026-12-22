@@ -20,7 +20,8 @@ import ShienkinV from '../vendor/seido-keisan/lib/shienkin-values.js';
 import Yobosesshu from '../vendor/seido-keisan/lib/yobosesshu.js';
 import YobosesshuV from '../vendor/seido-keisan/lib/yobosesshu-values.js';
 import { inputOf, num, yen, bool, oneOf, date, text, own } from './input.mjs';
-import { hide } from './family-fields.mjs';
+import { CHOSEI_FAMILY, hide } from './family-fields.mjs';
+import { withChosei } from './chosei.mjs';
 import { SITE, src, uniqBy, lib, todayJst } from './calc-util.mjs';
 
 const bad = (error, message) => ({ ok: false, error, message });
@@ -78,7 +79,7 @@ export const CALCS_SEIDO = [
     area: { ja: '医療費控除', en: 'medical expense deduction' },
     description: {
       ja: '支払った医療費から医療費控除の額（またはセルフメディケーション税制の額）を、国税庁の明細書の計算欄の順で出し、戻る所得税と住民税の減額の目安を計算します。給与の収入（income）か、総所得金額等（mode=shotoku と shotoku）のどちらかが要ります。',
-      en: 'Japan medical expense deduction: the deduction (or the self-medication tax deduction) in the order of the National Tax Agency statement form, with an estimate of the income tax refund and the resident tax reduction. Either the salary income (income) or the total income (mode=shotoku with shotoku) is needed.',
+      en: 'Japan medical expense deduction: the deduction (or the self-medication tax deduction) in the order of the National Tax Agency statement form, with an estimate of the income tax refund and the residence tax reduction. Either the salary income (income) or the total income (mode=shotoku with shotoku) is needed.',
     },
     ...inputOf({
       hiyo: kingaku('支払った医療費の合計'), hoten: kingaku('保険金などで補てんされる額'),
@@ -90,7 +91,7 @@ export const CALCS_SEIDO = [
       'self.use': bool('セルフメディケーション税制も比べる'), 'self.torikumi': bool('健康診断などの取組をしている'),
       'self.amount': kingaku('対象医薬品の購入費'), 'self.hoten': kingaku('対象医薬品の補てん額'), jumin: bool('住民税の減額も出す'),
       ninzu: num('同一生計配偶者と扶養親族（16 歳未満を含む）の人数（0〜5。住民税の所得割の非課税限度額に使う。無ければ 0）'),
-      honnin: oneOf(HONNIN, '本人の区分（源泉徴収票の本人の欄。住民税の非課税〈合計所得金額 135 万円以下〉の判定だけに使う）', 'your category on the withholding slip, used only to judge exemption from resident tax', { def: 'none' }),
+      honnin: oneOf(HONNIN, '本人の区分（源泉徴収票の本人の欄。住民税の非課税〈合計所得金額 135 万円以下〉の判定だけに使う）', 'your category on the withholding slip, used only to judge exemption from residence tax', { def: 'none' }),
       ...hide({ 'p2.income': kingaku(''), 'p2.kojo': kingaku(''), 'p2.ninzu': num(''), 'p2.honnin': oneOf(HONNIN), 'p2.torikumi': bool('') }),
     }),
     // 給与の収入（income）か総所得金額等（mode=shotoku と shotoku）の択一なので、必ず要るのは hiyo だけ（D343）
@@ -122,13 +123,13 @@ export const CALCS_SEIDO = [
       fee: yen('授業料（年額、円）。単位制は feeMode=unit と unitFee・units'),
       setchi: oneOf({ shiritsu: ['私立', 'private'], koritsu: ['公立', 'public'], kokuritsu: ['国立', 'national'] }, '設置者', 'type of school operator', { def: 'shiritsu' }),
       type: oneOf({
-        zen: ['高校の全日制', 'high school, full-time'], tei: ['高校の定時制', 'high school, part-time'], tsu: ['高校の通信制', 'high school, correspondence'], toku: ['特別支援学校の高等部', 'school for special needs education, upper secondary'],
-        kosen: ['高専の1〜3年', 'college of technology, years 1 to 3'], senshu: ['専修学校の高等課程', 'specialized training college, upper secondary'], senshu_tsu: ['専修学校の高等課程・通信制', 'specialized training college, upper secondary, correspondence'],
+        zen: ['高校の全日制', 'high school, full-time course'], tei: ['高校の定時制', 'high school, part-time course'], tsu: ['高校の通信制', 'high school, correspondence course'], toku: ['特別支援学校の高等部', 'special needs education school, upper secondary department'],
+        kosen: ['高専の1〜3年', 'college of technology, years 1 to 3'], senshu: ['専修学校の高等課程', 'specialized training college, upper secondary course'], senshu_tsu: ['専修学校の高等課程・通信制', 'specialized training college, upper secondary course, correspondence'],
       }, '学校の種類', 'type of school', { def: 'zen' }),
       feeMode: oneOf({ year: ['fee の年額', 'the yearly amount in fee'], unit: ['単位制。unitFee と units', 'credit-based, unitFee and units'] }, '授業料の入れ方', 'how tuition is entered', { def: 'year' }),
       unitFee: yen('1 単位の授業料'), units: num('年の単位数', '', { strip: /[,，\s円]/g }), pref: oneOf(KokoV.PREFS, '都道府県の名前（「東京都」など）', '', { brief: true }), years: oneOf([3, 4], '3 か 4', '', { as: 'num', brief: true }),
       shisetsu: yen('施設整備費など（年額、円）'), nyugaku: yen('入学金'),
-      status: oneOf({ shin: ['新制度の対象', 'covered by the new system'], gai: ['新制度の対象外', 'not covered by the new system'] }, '在留資格などの区分', 'eligibility by nationality or residence status', { def: 'shin' }),
+      status: oneOf({ shin: ['新制度の対象', 'requirements met'], gai: ['新制度の対象外', 'requirements not met'] }, '在留資格などの区分', 'whether the nationality and residence status requirements of the new program are met', { def: 'shin' }),
       ...hide({
         osakaSuishin: bool(''), kanagawaIn: bool(''), saitamaIn: bool(''), saitamaKubun: oneOf(['none', 'k2', 'k1', 'hogo']), aichiIn: bool(''), hyogoIn: bool(''), hyogoHikazei: bool(''),
         'gai.kubun': oneOf(['c', 'b', 'a']), 'gai.zaiko': bool(''), 'gai.ryugaku': bool(''),
@@ -212,20 +213,21 @@ export const CALCS_SEIDO = [
     area: { ja: '手取り', en: 'take-home pay' },
     description: {
       ja: '会社員（協会けんぽ・厚生年金・雇用保険）の月給と賞与から、社会保険料・所得税・住民税を引いた月と年の手取りを、年末調整と住民税の計算を使って出します。令和8年分、年収 2,000 万円まで。',
-      en: 'Take-home pay for a salaried employee in Japan (Kyokai Kenpo health insurance, employees\' pension, employment insurance): monthly and annual pay after social insurance, income tax and resident tax, using the year-end adjustment and resident tax calculations. Tax year 2026, up to 20 million yen a year.',
+      en: 'Take-home pay for a salaried employee in Japan (Kyokai Kenpo health insurance, employees\' pension, employment insurance): monthly and annual pay after social insurance, income tax and residence tax, using the year-end adjustment and residence tax calculations. Tax year 2026, up to 20 million yen a year.',
     },
     ...inputOf({
       amount: yen('月給（円）。period=year のときは年収（円）', '', { strip: TAKE_YEN, max: 1e9 }), period: oneOf({ month: ['月給', 'monthly salary'], year: ['年収', 'annual salary'] }, 'amount に入れた額', 'what amount is', { def: 'month' }),
       bonus: yen('賞与の年間合計', '', { strip: TAKE_YEN, max: 1e9 }), bonusCount: oneOf([1, 2, 3], '賞与の回数（1〜3）', '', { as: 'num', brief: true }),
       pref: oneOf(KYOKAI, '協会けんぽの支部（tokyo など）', '', { brief: true }), over40: bool('40 歳以上（介護保険料。true/false）'), 'spouse.has': bool('配偶者あり'), 'spouse.income': yen('配偶者の給与の収入', '', { strip: TAKE_YEN, max: 1e9 }),
       'kids.u16': kids('16 歳未満の子の人数'), 'kids.a16': kids('16〜18 歳の人数'), 'kids.a19': kids('19〜22 歳の人数'),
-      juminNow: oneOf({ same: ['引かれている', 'already deducted'], none: ['まだ無い', 'not yet'] }, '住民税', 'resident tax', { def: 'same' }),
+      juminNow: oneOf({ same: ['引かれている', 'already deducted'], none: ['まだ無い', 'not yet'] }, '住民税', 'residence tax', { def: 'same' }),
+      choseiFamily: CHOSEI_FAMILY,
     }),
     required: ['amount'],
     run(input) {
       const d = TakeHome.normalizeInput(input);
       if (!d.amount) return bad('amount', 'amount は月給（円）。period=year なら年収');
-      const r = TakeHome.calc(input);
+      const r = withChosei(input, TakeHomeV.taxYear, TakeHome.calc, (x) => x.gross);
       if (r.ready) return r;
       if (r.error === 'over') return bad('amount', '年収が 2,000 万円を超える場合は年末調整の対象外のため計算しません');
       return bad('amount', r.error ? 'amount: ' + r.error : 'amount を確かめてください');

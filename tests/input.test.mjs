@@ -97,7 +97,7 @@ test('住民税の家族の値と英語は年末調整と同じ。違うのは�
   const prop = (name) => mcpTools().find((t) => t.name === by[name].tool).inputSchema.properties;
   const [j, n] = [prop('juminzei'), prop('nenmatsu')];
   for (const k of ['self.shogai', 'self.kafu', 'self.kinro', 'spouse.has', 'spouse.incomeType', 'spouse.amount', 'spouse.over70', 'spouse.shogai']) assert.deepEqual(j[k], n[k], k);
-  const same = (s) => s.replaceAll('年度の前の年の', 'その年の').replaceAll('the year before the resident tax year', 'the year');
+  const same = (s) => s.replaceAll('年度の前の年の', 'その年の').replaceAll('the year before the residence tax year', 'the year');
   assert.equal(same(JSON.stringify(j.relatives)), JSON.stringify(n.relatives));
   const src = readFileSync(new URL('../vendor/seido-keisan/lib/juminzei.js', import.meta.url), 'utf8');
   assert.deepEqual(j.relatives.items.properties.age.enum, JSON.parse(/var AGES = (\[.*?\])/.exec(src)[1].replaceAll("'", '"')));
@@ -120,6 +120,10 @@ test('黙って違う額を返していた入力は、欄の名前と通る値�
     assert.deepEqual([r.status, r.result.error], [400, error], name + ' ' + JSON.stringify(part) + ' ' + JSON.stringify(r.result).slice(0, 200));
     assert.ok(r.result.message.includes(word), r.result.message);
   }
+  // 返事の文を作る側（yorozu-line）が読む
+  assert.deepEqual((await post('invoice', { uriage: 1, year: 2026 })).result.accepts, ['2027', '2028', '2029']);
+  assert.equal((await post('juminzei', { income: 100000001 })).result.max, 100000000);
+  assert.equal((await post('nenkin-kuriage', { ...BASE['nenkin-kuriage'], mon: 12 })).result.max, 11);
   assert.equal((await post('naishin', { ratio: '7:3', pref: 'constructor' })).status, 400);
   assert.equal((await post('naishin', { ...BASE.naishin, gaku: 1, kyoka: { toString: 1 } })).status, 400);
   assert.equal((await post('denki', { items: [{ watt: '1' + ' '.repeat(60000) + 'x' }] })).status, 400);

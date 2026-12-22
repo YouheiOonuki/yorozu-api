@@ -1,7 +1,7 @@
 // 計算の一覧（API と MCP の両方が使う）。計算そのものはしない: vendor/ に写したサイトの lib/*.js の関数を呼ぶだけ
 // 各項目: name（URL の名前）・tool（MCP のツール名、英語）・title・area（分野の短い名前、日英。MCP の接続の頭の説明に並ぶ）・description（日英）・params（受け取る入力の説明）・
 //         schema（MCP の inputSchema で欄ごとに説明へ足す型と enum）・check(input)（計算の前の入力の検査）。この 3 つは input.mjs の inputOf が欄の表から作る・
-//         run(input) → 結果（lib の戻り値。年末調整だけ、入れていない控除の note を足すことがある）・meta() → 出典と確認日（値ファイルの SOURCES・CHECKED から）
+//         run(input) → 結果（lib の戻り値。年末調整・住民税・手取りは、入れていない控除の note を足すことがある）・meta() → 出典と確認日（値ファイルの SOURCES・CHECKED から）
 import Kogaku from '../vendor/seido-keisan/lib/kogaku.js';
 import KogakuV from '../vendor/seido-keisan/lib/kogaku-values.js';
 import Kuriage from '../vendor/seido-keisan/lib/kuriage.js';
@@ -20,7 +20,8 @@ import GengoC from '../vendor/gengo/constants.js';
 import { tonight } from './tonight.mjs';
 
 import { inputOf, num as number, yen, bool, oneOf, mapOf, date, list, own } from './input.mjs';
-import { SPOUSE, SELF, HOKEN, relatives, hide } from './family-fields.mjs';
+import { CHOSEI_FAMILY, SPOUSE, SELF, HOKEN, relatives, hide } from './family-fields.mjs';
+import { withChosei } from './chosei.mjs';
 import { NENMATSU_INPUT } from './nenmatsu-input.mjs';
 import { SITE, src, uniqBy, thisMonth, lib, num, ymdObj } from './calc-util.mjs';
 import { CALCS_SEIDO } from './calcs-seido.mjs';
@@ -63,26 +64,6 @@ function preMeijiYear(text) {
   };
 }
 
-/**
- * 年末調整の所得金額調整控除（yorozu-plans D1936）。画面と同じく、入れた家族か choseiFamily で当たると分かる時に入れる。
- * 給与が from を超えるのに分からない時は入れずに、その事と引数の名前を note・note_en で返す（choseiFamily=false は「いない」の答えなので、何も足さない）。
- * 引数の説明に載せていない chosei は、真なら必ず入れ、偽なら入れない
- */
-const CHOSEI_NOTE = {
-  ja: '所得金額調整控除は入れていない。23歳未満の扶養親族か、特別障害者（本人・同一生計配偶者・扶養親族）がいれば、choseiFamily=true を足すと入る。',
-  en: 'The exemption of amount of income adjustment is not included. If you have a dependent relative under 23, or if you, your spouse living in the same household or a dependent relative is a special disabled person, add choseiFamily=true to include it.',
-};
-function runNenmatsu(input, year) {
-  const given = input.chosei !== undefined && input.chosei !== null && input.chosei !== '';
-  // lib は真偽の true だけを読むので、check を通った "true"・1 などを真偽に直す
-  const v = input.choseiFamily;
-  const family = v === undefined || v === null || v === '' ? undefined : !!v;
-  const r = Nenmatsu.calc({ ...input, choseiFamily: family }, year, { chosei: given ? !!input.chosei : 'auto' });
-  const unknown = r.ok && !given && family !== false
-    && r.steps.find((s) => s.key === 'income').amount > Tax.years[year].chosei.from && !r.steps.some((s) => s.key === 'chosei');
-  return unknown ? { ...r, note: CHOSEI_NOTE.ja, note_en: CHOSEI_NOTE.en } : r;
-}
-
 const PERIOD = oneOf(
   KogakuV.PERIODS.map((p) => [p.id, [p.label, [p.from, p.to].map((x) => x || '').join(' to ').replace(/^ to /, 'until ').replace(/ to $/, ' onward')]]),
   '診療月の表', 'table by month of treatment', { def: ['今月の表', 'the table for the current month'] },
@@ -101,7 +82,7 @@ export const CALCS = [
     required: ['income'],
     run(input) {
       const year = num(input.year, Tax.CURRENT);
-      return runNenmatsu(input, year);
+      return withChosei(input, year, (i, opt) => Nenmatsu.calc(i, year, opt), (r) => r.steps.find((s) => s.key === 'income').amount);
     },
     meta(input) {
       const year = num(input && input.year, Tax.CURRENT);
@@ -112,19 +93,20 @@ export const CALCS = [
   {
     name: 'juminzei', tool: 'calc_residence_tax', page: SITE + 'seido-keisan/juminzei/',
     title: '住民税（個人住民税の年税額・非課税の判定）',
-    area: { ja: '住民税', en: 'resident tax' },
+    area: { ja: '住民税', en: 'residence tax' },
     description: {
       ja: '給与の人の個人住民税（所得割・均等割・森林環境税）の年税額と、非課税になるかの判定を、地方税法の手順で計算します。',
       en: 'Japanese individual residence tax for salaried employees: income-based and per-capita levies, forest environment tax, and whether you are exempt, following the Local Tax Act.',
     },
     ...inputOf({
-      nendo: oneOf(Object.keys(JuminzeiV.nendo), '年度', 'resident tax year', { as: 'num', def: JuminzeiV.CURRENT }),
+      nendo: oneOf(Object.keys(JuminzeiV.nendo), '年度', 'residence tax year', { as: 'num', def: JuminzeiV.CURRENT }),
       income: yen('給与の収入金額', '', { max: 1e8 }), shakai: yen('社会保険料', '', { max: 1e10 }), 'city.shitei': bool('政令指定都市'),
       ...SELF,
       'self.parent': oneOf({ mother: ['母', 'mother'], father: ['父', 'father'] }, 'ひとり親の別', 'which single parent you are', { def: 'mother' }),
       'self.minor': bool('未成年'), 'self.seikatsuhogo': bool('生活扶助を受けている'),
       ...SPOUSE,
-      relatives: relatives(['年度の前の年の12月31日', 'December 31 of the year before the resident tax year']),
+      relatives: relatives(['年度の前の年の12月31日', 'December 31 of the year before the residence tax year']),
+      choseiFamily: CHOSEI_FAMILY,
       // lib が読むが、まだ説明していない欄
       ...hide(HOKEN),
       ...hide({
@@ -137,7 +119,7 @@ export const CALCS = [
     required: ['income'],
     run(input) {
       const nendo = num(input.nendo, JuminzeiV.CURRENT);
-      return Juminzei.calc(input, nendo);
+      return withChosei(input, JuminzeiV.nendo[nendo].taxYear, (i, opt) => Juminzei.calc(i, nendo, opt), () => Juminzei.normalizeInput(input).income);
     },
     meta() { return { source: src(JuminzeiV.SOURCES), checked: JuminzeiV.CHECKED, lib: lib('seido-keisan', ['lib/juminzei.js', 'lib/juminzei-values.js', 'lib/nenmatsu.js']) }; },
   },
@@ -154,12 +136,12 @@ export const CALCS = [
       cat: oneOf([...new Set(KogakuV.PERIODS.flatMap((p) => p.cats.map((c) => c.id)))], '所得区分の id（categories で調べる。period で変わる）', '', {
         brief: true, valuesFor: (i) => mapOf(((i.period && Kogaku.periodById(i.period)) || Kogaku.periodFor(thisMonth())).cats.map((c) => [c.id, [c.name]])),
       }),
-      plan: oneOf({ kenpo: ['健保・国保', 'employees\' health insurance or National Health Insurance'], kouki: ['後期高齢者医療', 'medical care system for the elderly aged 75 or older'] }, '医療保険', 'health insurance', { def: 'kenpo' }),
+      plan: oneOf({ kenpo: ['健保・国保', 'employees\' health insurance or National Health Insurance'], kouki: ['後期高齢者医療', 'medical care system for the elderly aged 75 and over'] }, '医療保険', 'health insurance', { def: 'kenpo' }),
       rows: list(null, 12, '', '', { hidden: true }),
       'rows.0.cost': number('医療費の総額（円、10 割）'),
       'rows.0.age': oneOf({ u70: ['70歳未満', 'under 70'], o70: ['70歳以上', '70 or older'] }, '年齢', 'age', { def: 'u70' }),
       'rows.0.place': oneOf({ in: ['入院', 'inpatient'], out: ['外来', 'outpatient'] }, '入院か外来', 'inpatient or outpatient', { def: 'in' }),
-      'rows.0.rate': oneOf(KogakuV.RATES, '窓口の負担割合', 'copayment rate', { as: 'num', def: ['70歳未満 0.3・70歳以上 0.2・後期高齢者 0.1', '0.3 under 70, 0.2 at 70 or older, 0.1 with plan kouki'] }),
+      'rows.0.rate': oneOf(KogakuV.RATES, '窓口の負担割合', 'co-payment rate', { as: 'num', def: ['70歳未満 0.3・70歳以上 0.2・後期高齢者 0.1', '0.3 under 70, 0.2 at 70 or older, 0.1 with plan kouki'] }),
       many: bool('多数回該当'),
       ...hide({ 'rows.0.who': oneOf(['self', 'f1', 'f2', 'f3', 'f4']), 'rows.0.paid': number(''), yearPaid: number('') }),
     }),
@@ -202,8 +184,8 @@ export const CALCS = [
     },
     ...inputOf({
       kind: oneOf({
-        kaisha: ['会社員・公務員', 'company employee or public servant'], ninkei: ['任意継続', 'voluntary continuation of employees\' health insurance'],
-        kokuho: ['国民健康保険', 'National Health Insurance'], kouki: ['後期高齢者医療', 'medical care system for the elderly aged 75 or older'],
+        kaisha: ['会社員・公務員', 'company employee or public servant'], ninkei: ['任意継続', 'voluntarily continued health insurance after leaving a job'],
+        kokuho: ['国民健康保険', 'National Health Insurance'], kouki: ['後期高齢者医療', 'medical care system for the elderly aged 75 and over'],
       }, '医療保険', 'health insurance', { def: 'kaisha' }),
       mode: oneOf({ salary: ['月給。等級を引く', 'monthly salary, the grade is looked up'], hyojun: ['標準報酬月額', 'standard monthly remuneration'] }, 'amount に入れた額', 'what amount is', { def: 'salary' }),
       amount: number('月給か標準報酬月額（円）'), bonus: number('賞与（円）'),

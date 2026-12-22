@@ -340,7 +340,7 @@
     TOOL_ID: TOOL_ID, FILE_VERSION: FILE_VERSION,
     kyuyoShotoku: kyuyoShotoku, relativeShotoku: relativeShotoku,
     kisoKojo: kisoKojo, shiki: shiki, seimeiKojo: seimeiKojo, jishinKojo: jishinKojo, haigushaKojo: haigushaKojo,
-    relativesKojo: relativesKojo, sokusan: sokusan, choseiKojo: choseiKojo,
+    relativesKojo: relativesKojo, sokusan: sokusan, choseiKojo: choseiKojo, choseiFamily: choseiFamily,
     calc: calc, normalizeInput: normalizeInput, toExportFile: toExportFile, fromExportFile: fromExportFile,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

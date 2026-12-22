@@ -55,7 +55,7 @@ function schemaOf(f) {
   if (f.kind === 'enum') return f.as === 'num' ? { enum: [...f.values.keys()].map(Number) } : f.as === 'str' ? { enum: [...f.values.keys()] } : { type: 'string', enum: [...f.values.keys()] };
   if (f.kind === 'bool') return { type: 'boolean' };
   if (f.kind === 'list' && f.item) {
-    return { type: 'array', maxItems: f.max, items: { type: 'object', properties: Object.fromEntries(shown(f.item).map(([k, x]) => [k, { description: describe(x, k), ...schemaOf(x) }])), additionalProperties: false } };
+    return { description: f.ja + ' / ' + f.en, type: 'array', maxItems: f.max, items: { type: 'object', properties: Object.fromEntries(shown(f.item).map(([k, x]) => [k, { description: describe(x, k), ...schemaOf(x) }])), additionalProperties: false } };
   }
   return {};
 }
@@ -64,7 +64,8 @@ const empty = (v) => v === undefined || v === null || v === '';   // 空は「�
 const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const cut = (s, n) => (s.length > n ? s.slice(0, n) + '…' : s);
 const fail = (path, j, e) => ({ ok: false, error: cut(path, 60), message: j + ' / ' + e });
-const refuse = (path, v, j, e) => fail(path, path + ' の ' + cut(JSON.stringify(v), 40) + ' は使えません。' + j, path + ': ' + cut(JSON.stringify(v), 40) + ' is not accepted. ' + e);
+// more は、返事の文を作る側（LINE）が読む形の「通る値」: accepts（決まった値の一覧）・max（数の上限）
+const refuse = (path, v, j, e, more) => ({ ...fail(path, path + ' の ' + cut(JSON.stringify(v), 40) + ' は使えません。' + j, path + ': ' + cut(JSON.stringify(v), 40) + ' is not accepted. ' + e), ...more });
 const unknown = (path, names) => (names.length
   ? fail(path, cut(path, 60) + ' という欄はありません。使える欄は ' + names.join('・'), 'There is no input named ' + cut(path, 60) + '. Use ' + names.join(', '))
   : fail(path, cut(path, 60) + ' という欄はありません', 'There is no input named ' + cut(path, 60)));
@@ -83,7 +84,7 @@ function checkNumber(path, f, v, input) {
   if (f.above !== undefined) { range.push(f.above + ' より大きい'); rangeEn.push('greater than ' + f.above); } else if (max === undefined) { range.push(f.min + ' 以上の'); rangeEn.push('of ' + f.min + ' or more'); }
   if (f.below !== undefined) { range.push(f.below + ' より小さい'); rangeEn.push('less than ' + f.below); }
   if (max !== undefined) { range.push(f.above === undefined ? f.min + ' から ' + max + ' までの' : max + ' 以下の'); rangeEn.push(f.above === undefined ? 'from ' + f.min + ' to ' + max : 'up to ' + max); }
-  return refuse(path, v, range.join('、') + (f.int ? '整数' : '数字') + (f.unit ? '（円）' : '') + 'です', 'Use ' + (f.int ? 'an integer' : 'a number') + (f.unit ? ' of yen' : '') + ' ' + rangeEn.join(', '));
+  return refuse(path, v, range.join('、') + (f.int ? '整数' : '数字') + (f.unit ? '（円）' : '') + 'です', 'Use ' + (f.int ? 'an integer' : 'a number') + (f.unit ? ' of yen' : '') + ' ' + rangeEn.join(', '), max === undefined ? undefined : { max });
 }
 function checkValue(path, f, v, input) {
   if (empty(v) || f.kind === 'own') return null;
@@ -94,7 +95,7 @@ function checkValue(path, f, v, input) {
   const values = f.valuesFor?.(input) || f.values;
   const scalar = typeof v === 'string' || typeof v === 'number';
   const ok = f.as === 'num' ? scalar && [...values.keys()].some((x) => Number(x) === Number(v)) : f.as === 'str' ? scalar && [...values.keys()].some((x) => String(x) === String(v)) : values.has(v) || Boolean(f.also?.includes(v));
-  return ok ? null : refuse(path, v, listJa(values) + ' のどれかです', 'Use one of ' + listEn(values));
+  return ok ? null : refuse(path, v, listJa(values) + ' のどれかです', 'Use one of ' + listEn(values), { accepts: [...values.keys()] });
 }
 function checkGroup(path, fields, v, input) {
   const names = (shown(fields).length ? shown(fields) : Object.entries(fields)).map(([k]) => k);

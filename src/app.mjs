@@ -82,7 +82,7 @@ export function mcpTools() {
   const tools = CALCS.map((c) => ({
     name: c.tool,
     title: c.title,
-    description: c.description.ja + '\n' + c.description.en + '\n入力 / Inputs: ' + Object.entries(c.params).map(([k, v]) => k + ' = ' + v).join('; '),
+    description: c.description.ja + '\n' + c.description.en,
     inputSchema: { type: 'object', properties: Object.fromEntries(Object.entries(c.params).map(([k, v]) => [k, { description: v, ...c.schema[k] }])), required: c.required, additionalProperties: true },
     annotations: { readOnlyHint: true, openWorldHint: false, idempotentHint: true },
   }));

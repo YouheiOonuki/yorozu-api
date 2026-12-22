@@ -29,7 +29,7 @@ test('schema の enum は、lib が受ける値と同じ集合。どの値も説
   assert.deepEqual(props['self.kafu'].enum, list(/kafu: pick\(sf\.kafu, (\[.*?\])/));
   for (const p of [...Object.values(props), ...Object.values(item)]) for (const v of (p.type === 'string' && p.enum) || []) assert.ok(p.description.split(v + '（').length > 1 && p.description.split(v + ' (').length > 1, v);
   assert.deepEqual(props.year.enum, [2025, 2026]);
-  for (const v of AGES) assert.ok(props.relatives.description.includes(v + '（'), v);
+  for (const v of AGES) assert.ok(item.age.description.includes(v + '（') && calc.params.relatives.includes(v + '（'), v);
 });
 
 test('引数の欄は、lib の normalizeInput が読む欄と同じ', () => {

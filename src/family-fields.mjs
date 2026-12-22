@@ -1,4 +1,5 @@
 // 年末調整と住民税で同じ、本人・配偶者・親族の欄（lib の nenmatsu.js と juminzei.js が同じ値を受ける）。用語の英語は国税庁の年末調整の英語の案内に合わせる
+import Tax from '../vendor/seido-keisan/lib/tax2026.js';
 import { yen, bool, oneOf, list } from './input.mjs';
 
 const SHOGAI = {
@@ -33,10 +34,17 @@ export const SELF = {
   'self.kinro': bool('本人が勤労学生', 'you are a working student'),
 };
 export const HOKEN = {
-  'seimei.newIppan': yen('一般の生命保険料（新）', 'life insurance premium, new policy', { max: MAX }), 'seimei.oldIppan': yen('一般の生命保険料（旧）', 'life insurance premium, old policy', { max: MAX }),
+  'seimei.newIppan': yen('一般の生命保険料（新）', 'life insurance premium, new policy', { max: MAX }), 'seimei.oldIppan': yen('一般の生命保険料（旧）', 'life insurance premium, former policy', { max: MAX }),
   'seimei.kaigo': yen('介護医療保険料', 'medical care insurance premium', { max: MAX }),
-  'seimei.newNenkin': yen('個人年金保険料（新）', 'personal pension insurance premium, new policy', { max: MAX }), 'seimei.oldNenkin': yen('個人年金保険料（旧）', 'personal pension insurance premium, old policy', { max: MAX }),
-  'jishin.jishin': yen('地震保険料', 'earthquake insurance premium', { max: MAX }), 'jishin.oldLong': yen('旧長期損害保険料', 'old long-term casualty insurance premium', { max: MAX }),
+  'seimei.newNenkin': yen('個人年金保険料（新）', 'personal pension insurance premium, new policy', { max: MAX }), 'seimei.oldNenkin': yen('個人年金保険料（旧）', 'personal pension insurance premium, former policy', { max: MAX }),
+  'jishin.jishin': yen('地震保険料', 'earthquake insurance premium', { max: MAX }), 'jishin.oldLong': yen('旧長期損害保険料', 'former long-term casualty insurance premium', { max: MAX }),
+};
+const FROM = Tax.years[Tax.CURRENT].chosei.from;
+/** 所得金額調整控除の問い（手取りも同じ） */
+export const CHOSEI_FAMILY = {
+  kind: 'bool', accepts: [true, false, 'true', 1, 0, '1'],
+  ja: '23歳未満の扶養親族か、特別障害者（本人・同一生計配偶者・扶養親族）がいるか（true/false）。配偶者の扶養に入れている子も数える。給与が' + FROM / 10000 + '万円を超え、入れた家族から分からない時に、所得金額調整控除を入れるかを決める',
+  en: 'Do you have a dependent relative under 23, or are you, your spouse living in the same household or a dependent relative a special disabled person (true/false)? Count children claimed as dependents by your spouse. When salary is over ' + FROM.toLocaleString('en-US') + ' yen and the family entered does not settle it, this decides whether the exemption of amount of income adjustment is included',
 };
 /** 表の欄を全部「受けるが説明に載せない」にする */
 export const hide = (fields) => Object.fromEntries(Object.entries(fields).map(([k, f]) => [k, { ...f, hidden: true }]));

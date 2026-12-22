@@ -2,10 +2,12 @@
 // 期待値は元のリポジトリ seido-keisan の tests/*.test.js の、一次資料（国税庁の記載例・厚労省のリーフレット・協会けんぽの保険料額表・日本年金機構の表など）から写した値。
 // 各組のコメントに出どころ（ファイル名とテスト名）を書く。コードに合わせて期待値を変えない。
 // 入力の誤り: app.mjs は { ok: false, error, message } を 200 の result に入れて返す（HTTP の 400 にはしていない）ので、result.ok と result.error で確かめる
-import test from 'node:test';
+import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import W from '../src/index.mjs';
 import { CALCS } from '../src/calcs.mjs';
+import Kaitei from '../vendor/seido-keisan/lib/kaitei.js';
+import KaiteiV from '../vendor/seido-keisan/lib/kaitei-values.js';
 
 const NAMES = ['ikukyu', 'iryohi', 'koko', 'dattai', 'kaitei', 'take-home', 'yobosesshu'];
 const call = (path, init) => W.fetch(new Request('http://localhost' + path, init));
@@ -177,11 +179,25 @@ test('kaitei 1: 2026-09-25 の次の改定は 2026-10-01（6 日後）', async (
   assert.ok(r.next.items.length >= 1 && r.next.items.every((it) => it.date === '2026-10-01' && it.sources.length > 0));
   assert.equal(r.upcoming[0].date, '2026-10-01');
 });
-// 出どころ: 同 tests/kaitei.test.js 同じテスト（nextItem('2026-10-01').date、「当日は施行済み。次は後の行」）
-test('kaitei 2: 2026-10-01 当日は施行済みなので、次は 2026-12-01', async () => {
-  const { result: r } = await get('kaitei', { date: '2026-10-01' });
-  assert.equal(r.next.date, '2026-12-01');
-  assert.ok(r.upcoming.every((it) => it.date > '2026-10-01'));
+// 出どころ: 改定カレンダーの頁の「今日（…）変わること」（lib/kaitei.js の nextHead）と同じ行（yorozu-plans D1955・Q-2328）
+test('kaitei 2: 施行の当日の行は、日数 0 で next と upcoming に入る。前の日は 1、次の日は入らない', async () => {
+  for (const day of ['2026-10-01', '2027-01-01']) {
+    const ids = KaiteiV.ITEMS.filter((it) => it.date === day).map((it) => it.id).sort();
+    assert.ok(ids.length > 0, day);
+    const at = async (n) => (await get('kaitei', { date: new Date(Date.parse(day) + n * 86400000).toISOString().slice(0, 10) })).result;
+    const r = await at(0);
+    assert.deepEqual([r.today, r.next.date, r.next.days_until], [day, day, 0]);
+    assert.deepEqual(r.next.items.map((it) => it.id).sort(), ids);
+    assert.deepEqual(r.next.items.map((it) => it.id).sort(), Kaitei.nextHead(day).items.map((it) => it.id).sort());
+    assert.deepEqual(r.upcoming.filter((it) => it.days_until === 0).map((it) => it.id).sort(), ids);
+    assert.ok(r.upcoming.every((it) => (it.date === day) === (it.days_until === 0) && it.days_until >= 0));
+    assert.equal((await at(-1)).upcoming.find((it) => it.date === day).days_until, 1);
+    assert.ok((await at(1)).upcoming.every((it) => it.date > day));
+  }
+});
+test('kaitei: 当日の行を返しても、計算の口は当日から新しい値を使う（高額療養費の表は施行の月から r8）', async () => {
+  const cats = async (date) => { mock.timers.enable({ apis: ['Date'], now: Date.parse(date + 'T00:00:00+09:00') }); try { return (await get('kogaku/categories', {})).result; } finally { mock.timers.reset(); } };
+  assert.notDeepEqual(await cats('2026-07-31'), await cats('2026-08-01'));
 });
 // 出どころ: 同 tests/kaitei.test.js 同じテスト（nextItem('2030-01-01') は null）
 test('kaitei 3: 2030-01-01 の後の改定はなく、next は null・upcoming は空', async () => {

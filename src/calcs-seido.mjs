@@ -175,11 +175,11 @@ export const CALCS_SEIDO = [
     title: '制度の改定カレンダー（次に変わる日）',
     area: { ja: '制度の改定予定', en: 'rule changes' },
     description: {
-      ja: '指定した日（空なら日本時間の今日）より後の、税・社会保険・子育てなどの制度の施行日を日付順に返します。いちばん近い日の分は next にまとめ、日数も付けます。',
-      en: 'Upcoming effective dates of Japanese tax, social insurance and child-rearing rules after a given date (default: today in Japan time), in date order. The nearest date is returned as next, with the number of days.',
+      ja: '指定した日（空なら日本時間の今日）以後の、税・社会保険・子育てなどの制度の施行日を日付順に返します。いちばん近い日の分は next にまとめ、日数も付けます（その日に施行の行は 0）。',
+      en: 'Upcoming effective dates of Japanese tax, social insurance and child-rearing rules on or after a given date (default: today in Japan time), in date order. The nearest date is returned as next, with the number of days (0 on the day itself).',
     },
     ...inputOf({
-      date: own('基準の日（YYYY-MM-DD。空なら日本時間の今日）。この日の施行は施行済みとして数える'),
+      date: own('基準の日（YYYY-MM-DD。空なら日本時間の今日）。この日に施行の行も、days_until が 0 で入る'),
       cat: oneOf(KaiteiV.CATS.map((c) => [c.key, [c.label, { zei: 'tax', shaho: 'social insurance and pensions', kosodate: 'child-rearing and education', other: 'other' }[c.key]]]), '分野の絞り込み', 'field to filter by'),
     }),
     required: [],
@@ -191,12 +191,12 @@ export const CALCS_SEIDO = [
       const catLabel = Object.fromEntries(KaiteiV.CATS.map((c) => [c.key, c.label]));
       const srcBy = Object.fromEntries(KaiteiV.SOURCES.map((s) => [s.key, s]));
       const item = (it) => ({
-        id: it.id, date: it.date, cat: it.cat, cat_label: catLabel[it.cat], title: it.title, what: it.what, who: it.who,
+        id: it.id, date: it.date, days_until: Kaitei.daysBetween(today, it.date), cat: it.cat, cat_label: catLabel[it.cat], title: it.title, what: it.what, who: it.who,
         tools: (it.tools || []).map((x) => ({ name: KaiteiV.TOOLS[x.key].name, note: x.note || '' })),
         sources: it.src.map((k) => ({ label: srcBy[k].label, url: srcBy[k].url })),
         url: KaiteiV.SITE + '#i-' + it.id,
       });
-      const upcoming = Kaitei.sorted(KaiteiV.ITEMS).filter((it) => !Kaitei.isEnforced(it.date, today) && (!cat || it.cat === cat));
+      const upcoming = Kaitei.sorted(KaiteiV.ITEMS).filter((it) => !Kaitei.isPast(it.date, today) && (!cat || it.cat === cat));
       const first = upcoming[0];
       return {
         ok: true, today, cat,

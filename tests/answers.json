@@ -9,8 +9,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 52629,
-  "sha256": "29eebcf0035ab105a3d5d9f677d1c43a9c190d510901cdb3a1326d0587754925"
+  "bytes": 52694,
+  "sha256": "b91f7f692cc263dd86a02bc7ba54e911c6db0ba6f866c87f0ddf1e09d51d6647"
  },
  "GET /v1": {
   "status": 200,
@@ -22,8 +22,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 52629,
-  "sha256": "29eebcf0035ab105a3d5d9f677d1c43a9c190d510901cdb3a1326d0587754925"
+  "bytes": 52694,
+  "sha256": "b91f7f692cc263dd86a02bc7ba54e911c6db0ba6f866c87f0ddf1e09d51d6647"
  },
  "GET /v1/": {
   "status": 200,
@@ -35,8 +35,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 52629,
-  "sha256": "29eebcf0035ab105a3d5d9f677d1c43a9c190d510901cdb3a1326d0587754925"
+  "bytes": 52694,
+  "sha256": "b91f7f692cc263dd86a02bc7ba54e911c6db0ba6f866c87f0ddf1e09d51d6647"
  },
  "GET /v1/nenmatsu": {
   "status": 200,
@@ -217,8 +217,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 44608,
-  "sha256": "e2717c0180e8b762b410d14dd02a6d53770d9f4a2409b0ac976b8a8fb2dc53f6"
+  "bytes": 45405,
+  "sha256": "f484250ecd6c0ca42caa7c1bd76fb8452232a7d701beb9c8116fe1c4cc7dc138"
  },
  "GET /v1/take-home": {
   "status": 200,
@@ -620,8 +620,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 79851,
-  "sha256": "643bcf8b1efe144b632b791dc6e5d8577f3e84f6f29a49cffd4fb239f5ba6f9d"
+  "bytes": 79916,
+  "sha256": "77da9ac7a7e88b575b5495bc338307fe04978e74de9ea2c6b46c749356516f3e"
  },
  "MCP tools/call calc_year_end_tax_adjustment": {
   "status": 200,
@@ -802,8 +802,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 85559,
-  "sha256": "ad8f01beff2c2c8595dd2bc3290821e9ea44f89fd4e4de06b332a1ee58b015d0"
+  "bytes": 87027,
+  "sha256": "01f1e5d8ee9df42e6c105ae6ce2f212b5d1ad7a23505418468bfcfe58dd6f740"
  },
  "MCP tools/call calc_take_home_pay": {
   "status": 200,

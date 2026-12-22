@@ -2,6 +2,7 @@
 // 制度の計算機 — 子ども・子育て支援金（いくら引かれる）の計算（純粋関数）
 // 値は lib/shienkin-values.js（率・上限・出典）と lib/ikukyu-values.js（標準報酬月額の等級表）にだけ置く。
 // 金額は「銭」の整数で計算する（協会けんぽの保険料額表は全額・折半額を 0.1円単位で載せている）。
+// 引かれる額は、月の額と賞与の額をそれぞれ円にしてから足す（年の額 ＝ 円にした月の額 × 12 ＋ 円にした賞与の額。yorozu-plans D1935）。
 // 標準報酬月額・標準賞与額は 1,000円単位なので、× 0.23% の全額も折半額も銭で割り切れる。
 // ブラウザでは window.Shienkin、Node（テスト）では module.exports で使う
 // ===========================
@@ -41,6 +42,9 @@
   // 給与から引く本人負担分: 50銭以下切り捨て、50銭を超えたら切り上げ（保険料額表の注①）
   function deductYen(sen) { var y = Math.floor(sen / 100), r = sen - y * 100; return r > 50 ? y + 1 : y; }
 
+  // 任意継続の人が払う円: 1円未満を切り捨て（協会けんぽの任意継続の保険料額の表と同じ向き。表は健康保険料と足した額だけなので、支援金だけの額は目安）
+  function floorYen(sen) { return Math.floor(sen / 100); }
+
   function calc(raw) {
     var d = normalizeInput(raw);
     var r = { input: d, kind: d.kind, ready: false, rate: SV.rate };
@@ -74,11 +78,14 @@
     r.fullSen = fullSen;
     r.selfSen = selfSen;
     r.employerSen = d.kind === 'ninkei' ? 0 : fullSen - selfSen;
-    r.deductYen = deductYen(selfSen);    // 支援金だけを給与から引くとした場合の円（端数は健康保険料と合わせて処理されることがある）
+    r.deductYen = d.kind === 'ninkei' ? floorYen(selfSen) : deductYen(selfSen);   // 月に引かれる円（任意継続は納める円）
+    // 会社が払う円の目安。会社の分は会社全体の合計の端数を切り捨てた額から本人の分の合計を引いた残りで、1 人分の円は決まらないので、本人と同じ額にする
+    r.employerYen = d.kind === 'ninkei' ? 0 : r.deductYen;
     r.bonusSelfSen = bonusSelfSen;
-    r.yearSen = selfSen * 12 + bonusSelfSen;                  // 1年分（4月分〜翌年3月分の12か月＋賞与）
+    r.bonusDeductYen = deductYen(bonusSelfSen);               // 賞与から引かれる円
+    r.yearSen = (r.deductYen * 12 + r.bonusDeductYen) * 100;  // 1年分（4月分〜翌年3月分の12か月＋賞与）
     r.months2026 = months2026;
-    r.y2026Sen = selfSen * months2026 + bonusSelfSen;         // 令和8年（2026年）に引かれる分（賞与は4〜12月に出るものとして）
+    r.y2026Sen = (r.deductYen * months2026 + r.bonusDeductYen) * 100;   // 令和8年（2026年）に引かれる分（賞与は4〜12月に出るものとして）
     // 参考: 令和10年度について国が示した機械的な計算（本人0.2%）。確定した率ではない
     var refPct = SV.MIKOMI.refRate2028;
     var refFull = rateSen(hyojun, refPct);

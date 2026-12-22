@@ -33,29 +33,43 @@ function preMeijiYear(text) {
   if (!p) return null;
   let y;
   let eras;
-  const item = (era, year) => ({ key: era.key, kanji: era.kanji, year, text: Calc.formatEraYear(era, year) });
   if (p.kind === 'wareki') {
     const era = Calc.eraByKey(p.era);
     if (!era || !era.preMeiji) return null;
     const r = Calc.toSeireki(p.era, p.year, p.m, p.d);
     if (!r.ok) return { ok: false, error: r.error, era: { key: era.key, kanji: era.kanji }, last: r.last ?? null };
     y = r.y;
-    eras = Calc.preErasOfYear(y).map((x) => item(x.era, x.year));
+    eras = Calc.preErasOfYear(y).map((x) => eraItem(x.era, x.year));
     // 慶応 4 年（1868）は明治元年（慶応4年1月1日にさかのぼって明治元年とした）
-    if (!eras.length) eras = [item(era, p.year), item(Calc.eraByKey('meiji'), 1)];
+    if (!eras.length) eras = [eraItem(era, p.year), eraItem(Calc.eraByKey('meiji'), 1)];
   } else {
     y = p.y;
-    eras = Calc.preErasOfYear(y).map((x) => item(x.era, x.year));
+    eras = Calc.preErasOfYear(y).map((x) => eraItem(x.era, x.year));
     if (!eras.length) return null;
   }
+  return yearOnly(y, eras, Boolean(p.m), '明治より前は改元の日が旧暦のため', GengoC.preMeiji);
+}
+/**
+ * 旧暦の間の西暦の日付（1868-01-01〜1872-12-31）→ 年の対応だけ。明治5年12月2日（1872-12-31）までは旧暦で、西暦の月日に元号を付けると別の日になる
+ */
+function lunarMeijiYear(date) {
+  if (Calc.cmp(date, FIRST_SOLAR) >= 0) return null;
+  const eras = Calc.erasOfYear(date.y).map((x) => eraItem(x.era, x.year));
+  if (date.y === 1868) eras.unshift(eraItem(Calc.eraByKey('keio'), 4));   // 「慶応4年」の答えと同じ並び
+  return yearOnly(date.y, eras, true, '明治5年12月2日（1872年12月31日）までは旧暦のため', GengoC.gregorianAdoption);
+}
+const FIRST_SOLAR = Calc.parseYmd(GengoC.gregorianAdoption.value);   // 1873-01-01
+const eraItem = (era, year) => ({ key: era.key, kanji: era.kanji, year, text: Calc.formatEraYear(era, year) });
+/** 年の対応だけの答え。why は月日を返さない理由、from は出典の値（constants.js） */
+function yearOnly(y, eras, dateIgnored, why, from) {
   return {
     ok: true,
     yearOnly: true,
     seirekiYear: y,
     eras,
-    dateIgnored: Boolean(p.m),
-    note: '明治より前は改元の日が旧暦のため、年の対応だけです（旧暦の年末は西暦の翌年の 1〜2 月）。',
-    source: { label: GengoC.preMeiji.source, url: GengoC.preMeiji.url, checked: GengoC.preMeiji.checked },
+    dateIgnored,
+    note: why + '、年の対応だけです（旧暦の年末は西暦の翌年の 1〜2 月）。',
+    source: { label: from.source, url: from.url, checked: from.checked },
   };
 }
 
@@ -178,6 +192,8 @@ export const CALCS = [
       if (pre) return pre;
       const r = Calc.inputToDate(text);
       if (!r.ok) return r;
+      const lunar = lunarMeijiYear(r.date);
+      if (lunar) return lunar;
       const w = Calc.eraOf(r.date);
       return { ok: true, seireki: Calc.ymdStr(r.date), wareki: Calc.formatWareki(r.date), abbr: Calc.formatAbbr(r.date), era: w ? { key: w.era.key, kanji: w.era.kanji, year: w.year } : null, weekday: '日月火水木金土'[Calc.weekdayOf(r.date)] };
     },

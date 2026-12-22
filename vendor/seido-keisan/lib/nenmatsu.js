@@ -15,8 +15,10 @@
   var TOOL_ID = 'seido-keisan-nenmatsu';
   var FILE_VERSION = 1;
 
-  function yen(n) { return Number(n).toLocaleString('ja-JP') + '円'; }
-  function man(n) { return (n / 10000).toLocaleString('ja-JP') + '万円'; }
+  // 途中の計算の字を何度も作るので、書式は 1 つを使い回す（toLocaleString は呼ぶたびに書式を作り、ブラウザでは計算の時間の 8 割を使う）
+  var NUM = new Intl.NumberFormat('ja-JP');
+  function yen(n) { return NUM.format(Number(n)) + '円'; }
+  function man(n) { return NUM.format(n / 10000) + '万円'; }
 
   // --- 給与所得控除後の給与等の金額（PDF から取り出した表で引く） ---
   // 戻り値 { value, rule } 。表の範囲（2,000 万円）を超えたら null
@@ -340,7 +342,7 @@
     TOOL_ID: TOOL_ID, FILE_VERSION: FILE_VERSION,
     kyuyoShotoku: kyuyoShotoku, relativeShotoku: relativeShotoku,
     kisoKojo: kisoKojo, shiki: shiki, seimeiKojo: seimeiKojo, jishinKojo: jishinKojo, haigushaKojo: haigushaKojo,
-    relativesKojo: relativesKojo, sokusan: sokusan, choseiKojo: choseiKojo,
+    relativesKojo: relativesKojo, sokusan: sokusan, choseiKojo: choseiKojo, choseiFamily: choseiFamily,
     calc: calc, normalizeInput: normalizeInput, toExportFile: toExportFile, fromExportFile: fromExportFile,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

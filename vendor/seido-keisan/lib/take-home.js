@@ -56,8 +56,9 @@
   /**
    * 手取りを計算する
    * @param {object} raw 画面の入力（normalizeInput を通す）
+   * @param {object} [opt] 所得金額調整控除の入れ方。lib/nenmatsu.js・lib/juminzei.js の calc にそのまま渡す（画面は { chosei: 'auto' }、無ければ入れない）
    */
-  function calc(raw) {
+  function calc(raw, opt) {
     var d = normalizeInput(raw);
     var out = { input: d, ready: false };
     var bonus = d.bonus;
@@ -98,11 +99,11 @@
 
     // --- 所得税（年末調整の計算をそのまま使う。令和8年分） ---
     var family = familyInput(d);
-    var nen = N.calc({ income: gross, withheld: 0, shakai: siYear, spouse: family.spouse, relatives: family.relatives }, TV.taxYear);
+    var nen = N.calc({ income: gross, withheld: 0, shakai: siYear, spouse: family.spouse, relatives: family.relatives, choseiFamily: d.choseiFamily }, TV.taxYear, opt);
     if (!nen.ok) { out.error = nen.error; return out; }
 
     // --- 住民税（令和9年度＝令和8年の所得。標準の税率・1級地） ---
-    var jum = J.calc({ income: gross, shakai: siYear, spouse: family.spouse, relatives: family.relatives }, TV.juminNendo);
+    var jum = J.calc({ income: gross, shakai: siYear, spouse: family.spouse, relatives: family.relatives, choseiFamily: d.choseiFamily }, TV.juminNendo, opt);
     var resYear = jum.total;
     var resMonth = jum.installments.tokubetsu.rest;      // 7 月〜翌年 5 月の 11 回の額（6 月は端数を足した額）
     var resFirst = jum.installments.tokubetsu.first;
@@ -134,7 +135,7 @@
     };
     out.rate = gross > 0 ? (gross - net) / gross : 0;
     out.tax = {
-      kyuyo: nen.kyuyoShotoku, kojo: nen.kojo, kiso: stepAmount(nen, 'kiso'), haigusha: nen.haigusha.amount,
+      kyuyo: nen.kyuyoShotoku, chosei: stepAmount(nen, 'chosei'), kojo: nen.kojo, kiso: stepAmount(nen, 'kiso'), haigusha: nen.haigusha.amount,
       fuyo: nen.relatives.fuyo, tokutei: nen.relatives.tokutei, taxable: nen.taxable, sanshutsu: nen.sanshutsu, nenzei: nen.nenzei,
       pct: nen.taxable > 0 ? N.sokusan(nen.taxable, TV.taxYear).pct : 0,
     };
@@ -190,6 +191,7 @@
       over40: !!r.over40,
       spouse: { has: !!sp.has, income: num(sp.income) },
       kids: { u16: num(k.u16, MAX_KIDS), a16: num(k.a16, MAX_KIDS), a19: num(k.a19, MAX_KIDS) },
+      choseiFamily: r.choseiFamily === true,   // 所得金額調整控除の問いの答え。lib/nenmatsu.js の choseiFamily と同じ意味
       juminNow: pick(r.juminNow, ['same', 'none'], 'same'),
     };
   }

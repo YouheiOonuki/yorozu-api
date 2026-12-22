@@ -280,6 +280,26 @@
     return out;
   }
 
+  // --- 春に払う額と、後で戻る額（yorozu-plans Q-2322）: 1年目の授業料を、学校の 3 つの集め方（V.ATSUME）のそれぞれで ---
+  // 新制度の対象で、国の支援が 0 でない時だけ（対象外の生徒の集め方は確かめていない）。calc の戻り値は変えない
+  // 行: now 春に払う額（1年分）、half / month 半年ごと・毎月の学校で春に払う額、pay 後で払う額、back 学校から後で戻る額
+  // aid: 都府県の支援（1年目）。どの形でも春の額からは引かず、後の額にする（引く時期が学校ごとか、口座に後で入るため）
+  // どの行も now + pay − back − aid.amount ＝ 1年目の自己負担（授業料＋施設費＋入学金）
+  function spring(r) {
+    if (!r || !r.ready || r.input.status !== 'shin' || !(r.first.kuni.amount > 0)) return null;
+    var f = r.first, p = f.pref, nyu = r.nyugaku, shi = r.input.shisetsu || 0, nat = f.kuni.amount;
+    function line(key, tuition, facility, pay, back) {
+      var part = function (m) { return nyu + Math.ceil((tuition + facility) * m / 12); };
+      return { key: key, label: V.ATSUME[key].label, now: part(12), half: part(6), month: part(1), pay: pay, back: back };
+    }
+    if (p.key === 'osaka' && p.status === 'ok') return { rows: [line('sousai', f.selfFee, f.selfShisetsu, 0, 0)], aid: null };
+    var aid = p.status === 'ok' ? p.add + (p.shisetsuAid || 0) + r.nyugakuAid : 0;
+    return {
+      rows: [line('matsu', 0, shi, f.fee - nat, 0), line('hiku', f.fee - nat, shi, 0, 0), line('zengaku', f.fee, shi, 0, nat)],
+      aid: aid > 0 ? { key: p.key, name: p.name, amount: aid } : null,
+    };
+  }
+
   // --- ファイルへの書き出し・読み込み（D31） ---
   function toExportFile(data, now) {
     return { tool: TOOL_ID, version: FILE_VERSION, exportedAt: (now || new Date()).toISOString(), data: normalizeInput(data) };
@@ -294,7 +314,7 @@
 
   var api = {
     TOOL_ID: TOOL_ID, FILE_VERSION: FILE_VERSION, TYPES: TYPES, UNIT_TYPES: UNIT_TYPES, TYPE_LABEL: TYPE_LABEL, SETCHI_LABEL: SETCHI_LABEL,
-    normalizeInput: normalizeInput, annualFee: annualFee, kuni: kuni, pref: pref, calc: calc, payLines: payLines, compare: compare, COMPARE_MAX: COMPARE_MAX, supportYears: supportYears, otherPrefMsg: otherPrefMsg,
+    normalizeInput: normalizeInput, annualFee: annualFee, kuni: kuni, pref: pref, calc: calc, payLines: payLines, spring: spring, compare: compare, COMPARE_MAX: COMPARE_MAX, supportYears: supportYears, otherPrefMsg: otherPrefMsg,
     toExportFile: toExportFile, fromExportFile: fromExportFile, yen: yen,
   };
   if (NODE) module.exports = api;

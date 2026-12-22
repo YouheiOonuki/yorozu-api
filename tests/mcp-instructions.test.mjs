@@ -37,7 +37,7 @@ test('説明の分野の集合が、tools/list の道具の分野と日英で一
 });
 
 test('分野を書かずに道具を 1 本足すと、上の試験が落ちる。書けば説明に入る', () => {
-  const fake = { name: 'fake', tool: 'calc_fake', title: '見本', description: { ja: '見本', en: 'Sample' }, params: {}, required: [] };
+  const fake = { name: 'fake', tool: 'calc_fake', title: '見本', description: { ja: '見本', en: 'Sample' }, params: {}, schema: {}, check: () => null, required: [] };
   CALCS.push(fake);
   try {
     assert.ok(gaps().includes('calc_fake の分野が説明に無い: ja'));

@@ -27,7 +27,8 @@ test('schema の enum は、lib が受ける値と同じ集合。どの値も説
   assert.deepEqual(props['spouse.incomeType'].enum, TYPES);
   assert.deepEqual(props['self.shogai'].enum, list(/shogai: pick\(sf\.shogai, (\[.*?\])/));
   assert.deepEqual(props['self.kafu'].enum, list(/kafu: pick\(sf\.kafu, (\[.*?\])/));
-  for (const p of [...Object.values(props), ...Object.values(item)]) for (const v of p.enum || []) assert.ok(p.description.split(v + '（').length > 1 && p.description.split(v + ' (').length > 1, v);
+  for (const p of [...Object.values(props), ...Object.values(item)]) for (const v of (p.type === 'string' && p.enum) || []) assert.ok(p.description.split(v + '（').length > 1 && p.description.split(v + ' (').length > 1, v);
+  assert.deepEqual(props.year.enum, [2025, 2026]);
   for (const v of AGES) assert.ok(props.relatives.description.includes(v + '（'), v);
 });
 

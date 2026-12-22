@@ -168,9 +168,9 @@
   // 「上限まで払っていた時」の 10 割の医療費（式を逆に解いた額）とその時の計算を返す。それ以外は null。
   // 定額の上限（thr が 0・多数回該当）は、入れた額が上限ちょうどなら割合どおりの読み方でも戻る額が 0 で、答えは 1 つになる。
   // 1 か所だけ（1 行目だけに医療費がある）の時に限る
-  // 2 つを同じ大きさで並べるのは、上限まで払っていた時の 10 割の医療費がこの額以下の時だけ（D1877）。
-  // それを超える額は割合どおりの答えを 1 つ出し、上限まで払っていた時は下の 1 行にする。
-  // 1,000 万円は Fable が 2026-12-22 に置いた仮の線で、出典は無い（区分ウなら窓口の額 182,940 円まで）
+  // この読み方を在りうるとするのは、上限まで払っていた時の 10 割の医療費がこの額以下の時だけ（区分ウなら窓口の額 182,940 円まで。D1877・Q-2333）。
+  // 1か月の医療費が 1,000 万円以上のレセプトは、健保組合の全体で 1 年に 2,328 件（健康保険組合連合会
+  // 「令和6年度 高額医療交付金交付事業における高額レセプト上位の概要」2 ページ。https://www.kenporen.com/include/press/2025/2025092503.pdf ）
   var TWO_MAX_COST = 10000000;
 
   function capReading(raw, todayYm) {
@@ -184,11 +184,12 @@
     [c.u70, c.o70].forEach(function (l) {
       if (found || !l.thr || (d.many && l.many !== null) || P <= l.base) return;
       var cost = (P - l.base) * 100 + l.thr;
+      if (cost > TWO_MAX_COST) return;
       var rows = d.rows.map(function (x) { var y = {}; for (var k in x) if (k !== 'paid') y[k] = x[k]; return y; });
       rows[0].cost = cost;
       var alt = calc({ plan: d.plan, period: main.period.id, cat: d.cat, many: d.many, rows: rows, yearPaid: d.yearPaid }, todayYm);
       // 上限まで払っていた時: 割合どおりなら P 以上を払う額で、上限（自己負担）が P ちょうど
-      if (alt.ready && alt.self === P && alt.paid >= P) found = { cost: cost, self: P, refund: 0, calc: alt, two: cost <= TWO_MAX_COST };
+      if (alt.ready && alt.self === P && alt.paid >= P) found = { cost: cost, self: P, refund: 0, calc: alt };
     });
     return found;
   }

@@ -42,6 +42,9 @@
   // 給与から引く本人負担分: 50銭以下切り捨て、50銭を超えたら切り上げ（保険料額表の注①）
   function deductYen(sen) { var y = Math.floor(sen / 100), r = sen - y * 100; return r > 50 ? y + 1 : y; }
 
+  // 任意継続の人が払う円: 1円未満を切り捨て（協会けんぽの任意継続の保険料額の表と同じ向き。表は健康保険料と足した額だけなので、支援金だけの額は目安）
+  function floorYen(sen) { return Math.floor(sen / 100); }
+
   function calc(raw) {
     var d = normalizeInput(raw);
     var r = { input: d, kind: d.kind, ready: false, rate: SV.rate };
@@ -75,7 +78,9 @@
     r.fullSen = fullSen;
     r.selfSen = selfSen;
     r.employerSen = d.kind === 'ninkei' ? 0 : fullSen - selfSen;
-    r.deductYen = deductYen(selfSen);    // 月に引かれる円（端数は健康保険料と合わせて処理されることがある）
+    r.deductYen = d.kind === 'ninkei' ? floorYen(selfSen) : deductYen(selfSen);   // 月に引かれる円（任意継続は納める円）
+    // 会社が払う円の目安。会社の分は会社全体の合計の端数を切り捨てた額から本人の分の合計を引いた残りで、1 人分の円は決まらないので、本人と同じ額にする
+    r.employerYen = d.kind === 'ninkei' ? 0 : r.deductYen;
     r.bonusSelfSen = bonusSelfSen;
     r.bonusDeductYen = deductYen(bonusSelfSen);               // 賞与から引かれる円
     r.yearSen = (r.deductYen * 12 + r.bonusDeductYen) * 100;  // 1年分（4月分〜翌年3月分の12か月＋賞与）
@@ -84,7 +89,7 @@
     // 参考: 令和10年度について国が示した機械的な計算（本人0.2%）。確定した率ではない
     var refPct = SV.MIKOMI.refRate2028;
     var refFull = rateSen(hyojun, refPct);
-    r.ref2028Sen = d.kind === 'ninkei' ? refFull : refFull / 2;
+    r.ref2028Yen = d.kind === 'ninkei' ? floorYen(refFull) : deductYen(refFull / 2);   // 丸めは今年度の月の額と同じ
     return r;
   }
 

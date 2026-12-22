@@ -63,6 +63,12 @@
     return 'late';                                             // 標準の時期は過ぎたが、定期接種の期間内
   }
 
+  /** 標準の時期を過ぎた日に、まだ 1 回も受けていない子が始める時の回数。to はその回数で始められる最後の日 */
+  function lateStart(b, list, today) {
+    var hit = (list || []).filter(function (x) { return today <= fmt(resolve(b, x.to)); })[0];
+    return hit ? { times: hit.times, how: hit.how, to: fmt(resolve(b, hit.to)) } : null;
+  }
+
   /**
    * 生年月日から一覧を作る
    * @param {string} birth 'YYYY-MM-DD'  @param {string} today 'YYYY-MM-DD'
@@ -74,11 +80,13 @@
     var rows = [];
     V.VACCINES.forEach(function (v) {
       var target = range(b, v.target);
+      var ends = (v.ends || []).map(function (e) { return { label: e.label, to: fmt(resolve(b, e.to)) }; });
       v.doses.forEach(function (d, i) {
-        var std = range(b, d.std);
+        var std = range(b, d.std), st = today ? status(today, std, target) : null;
         rows.push({ id: v.id + '-' + i, vaccine: v.id, name: v.name, short: v.short, girls: !!v.girls, dose: d.label, first: i === 0,
           std: std, stdText: d.stdText || '', gap: d.gap || '', target: target, targetText: v.targetText, note: v.note,
-          status: today ? status(today, std, target) : null });
+          status: st, ends: ends, lateStart: st === 'late' ? lateStart(b, d.lateStart, today) : null,
+          lateNote: st === 'late' && d.lateNote ? d.lateNote : '' });   // lateNote: 過ぎた後は国がすすめていない回だけ
       });
     });
     var now = rows.filter(function (r) { return r.status === 'now'; });

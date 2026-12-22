@@ -5,7 +5,7 @@
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
       "ref": "main",
-      "commit": "fa6f87bc3b8222a5228e548a56ba9077daa53c9a",
+      "commit": "8b910d8d184aacb371f6bffc48da0f8a2f9d9c06",
       "files": {
         "lib/kogaku.js": "0521ce4efcc1e0f52a4fde002c98abfc0d3062c1",
         "lib/kogaku-values.js": "86c59dd3659de00232c2831c60c895ac0b072107",
@@ -52,7 +52,7 @@
     "gakko-keisan": {
       "url": "https://github.com/YouheiOonuki/gakko-keisan",
       "ref": "main",
-      "commit": "afcfeca2f709a11032a249aede73f0449b62359f",
+      "commit": "02cb82fc43a149b02f89efe7161875506c028dcd",
       "files": {
         "lib/common.js": "471112357c2ea7d40585a8ea87b351d2289e48e4",
         "lib/naishin.js": "9612e75a6ef760f4a14a8c7656ff1e36f71ec1cb",
@@ -66,10 +66,10 @@
     "loan-sim": {
       "url": "https://github.com/YouheiOonuki/loan-sim",
       "ref": "main",
-      "commit": "9908297b517de1fa348427ba3cdc1a3330beea78",
+      "commit": "58de037bad04c199e88b0f5ffea797cfc66c3f7b",
       "files": {
         "calc.js": "b513a25070588bf08f69b1c90b641a07c3bcec31",
-        "constants.js": "39806176025e25ba85da9fc406578d811b96ade4"
+        "constants.js": "537fca28a7cfca768dbc3da0c6c5e7bc9350a0e4"
       }
     },
     "denki-dai": {

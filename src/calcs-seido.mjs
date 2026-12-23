@@ -164,7 +164,8 @@ export const CALCS_SEIDO = [
     required: [],
     run(input) {
       const r = Dattai.calc(input);
-      if (r.ready) return r;
+      // claimDeadline は頁の「請求は〜まで」と同じ日付（lib の claimDeadline。日本を出た後まで厚生年金に入っていた人は最終月の翌月 1 日から 2 年）。払われない人には出さない
+      if (r.ready) return { ...r, claimDeadline: r.payable ? Dattai.claimDeadline(r.input.left, r.input.ep.months ? r.input.ep.last : null) : null };
       const f = r.missing[0] === 'any' ? 'ep.months' : r.missing[0];
       return bad(f, f === 'ep.months' ? 'ep.months（厚生年金の月数）か np.months（国民年金の月数）が要る' : f + ' が足りない');
     },

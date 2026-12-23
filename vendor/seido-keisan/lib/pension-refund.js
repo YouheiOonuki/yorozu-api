@@ -60,6 +60,15 @@
     return { left: d, claimBy: addYears(d, V.deadlineYears), payYm: addMonthsYm(d, V.payMonths) };
   }
 
+  // 請求の期限 { from, to }。日本に住所を有しなくなった日から 2 年。最終月が転出の月より後の人（日本を出た後まで厚生年金に入っていた人）は、
+  // やめた日から 2 年なので、いちばん早くやめた時の日（最終月の翌月 1 日）から数える
+  // left は転出の日、last は厚生年金の最終月（入れていない・例の値なら null）
+  function claimDeadline(left, last) {
+    if (!left) return null;
+    var from = last && last > left.slice(0, 7) ? addMonthsYm(last + '-01', 1) + '-01' : left;
+    return { from: from, to: addYears(from, V.deadlineYears) };
+  }
+
   // --- 入力の正規化（保存・ファイル読み込み・計算の前に必ず通す） ---
   // 数は 0 以上の整数。空欄は null（「入れていない」と 0 を分ける）
   function num(v, max) {
@@ -258,10 +267,10 @@
 
   var api = {
     TOOL_ID: TOOL_ID, FILE_VERSION: FILE_VERSION,
-    parseYm: parseYm, parseDate: parseDate, fiscalYear: fiscalYear, addYears: addYears,
+    parseYm: parseYm, parseDate: parseDate, fiscalYear: fiscalYear, addYears: addYears, addMonthsYm: addMonthsYm,
     gradeOf: gradeOf, bonusStd: bonusStd, rateTable: rateTable, rateFromHokenryo: rateFromHokenryo, kazu: kazu,
     withholding: withholding, sentakuTax: sentakuTax,
-    normalizeInput: normalizeInput, calc: calc, schedule: schedule, toExportFile: toExportFile, fromExportFile: fromExportFile,
+    normalizeInput: normalizeInput, calc: calc, schedule: schedule, claimDeadline: claimDeadline, toExportFile: toExportFile, fromExportFile: fromExportFile,
   };
   if (NODE) module.exports = api;
   else root.PensionRefund = api;

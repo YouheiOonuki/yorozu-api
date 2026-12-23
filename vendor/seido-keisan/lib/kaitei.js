@@ -93,8 +93,22 @@
     }).join('\n') + '\n</ul>';
   }
 
+  // 与党の税制改正大綱の案（PENDING の draft）。決まった改定の行（kt-item）とは別の見た目で、日付・カレンダーのボタンを持たない
+  function renderDraft() {
+    return '<ul class="kt-simple kt-drafts">\n' + V.PENDING.filter(function (p) { return p.draft; }).map(function (p) {
+      return '<li data-cat="' + esc(p.cat) + '">\n' +
+        '  <p class="kt-head"><span class="kt-status">' + esc(p.status) + '</span> <span class="kt-cat">' + esc(catLabel[p.cat]) + '</span></p>\n' +
+        '  <p class="kt-title">' + esc(p.title) + '</p>\n' +
+        '  <p class="kt-what">' + esc(p.what) + '</p>\n' +
+        '  <p class="kt-who">時期: ' + esc(p.when) + '</p>\n' +
+        '  ' + toolsHtml(p.tools) + '\n' +
+        '  ' + srcHtml(p.src).replace('</p>', '（' + esc(p.pages) + '）</p>') + '\n' +
+        '</li>';
+    }).join('\n') + '\n</ul>';
+  }
+
   function renderPending() {
-    return '<ul class="kt-simple">\n' + V.PENDING.map(function (p) {
+    return '<ul class="kt-simple">\n' + V.PENDING.filter(function (p) { return !p.draft; }).map(function (p) {
       return '<li data-cat="' + esc(p.cat) + '"><span class="kt-status">' + esc(p.status) + '</span> <strong>' + esc(p.title) + '</strong>。' + esc(p.what) + '。' +
         'このサイト: ' + p.tools.map(function (t) { var tool = V.TOOLS[t.key]; return '<a href="' + esc(tool.href) + '">' + esc(tool.name) + '</a>' + (t.note ? '（' + esc(t.note) + '）' : ''); }).join('、') +
         '。出典: ' + p.src.map(function (k) { var s = srcByKey[k]; return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.label) + '</a>'; }).join('、') + '</li>';
@@ -106,6 +120,8 @@
     return {
       list: renderList(),
       yearly: renderYearly(),
+      draft: renderDraft(),
+      draftcount: String(V.PENDING.filter(function (p) { return p.draft; }).length),
       pending: renderPending(),
       count: String(inRange(V.ITEMS, V.RANGE).length),
     };
@@ -228,7 +244,7 @@
   }
 
   var api = {
-    esc: esc, group: group, sorted: sorted, inRange: inRange, renderList: renderList, renderYearly: renderYearly, renderPending: renderPending, renderAll: renderAll,
+    esc: esc, group: group, sorted: sorted, inRange: inRange, renderList: renderList, renderYearly: renderYearly, renderPending: renderPending, renderDraft: renderDraft, renderAll: renderAll,
     buildIcs: buildIcs, calDesc: calDesc, fold: fold, icsText: icsText, nextDay: nextDay, byId: byId, filterCats: filterCats, nextItems: nextItems, nextHead: nextHead, todayJst: todayJst, isPast: isPast, isEnforced: isEnforced, daysBetween: daysBetween, monthsSince: monthsSince,
   };
   if (NODE) module.exports = api;

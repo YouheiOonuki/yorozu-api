@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { handler } from '../src/app.mjs';
 import { nextKaitei, todayJst } from '../src/now.mjs';
 import Kaitei from '../vendor/seido-keisan/lib/kaitei-values.js';
+import KaiteiLib from '../vendor/seido-keisan/lib/kaitei.js';
 
 const get = (q) => handler.fetch(new Request('https://api.example/v1/now' + q));
 
@@ -13,7 +14,9 @@ test('今日より後の最初の施行日。同じ日の行はまとめる。�
   const r = nextKaitei(d);
   assert.equal(r.next.date, dates[3]);
   assert.deepEqual(r.next.items.map((i) => i.id).sort(), Kaitei.ITEMS.filter((i) => i.date === dates[3]).map((i) => i.id).sort());
-  assert.ok(r.next.items.every((i) => i.url === 'https://yorozu-craft.com/seido-keisan/kaitei/#' + i.id));
+  assert.ok(r.next.items.every((i) => i.url === 'https://yorozu-craft.com/seido-keisan/kaitei/#i-' + i.id), '改定のページの行の id（Kaitei.renderList）と同じ');
+  const html = KaiteiLib.renderList();
+  assert.ok(r.next.items.every((i) => html.includes('id="' + i.url.split('#')[1] + '"')), 'リンクの先の行が在る');
   assert.equal(nextKaitei('2099-01-01').next, null, '先が無ければ null');
 });
 

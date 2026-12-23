@@ -161,6 +161,18 @@ test('dattai 4: 国民年金 40 月（2021-03）→ 36 月上限・令和2年度
   const { result: r } = await get('dattai', { 'np.months': 40, 'np.last': '2021-03' });
   assert.deepEqual([r.np.fy, r.np.cap, r.np.n, r.np.amount], [2020, 36, 36, 297720]);
 });
+// 出どころ: 同 tests/dattai-order.test.js「請求の期限: 最終月が転出の月より後の時だけ、翌月 1 日から 2 年。…」（転出 2027-03-20 → 2029-03-20）
+test('dattai 5: claimDeadline は頁の「請求は〜まで」と同じ日付。前からの deadline はそのまま。MCP でも同じ', async () => {
+  const q = { 'ep.months': 36, 'ep.last': '2027-02', 'ep.salary': 200000, left: '2027-03-20' };
+  const { result: r } = await get('dattai', q);
+  assert.deepEqual([r.claimDeadline, r.deadline], [{ from: '2027-03-20', to: '2029-03-20' }, { from: '2027-03-20', to: '2029-03-20' }]);
+  const { result: after } = await get('dattai', { ...q, 'ep.last': '2027-08' });
+  assert.deepEqual([after.claimDeadline, after.deadline.to], [{ from: '2027-09-01', to: '2029-09-01' }, '2029-03-20'], '日本を出た後まで加入していた人');
+  assert.equal((await get('dattai', { ...q, japanese: true })).result.claimDeadline, null, '請求できない人');
+  assert.equal((await get('dattai', { ...q, left: '' })).result.claimDeadline, null, '日付なし');
+  const m = await rpc({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'calc_pension_lump_sum_withdrawal', arguments: { ep: { months: 36, last: '2027-02', salary: 200000 }, left: '2027-03-20' } } });
+  assert.match(m.result.content[0].text, /"claimDeadline":\s*\{\s*"from":\s*"2027-03-20",\s*"to":\s*"2029-03-20"/);
+});
 test('dattai: 月数が無いと error: ep.months、最終月が無いと error: ep.last', async () => {
   const a = await get('dattai', {});
   assert.deepEqual([a.result.ok, a.result.error], [false, 'ep.months']);
@@ -172,6 +184,11 @@ test('dattai: 月数が無いと error: ep.months、最終月が無いと error:
 // kaitei（制度の改定カレンダー）
 // ===========================
 // 出どころ: seido-keisan tests/kaitei.test.js「次の施行日・日数・確認日からの月数・絞り込み」（nextItem('2026-09-25').date）
+test('kaitei: 2027-01-01 の改定に、令和9年分のひとり親控除（38 万円）が入る。大綱の案は決まった改定に混ぜない', async () => {
+  const { result: r } = await get('kaitei', { date: '2026-12-24' });
+  assert.ok(r.next.date === '2027-01-01' && r.next.items.some((it) => it.id === '2027-01-hitorioya' && /38万円/.test(it.title)));
+  assert.ok(r.upcoming.every((it) => /^\d{4}-\d{2}-\d{2}$/.test(it.date)));
+});
 test('kaitei 1: 2026-09-25 の次の改定は 2026-10-01（6 日後）', async () => {
   const { result: r } = await get('kaitei', { date: '2026-09-25' });
   assert.equal(r.next.date, '2026-10-01');

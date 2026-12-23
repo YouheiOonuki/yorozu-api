@@ -191,8 +191,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 9713,
-  "sha256": "21d542713fde193c89a30e6e764c356fa90fb198ef31d855ef307b4abbef4695"
+  "bytes": 10190,
+  "sha256": "bd795779a3b465f60fdbc1adb5c3eebfdb179811f69825a3a174fe5cd277b701"
  },
  "GET /v1/dattai": {
   "status": 200,
@@ -204,8 +204,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 6196,
-  "sha256": "377b48ece367bce177d3cf394dee5c3e7fb009f32e8f9e959a83dbac7a41b9a6"
+  "bytes": 6223,
+  "sha256": "b0e8791552783649498c19e238d992d62865ac086de5f15ab3f23b208e78cd8b"
  },
  "GET /v1/kaitei": {
   "status": 200,
@@ -217,8 +217,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 45519,
-  "sha256": "2ff5e992d9d6e3d4f9d664102b4fb73450b06d1e68e7692f6062026627c6852f"
+  "bytes": 45734,
+  "sha256": "357929817905ad631e59467b476aab383632fa3ebe83b83e5a38bd9bc6d9af3c"
  },
  "GET /v1/take-home": {
   "status": 200,
@@ -477,8 +477,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 804,
-  "sha256": "f0872cb1c3894503caeca398bdd72100423b97e5391d8c19d1212f22fd21e901"
+  "bytes": 810,
+  "sha256": "e953cdaa705bc437fcde20d19eca09db5d86a82b1690ce8c72be3daad4c5e532"
  },
  "GET /v1/now 今日": {
   "status": 200,
@@ -490,8 +490,8 @@
    "cache-control": "public, max-age=3600",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 1834,
-  "sha256": "516fe1279e9b929abb30e7dfce0c09ac3f2351184750347fceb2e2cc2584e33d"
+  "bytes": 1850,
+  "sha256": "190eb5db1bd9ff75093b06cd14915f7b16aeb5fd953c0368f2e73e2176bfead4"
  },
  "GET /v1/nope": {
   "status": 404,
@@ -776,8 +776,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 19014,
-  "sha256": "22c5f55d55276612392f0fc5662aa860cab6fd47a697e8189eca4df8f36e7ce3"
+  "bytes": 19948,
+  "sha256": "c7c354436909741e26fda8fac1bff5683644d3f8e0a490c724d94aafde0f477e"
  },
  "MCP tools/call calc_pension_lump_sum_withdrawal": {
   "status": 200,
@@ -789,8 +789,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 12230,
-  "sha256": "499659e0f539ce34c6a8fcd2fd4096ac5f0db25ee587c2bf7ea84e7fdda2b136"
+  "bytes": 12284,
+  "sha256": "5d0d87d4af3e60357b6de7148fddd65470f7086b23f998c267ecd67bf2a89b35"
  },
  "MCP tools/call calc_upcoming_system_changes": {
   "status": 200,
@@ -802,8 +802,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 87255,
-  "sha256": "aeda3f92c4b7dee2d9056121a639d55b51f8d25a0ea763c2a396844811ab8387"
+  "bytes": 87675,
+  "sha256": "205dc314d63613bd11df87938e34f74b593ec00b4ab1127812f7c5afb58a1f0a"
  },
  "MCP tools/call calc_take_home_pay": {
   "status": 200,

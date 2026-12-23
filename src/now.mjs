@@ -15,6 +15,6 @@ export function nextKaitei(today) {
   const after = Kaitei.ITEMS.filter((it) => it.date > today).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   if (!after.length) return { today, next: null, checked: Kaitei.CHECKED, page: PAGE };
   const date = after[0].date;
-  const items = after.filter((it) => it.date === date).map((it) => ({ id: it.id, title: it.title, url: PAGE + '#' + it.id }));
+  const items = after.filter((it) => it.date === date).map((it) => ({ id: it.id, title: it.title, url: PAGE + '#i-' + it.id }));
   return { today, next: { date, items }, checked: Kaitei.CHECKED, page: PAGE };
 }

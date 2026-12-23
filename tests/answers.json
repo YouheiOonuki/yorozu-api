@@ -217,8 +217,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 45414,
-  "sha256": "d3826c6ffe0d0673595876e594e266d67b705970036a686d8e4063decec38589"
+  "bytes": 45519,
+  "sha256": "2ff5e992d9d6e3d4f9d664102b4fb73450b06d1e68e7692f6062026627c6852f"
  },
  "GET /v1/take-home": {
   "status": 200,
@@ -802,8 +802,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 87045,
-  "sha256": "70448855e51753fd6e622e1db506b1b2184969324ca6323aa9a4782761da058e"
+  "bytes": 87255,
+  "sha256": "aeda3f92c4b7dee2d9056121a639d55b51f8d25a0ea763c2a396844811ab8387"
  },
  "MCP tools/call calc_take_home_pay": {
   "status": 200,

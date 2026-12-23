@@ -40,7 +40,7 @@
     return { base: base, need: need, allowed: allowed, absent: absent, remain: remain, over: remain < 0, rate: base > 0 ? (base - absent) / base : null };
   }
 
-  // 結果の下の升目（升は授業 1 回）。数は limit の返り値だけから分ける。升の数は出席しなければならない回数（欠席に数えない回数を引いた数）
+  // 結果の下のマス（升は授業 1 回）。数は limit の返り値だけから分ける。升の数は出席しなければならない回数（欠席に数えない回数を引いた数）
   var GRID_MAX = 400;
   /**
    * 並びは 休んだ（absent）→ あと休める（remain）→ 残り（rest。休むと割合を下回る分）。上限を超えて休んだ分は over（absent の後ろ）

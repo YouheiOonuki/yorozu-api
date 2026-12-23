@@ -65,7 +65,7 @@
     ikukyu: { name: '育休・産休の計算', href: '../ikukyu/' },
     iryohi: { name: '医療費控除の計算', href: '../iryohi/' },
     dattai: { name: '脱退一時金の計算', href: '../dattai-ichiji/' },
-    invoice: { name: '2割特例の終了後の消費税', href: '../invoice/' },
+    invoice: { name: 'インボイスの消費税（2割特例の後）', href: '../invoice/' },
     koko: { name: '高校無償化の計算', href: '../koko-mushoka/' },
     shienkin: { name: '子ども・子育て支援金の計算', href: '../shienkin/' },
     kuriage: { name: '年金の繰上げ・繰下げの計算', href: '../nenkin-kuriage/' },

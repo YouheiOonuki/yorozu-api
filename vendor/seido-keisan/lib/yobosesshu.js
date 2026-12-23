@@ -96,6 +96,7 @@
    * @param {object} b 生まれた日  @param {object} v ワクチン（VACCINES の 1 つ）  @param {string[]} given 受けた日（1 回目から順に。空は ''）
    * @returns {null | {labels, gaps, done, next, error}} null は受けた日が 1 つも無い時。labels はこの子の回の名前（入力の欄の数）、gaps は回ごとの間隔の文
    *   next.state: date（次の最初の日が出る）・over（間隔をあけると期間の後）・ask（間隔や回数が決まりの字で決まらない）・ended（今日が期間の後）
+   *   next.overs: 期間の後になる回ごとの { label, index, from（いちばん短い間隔で数えた最初の日）, to（期間の終わり）, days（終わりから何日後か） }。その回より前のまだの回は、最初の日か今日のうち後の日に受けた時で数える
    *   error.kind: order（前の回が空・前の回より前）・future（今日より後）・range（定期接種の期間の外）・short（決まった間隔より短い）
    */
   function progress(b, v, given, today) {
@@ -132,7 +133,7 @@
     }
     if (finished()) return { labels: labels.slice(0, days.length), done: days.map(fmt), next: null, error: null };
 
-    var n = days.length, s = steps[n - 1], at = earliest(n), next = { label: s.label, state: 'date', from: fmt(at), std: null, usual: '', two: null, tail: false };
+    var n = days.length, s = steps[n - 1], at = earliest(n), next = { label: s.label, state: 'date', from: fmt(at), std: null, usual: '', two: null, tail: false, overs: [] };
     next.ends = (v.ends || [{ label: '', to: v.target[1] }]).slice(s.endsFrom || 0).map(function (e) { return { label: e.label, to: fmt(resolve(b, e.to)) }; });
     var limit = s.limit && resolve(b, s.limit);
     // すぐ前の回でない回から数える間隔（B型肝炎の 3 回目）は、前の回との間隔が実施要領の字に無い。前の回から 27 日あかない日は出さない
@@ -140,6 +141,7 @@
     if (today > fmt(end)) next.state = 'ended';
     else if (near || (limit && (toUtc(at) > toUtc(limit) || today > fmt(limit)))) next.state = 'ask';
     else if (toUtc(at) > toUtc(end)) next.state = 'over';
+    if (next.state === 'over') next.overs = [{ label: s.label, index: n, from: fmt(at), to: fmt(end), days: Math.round((toUtc(at) - toUtc(end)) / 86400000) }];
     if (next.state !== 'date') { next.from = next.state === 'over' ? next.from : ''; return { labels: labels, gaps: gaps, done: days.map(fmt), next: next, error: null }; }
     // 標準の時期: 間隔か年齢で決まる範囲のうち、最初の日から期間の終わりまで
     var std = null;
@@ -155,6 +157,9 @@
       var kept = days.slice(); days.push(later(at, parse(today)));
       while (days.length <= steps.length) days.push(later(earliest(days.length), addDays(days[days.length - 1], 1)));
       next.tail = steps.length > n && toUtc(days[days.length - 1]) > toUtc(end);
+      // 期間の後になる回と、間隔から数えた最初の日・期間の終わりから何日後か。前の回との間隔が字に無い回（B型肝炎の 3 回目）が、前の回から 27 日あかない時は日を出さない
+      if (next.tail) next.overs = days.map(function (d, i) { return { label: labels[i], index: i, from: fmt(d), days: Math.round((toUtc(d) - toUtc(end)) / 86400000), near: i > n && steps[i - 1].from != null && steps[i - 1].from < i - 1 && toUtc(d) < toUtc(after(days[i - 1], { days: 27 })) }; })
+        .filter(function (o) { return o.index > n && o.days > 0 && !o.near; }).map(function (o) { return { label: o.label, index: o.index, from: o.from, to: fmt(end), days: o.days }; });
       days = kept;
     }
     return { labels: labels, gaps: gaps, done: days.map(fmt), next: next, error: null };
@@ -168,7 +173,8 @@
       var st = x.state === 'ended' ? 'ended' : x.state !== 'date' ? 'ask' : today < (x.std || x).from ? (today < x.from ? 'before' : 'open') : !x.std ? 'open' : today <= x.std.to ? 'now' : 'late';
       rows.push(Object.assign({}, base, { dose: x.label, status: st, std: x.std, next: x }));
     }
-    p.labels.forEach(function (l, i) { if (i >= p.done.length + (x ? 1 : 0)) rows.push(Object.assign({}, base, { dose: l, gap: p.gaps[i], status: x && x.state === 'ended' ? 'ended' : 'follow' })); });
+    function over(i) { return x && x.overs.filter(function (o) { return o.index === i; })[0] || null; }
+    p.labels.forEach(function (l, i) { if (i >= p.done.length + (x ? 1 : 0)) rows.push(Object.assign({}, base, { dose: l, gap: p.gaps[i], over: over(i), status: x && x.state === 'ended' ? 'ended' : over(i) ? 'ask' : 'follow' })); });
     return rows.map(function (r, i) { return Object.assign(r, { id: v.id + '-p' + i, first: i === 0, progress: true }); });
   }
 

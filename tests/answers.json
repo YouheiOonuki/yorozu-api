@@ -217,8 +217,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 45734,
-  "sha256": "357929817905ad631e59467b476aab383632fa3ebe83b83e5a38bd9bc6d9af3c"
+  "bytes": 49059,
+  "sha256": "8267fd679a22fb224f22f728782e7e54ae294ca2492bd9a072af58d1be2aa94e"
  },
  "GET /v1/take-home": {
   "status": 200,
@@ -490,8 +490,8 @@
    "cache-control": "public, max-age=3600",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 1850,
-  "sha256": "190eb5db1bd9ff75093b06cd14915f7b16aeb5fd953c0368f2e73e2176bfead4"
+  "bytes": 2498,
+  "sha256": "33fd86100aac976631def02cfbf2936b22cdf59ff4fb7539a29fdedbe1c93eb6"
  },
  "GET /v1/nope": {
   "status": 404,
@@ -802,8 +802,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 87675,
-  "sha256": "205dc314d63613bd11df87938e34f74b593ec00b4ab1127812f7c5afb58a1f0a"
+  "bytes": 94130,
+  "sha256": "dd9cbec484ff03005c76b41889efeb6d1005595ab8964b68dc0e14f2b4ace560"
  },
  "MCP tools/call calc_take_home_pay": {
   "status": 200,

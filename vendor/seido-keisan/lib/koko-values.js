@@ -23,8 +23,10 @@
     { key: 'tokyo', label: '東京都私学財団「令和8年度私立高等学校等授業料軽減助成金（都の制度）」、東京都生活文化局の同名のページ（更新 2026-08-06）', url: 'https://www.shigaku-tokyo.or.jp/parents_index/pa_jugyoryo/', where: '生徒と保護者が都内在住（都外の学校も対象、通信制は都認可のみ）、所得制限なし。就学支援金 45万7,200円＋助成金上限 4万3,800円＝最大 50万1,000円。在学校の授業料が上限。施設費・積立費は含まない。申請は 7 月（特別申請 1 月）、振込は 10・12・3 月。都認可通信制は就学支援金の上限まで（助成なし）。対象: 全日制・定時制・中等教育学校後期課程・特別支援学校高等部・高専 1〜3 年・専修学校高等課程' },
     { key: 'tokyoFaq', label: '東京都私学財団「令和8年度 東京都私立高等学校等授業料軽減助成金（全日制・定時制等）Q&A」（PDF）', url: 'https://www.shigaku-tokyo.or.jp/wp-content/themes/shigaku/assets/files/parents_index/pa_jugyoryo/faq_j.pdf', checked: '2026-12-21', where: '12: 納付済みの授業料が助成額の上限。都内の学校の場合、既納分を保護者の口座に振り込み、未納分を学校が授業料に充当する場合がある。39: 振込先は申請者名義（個人）の口座。49: 審査結果の通知メールを受けた月に振込（都内校は10月・12月・翌年3月、都外校は12月・翌年3月のいずれか）' },
     { key: 'tokyoGai', label: '東京都私学財団「外国籍等生徒の学費支援（授業料軽減助成金 都の制度）」', url: 'https://www.shigaku-tokyo.or.jp/parents_index/pa_jugyoryo/shinshugakugai/', where: '新制度の対象外の生徒: 算定基準額 304,200円以上 新入生 501,000円・在校生 382,200円、154,500円以上304,200円未満 382,200円、154,500円未満 105,000円。国の支援と合わせて 50万1,000円・授業料の範囲内。算定基準額＝課税標準額×6%−調整控除相当額（1人 1,500円）' },
-    { key: 'osaka', label: '大阪府「令和8年度以降の授業料支援制度について」（更新 2026-11-20）', url: 'https://www.pref.osaka.lg.jp/o180160/shigaku/shigakumushouka/shigaku_mushoka_r6.html', checked: '2026-12-11', where: '所得・子どもの人数の制限なし。生徒と保護者全員が府内在住、就学支援推進校に在学。就学支援金と授業料支援補助金を合わせて標準授業料 年 63万円（通信制は 1 単位 12,030円）まで、超える分は学校が負担。対象は授業料と施設整備費等の経常的納付金。入学金・教科書代・修学旅行費は対象外。経過措置・新修学支援の所得判定は課税標準額×6%−調整控除（指定都市は 3/4）' },
-    { key: 'osakaFaq', label: '大阪府「よくある質問について（私立高校生等への授業料支援）」（更新 2026-11-20）', url: 'https://www.pref.osaka.lg.jp/o180160/shigaku/shigakumushouka/mushoka_qa.html', checked: '2026-12-11', where: 'Q4: 就学支援金等と授業料支援補助金を授業料と相殺し、府内の対象校は授業料の納付が要らない。Q7: 対象は「就学支援推進校」の指定を受けた近畿2府4県の私立高校や専修学校高等課程等のみ。Q8: 1年を通して対象になるのは 4月1日に生徒と親権者全員が府内在住の場合。年度途中の転入は翌月から（1日の転入は当月から）' },
+    { key: 'osaka', label: '大阪府「令和8年度以降の授業料支援制度について」（更新 2026-11-20）', url: 'https://www.pref.osaka.lg.jp/o180160/shigaku/shigakumushouka/shigaku_mushoka_r6.html', checked: '2026-12-23', where: '所得・子どもの人数の制限なし。生徒と保護者全員が府内在住、就学支援推進校に在学。就学支援金と授業料支援補助金を合わせて標準授業料 年 63万円（通信制は 1 単位 12,030円）まで、超える分は学校が負担。対象は授業料と全ての生徒が一律で納付する費用（施設整備費等の経常的納付金）。入学金・教科書代・修学旅行費は対象外。経過措置・新修学支援の所得判定は課税標準額×6%−調整控除（指定都市は 3/4）' },
+    { key: 'osakaFaq', label: '大阪府「よくある質問について（私立高校生等への授業料支援）」（更新 2026-11-20）', url: 'https://www.pref.osaka.lg.jp/o180160/shigaku/shigakumushouka/mushoka_qa.html', checked: '2026-12-23', where: 'Q4: 就学支援金等と授業料支援補助金を授業料と相殺し、府内の対象校は授業料の納付が要らない。Q7: 対象は「就学支援推進校」の指定を受けた近畿2府4県の私立高校や専修学校高等課程等のみ。Q8: 1年を通して対象になるのは 4月1日に生徒と親権者全員が府内在住の場合。年度途中の転入は翌月から（1日の転入は当月から）' },
+    { key: 'osakaLeaf', label: '大阪府「大阪府内の私立高等学校等の授業料無償化制度について」令和8年度・府内校（PDF）', url: 'https://www.pref.osaka.lg.jp/documents/63779/mozutirashi-funai.pdf', checked: '2026-12-23', where: 'その他留意事項 3: 授業料支援補助金は、授業料と全ての生徒が一律で納付する費用（施設整備費等の経常的納付金）が対象。入学金・教科書代・修学旅行費は対象外。4: 対象の生徒は、施設整備費等の経常的納付金を含む授業料を支払う必要がない' },
+    { key: 'osakaLeafGai', label: '大阪府「私立高等学校等の授業料無償化制度について」令和8年度・府外校（PDF）', url: 'https://www.pref.osaka.lg.jp/documents/63779/mozutirashi-fugai.pdf', checked: '2026-12-23', where: 'その他留意事項 3: 支援の対象は府内校と同じ。4: 授業料の還付や相殺（差し引き）の方法は学校によって異なり、詳細は学校の事務室に問い合わせる' },
     { key: 'kanagawa', label: '神奈川県「学費補助金について」（更新 2026-04-20）', url: 'https://www.pref.kanagawa.jp/docs/v3e/jyosei/gakuhisien/gakuhihojyo.html', where: '「入学金・授業料を補助する制度です。 高等学校等就学支援金等 と併用できます。」／「神奈川県内に設置されている高等学校、中等教育学校(後期課程)及び専修学校高等課程が対象です。」／「入学金・授業料補助額は、 下記リーフレット等 をご確認ください。」／「在学する学校が授業料の軽減を行います。」／「各校で授業料の軽減方法・時期が異なります」／「申請手続きは、在学する学校を通じて行います。」' },
     { key: 'kanagawaPdf', label: '神奈川県 令和8年度 私立高等学校等学費支援リーフレット（PDF）', url: 'https://www.pref.kanagawa.jp/documents/8836/r8leaflet.pdf', where: '生徒・保護者とも県内在住、県内の私立高校・中等教育学校後期課程・専修学校高等課程（通信制は本部校が県内）。授業料補助 年 22,800円（通信制 142,800円）、所得区分によらない。就学支援金と合わせて最大 480,000円。入学金補助は所得区分で 212,000円／100,000円（令和8年4月以降の入学）。上限が授業料を超える分は出ない' },
     { key: 'saitama', label: '埼玉県「私立学校の父母負担軽減について（令和8年度）」', url: 'https://www.pref.saitama.lg.jp/a0204/fubofutan2.html', where: '「私立学校の父母負担軽減について（令和8年度）」／「「補助対象となる世帯の目安年収」 及び 「補助額試算表」 を更新しました。」' },
@@ -43,7 +45,7 @@
     kuni: { src: ['qa', 'youryo', 'aichiLeaf', 'hyogoPdf'], text: '国の就学支援金は国から家庭には払われず、学校が受け取って授業料から引きます。学校によっては授業料を先に全額払い、後で差額が戻ります。戻る月は、国の決まりがなく、学校ごとに違います。',
       tsuki: '支給は申請した月の分からです。' },   // 申請の月の表（SHINSEI）を出さない、新制度の対象外の生徒の時だけ続ける
     tokyo: { src: ['tokyo', 'tokyoFaq'], text: '東京都の助成金は、払った授業料の分が申請者の口座に振り込まれます。申請は7月で、振込は都内の学校が10・12・3月、都外の学校が12・3月のどれかです。' },
-    osaka: { src: ['osakaFaq', 'osaka'], text: '大阪府の就学支援推進校では、国と府の分を授業料と相殺するので、授業料と施設整備費等は保護者の負担がありません。' },
+    osaka: { src: ['osakaFaq', 'osaka', 'osakaLeaf', 'osakaLeafGai'], text: '大阪府内の就学支援推進校では、国と府の分を授業料と相殺するので、授業料と施設整備費等は払いません。府外の推進校は、先に払って後で戻るか、差し引かれるかが学校ごとに違います。' },
     kanagawa: { src: ['kanagawa'], text: '神奈川県の補助は、学校が授業料を軽減します。軽減の方法と時期は学校ごとに違います。' },
     saitama: { src: ['saitamaPdf'], text: '埼玉県の補助は県から学校に渡り、学校が授業料等を後で返すか、まだ払っていない授業料等に充てます。どちらか・いつかは学校ごとに違います。' },
     hyogo: { src: ['hyogoPdf'], text: '兵庫県の入学金支援は、入学後の7〜9月ごろに申請し、学校を通じて支給されます。' },
@@ -54,9 +56,15 @@
     matsu: { src: ['youryo'], label: '支援金が決まってから払う' },
     hiku: { src: ['youryo', 'qa'], label: '支援金を引いた額を払う' },
     zengaku: { src: ['youryo', 'qa'], label: '全額を払い、後で戻る' },
-    sousai: { src: ['osakaFaq'], label: '国と府の分を相殺する（大阪府内の推進校）' },
+    sousai: { src: ['osakaFaq', 'osakaLeaf'], label: '国と府の分を相殺する（大阪府内の推進校）' },
   };
   var ATSUME_ASK = '学校に聞くこと: 3つのどの形か、春に何か月分を払うか、戻るのは何月か。';
+
+  // --- 都府県の分の受け取り方（次の 1 文の「後で戻る」の言い方）。根拠は PAY の各都府県の出典。大阪府の推進校は相殺で、戻る額が無い ---
+  // back: 払った後に戻る（東京都は申請者の口座に、兵庫県は学校を通じて）。hiku: 学校が授業料などから引くか、後で返すか（学校ごと）。ask: 県の案内に受け取り方が書かれていない
+  var AID_WAY = { tokyo: 'back', hyogo: 'back', kanagawa: 'hiku', saitama: 'hiku', aichi: 'ask' };
+  // 大阪府の推進校で施設費を入れた人に、用意する額に施設費が入らない理由（次の 1 文の後ろ）。府外の推進校の払い方は学校ごと
+  var OSAKA_SHISETSU = { src: ['osakaLeaf', 'osakaLeafGai'], text: '大阪府内の就学支援推進校なら、施設費などは払わない。府外の推進校は、払い方を学校に聞く。' };
 
   // --- 国の就学支援金の申請（いつ・遅れた時）。出典は SOURCES の src のキー（2026-12-22 に原文で確かめた） ---
   var SHINSEI = {
@@ -158,11 +166,12 @@
     STALE_MONTHS: 12,
     nendo: '令和8年度',
     GAISAN: { koritsu: 118800, shiritsu: 457200 },   // 令和9年度の概算要求の全日制の上限（SOURCES の gaisan）
+    OSAKA_SHISETSU: OSAKA_SHISETSU,
     SOURCES: SOURCES,
     MONTHLY: MONTHLY, PER_UNIT: PER_UNIT, MONTHS: MONTHS,
     UNITS_YEAR: 30, UNITS_TOTAL: 74, UNIT_TOTAL_YEN: 1371600,
     OLD: OLD, OLD_BASE: OLD_BASE,
-    PREF: PREF, PREFS: PREFS, PREF_KEY: PREF_KEY, PAY: PAY, ATSUME: ATSUME, ATSUME_ASK: ATSUME_ASK, SHINSEI: SHINSEI,
+    PREF: PREF, PREFS: PREFS, PREF_KEY: PREF_KEY, PAY: PAY, ATSUME: ATSUME, ATSUME_ASK: ATSUME_ASK, AID_WAY: AID_WAY, SHINSEI: SHINSEI,
     TOIAWASE: { shiritsu: MEXT + 'a_menu/shotou/mushouka/1292214.htm', koritsu: MEXT + 'a_menu/shotou/mushouka/1292209.htm' },
   };
 

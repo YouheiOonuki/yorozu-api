@@ -1,11 +1,11 @@
 {
   "note": "vendor/ は tools/sync-lib.mjs がサイトのリポジトリから写したもの。手で直さない",
-  "synced_at": "2026-12-23",
+  "synced_at": "2026-12-24",
   "repos": {
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
       "ref": "main",
-      "commit": "aa6ec4d95f836546e973e4a7f686bed38f209bd0",
+      "commit": "7224a06fe2d9e15685ad48bfc1d0da4d386a7e8c",
       "files": {
         "lib/kogaku.js": "0521ce4efcc1e0f52a4fde002c98abfc0d3062c1",
         "lib/kogaku-values.js": "86c59dd3659de00232c2831c60c895ac0b072107",
@@ -22,16 +22,16 @@
         "lib/kyuyo-table-2026.js": "15783b2621163da6c1711016d3c7fdd484df493a",
         "lib/juminzei.js": "76847cae71d357c92e4a40325042095eeef2bb2d",
         "lib/juminzei-values.js": "6a7b638d0fb1d9266d72b559e0e36a336a9db448",
-        "lib/kaitei-values.js": "f8ca0d3f9d3c1ab2b14c55edd6a6e861b9f76e7b",
+        "lib/kaitei-values.js": "1b97bd3d27c0dceb5603d0849602d25bc2a4fe15",
         "lib/ikukyu.js": "6d82f248418b0587699095843999488c10bca459",
         "lib/iryohi.js": "a6f1a5fc6f9f0ba3369ad1263ded821d407e1a59",
         "lib/iryohi-values.js": "1064847cde40303e934ae00ffc8384f463ec7692",
-        "lib/koko.js": "7eded641fca718829acc584e366d20c48c89a1b4",
-        "lib/koko-values.js": "179eea35db23e740a472a598baff0d2f1a4d8d3b",
-        "lib/pension-refund.js": "8211313a2f84fdc58391bfcb2e907f342ec7c6b4",
+        "lib/koko.js": "3e0561d00e4d0fd873b732d98533e5fbd6687327",
+        "lib/koko-values.js": "958b9983c5f6da6b81a5b74b1d7a156d386a74e0",
+        "lib/pension-refund.js": "e771c9f0347c61f735aee40cd0a2df7d00bafb3c",
         "lib/sokusan.js": "f92649bcdcf764cb2c74660fc8bffddf650e9cc5",
         "lib/dattai-values.js": "91902b38e57310585c9094f9d1fd2f18ccfb3615",
-        "lib/kaitei.js": "3e1b765617147a7f3d303e70a4c69475088362bf",
+        "lib/kaitei.js": "cbe331198d4051cd4234947bb0f19e144477dfe4",
         "lib/take-home.js": "e85a9aea3706ae71475316b9cc758f3adf2a6607",
         "lib/take-home-values.js": "d94df47d187d4a4043220dae2daa26e40b3ac4fb",
         "lib/yobosesshu.js": "5ad18fa3c19f98d76c6afa338c97a048b53fffe2",
@@ -41,7 +41,7 @@
     "gengo": {
       "url": "https://github.com/YouheiOonuki/gengo",
       "ref": "main",
-      "commit": "c797236166c7e1b96baa928688353a0e9c853bcf",
+      "commit": "4b34ffd0ec61280fabff4be2fe93cb87b7f8197a",
       "files": {
         "calc.js": "c7adfd4d615a427815b2da3ec5d9b6d512895165",
         "constants.js": "9ee061971792b9af0a23631ddab0f0837de1aa41",
@@ -52,7 +52,7 @@
     "gakko-keisan": {
       "url": "https://github.com/YouheiOonuki/gakko-keisan",
       "ref": "main",
-      "commit": "0295f1453226b95db664dcb9ccd3d1bd65907885",
+      "commit": "5591efe47ebec86fcfb35d69a9da5525c972ee22",
       "files": {
         "lib/common.js": "7ce753fbc0e28a3a44689225145fc9edddca6695",
         "lib/naishin.js": "9612e75a6ef760f4a14a8c7656ff1e36f71ec1cb",
@@ -66,7 +66,7 @@
     "loan-sim": {
       "url": "https://github.com/YouheiOonuki/loan-sim",
       "ref": "main",
-      "commit": "e62a3fb9de2c396250c16f0ae3fb964f19761783",
+      "commit": "e1d0807724014eb576c595b19618dee0e0f86c24",
       "files": {
         "calc.js": "b513a25070588bf08f69b1c90b641a07c3bcec31",
         "constants.js": "537fca28a7cfca768dbc3da0c6c5e7bc9350a0e4"
@@ -75,7 +75,7 @@
     "denki-dai": {
       "url": "https://github.com/YouheiOonuki/denki-dai",
       "ref": "main",
-      "commit": "033a61c93e1c6fe675160e3c29420503e8b10707",
+      "commit": "39fb5fad334b15256450287b4e026a10e1a2f86f",
       "files": {
         "calc.js": "1a682e5355a209165e5bee8cf2446a2506ec6f87",
         "constants.js": "34cca88f2d551213c4e4546bc0604ec1e1d552c4"
@@ -84,7 +84,7 @@
     "shaho-check": {
       "url": "https://github.com/YouheiOonuki/shaho-check",
       "ref": "main",
-      "commit": "081686f982880427737ab541801f9f6c2c518d89",
+      "commit": "e39e5b81692a61f1efc6450ed31ecb457a4ea86b",
       "files": {
         "judge.js": "738933f34f11ca9ceea6e92ae8ae856f1a619490"
       }
@@ -92,7 +92,7 @@
     "hoshizora-night": {
       "url": "https://github.com/YouheiOonuki/hoshizora-night",
       "ref": "main",
-      "commit": "78f1ab3d1e6334b5260d7ee58bf19369306e41aa",
+      "commit": "816fb9b61b6847ae339c22ae69c02100a509d384",
       "files": {
         "engine/astro.js": "27e28e0d22b3d57bd11625dd518edc60d1bac5e8",
         "engine/data.js": "08a235e964d37c6f4e37000c4834d174d59a5cf0",

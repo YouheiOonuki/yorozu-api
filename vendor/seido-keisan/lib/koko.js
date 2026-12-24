@@ -300,6 +300,16 @@
     };
   }
 
+  // --- 次の 1 文の額（yorozu-plans Q-2470）: 春に用意する額がいちばん多い集め方の、用意する額と後で戻る額 ---
+  // back は国の分（学校から戻る）、aid は都府県の分、total は 2 つの和。now − total ＝ 1年目の自己負担（授業料＋施設費＋入学金。補助を引いた後）
+  // way は都府県の分の受け取り方（V.AID_WAY）。春に払う額が無ければ null
+  function springMost(r) {
+    var s = spring(r);
+    if (!s) return null;
+    var x = s.rows.reduce(function (a, b) { return b.now > a.now ? b : a; }), aid = s.aid ? s.aid.amount : 0;
+    return x.now > 0 ? { now: x.now, many: s.rows.length > 1, back: x.back, aid: aid, total: x.back + aid, name: s.aid ? s.aid.name : '', way: s.aid ? V.AID_WAY[s.aid.key] : '' } : null;
+  }
+
   // --- 申請が遅れた時に受け取れなくなる額（yorozu-plans Q-2323）: 国の支援は申請した月の分から（法 6条2項）。1年目・4月入学 ---
   // 出す条件は spring と同じ（新制度の対象で、国の支援が 0 でない時だけ）。lost は 1年分 ÷ 12 × 遅れた月数（円未満は切り上げ）
   function shinsei(r) {
@@ -324,7 +334,7 @@
 
   var api = {
     TOOL_ID: TOOL_ID, FILE_VERSION: FILE_VERSION, TYPES: TYPES, UNIT_TYPES: UNIT_TYPES, TYPE_LABEL: TYPE_LABEL, SETCHI_LABEL: SETCHI_LABEL,
-    normalizeInput: normalizeInput, annualFee: annualFee, kuni: kuni, pref: pref, calc: calc, payLines: payLines, spring: spring, shinsei: shinsei, compare: compare, COMPARE_MAX: COMPARE_MAX, supportYears: supportYears, otherPrefMsg: otherPrefMsg,
+    normalizeInput: normalizeInput, annualFee: annualFee, kuni: kuni, pref: pref, calc: calc, payLines: payLines, spring: spring, springMost: springMost, shinsei: shinsei, compare: compare, COMPARE_MAX: COMPARE_MAX, supportYears: supportYears, otherPrefMsg: otherPrefMsg,
     toExportFile: toExportFile, fromExportFile: fromExportFile, yen: yen,
   };
   if (NODE) module.exports = api;

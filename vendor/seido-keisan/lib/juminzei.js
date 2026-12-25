@@ -370,23 +370,19 @@
       nen = N.calc(nenmatsuInput(d), y.taxYear, useChosei ? { chosei: true } : undefined);
     }
     if (d.jutaku.amount > 0) {
-      if (!nen || !nen.ok) {
-        jutaku.note = '給与の収入が2,000万円を超えるため、所得税の額を計算できず住宅ローン控除は入れていません';
-      } else {
-        jutaku.left = Math.max(0, d.jutaku.amount - nen.sanshutsu);
-        var tok = d.jutaku.tokutei && (d.jutaku.year === 'h26_27' || d.jutaku.year === 'h28_r3');
-        var base = nen.taxable;
-        if (d.jutaku.year === 'h28_r3' || d.jutaku.year === 'r4_r7') base += Math.max(0, N.kisoKojo(goukei, y.taxYear) - y.jutaku.kisoMinus);
-        var caps = (tok ? y.jutaku.tokutei : y.jutaku.normal)[R.kind];
-        var share = y.jutaku.share[R.kind];
-        var capP = Math.min(Math.floor(base * caps.pref[0] / 100), caps.pref[1]);
-        var capC = Math.min(Math.floor(base * caps.city[0] / 100), caps.city[1]);
-        jutaku.pref = Math.min(Math.floor(jutaku.left * share.pref / 5), capP, prefA);
-        jutaku.city = Math.min(Math.floor(jutaku.left * share.city / 5), capC, cityA);
-        jutaku.cap = capP + capC;
-        jutaku.note = '所得税で引ききれなかった ' + yen(jutaku.left) + '（控除額 ' + yen(d.jutaku.amount) + ' − ' + nen.label + 'の算出所得税額 ' + yen(nen.sanshutsu) + '）のうち、上限 ' + yen(capP + capC) +
-          '（所得税の課税総所得金額等' + (base !== nen.taxable ? '＋基礎控除の調整' : '') + ' ' + yen(base) + ' × ' + (tok ? '7' : '5') + '%、' + (tok ? '13万6,500円' : '9万7,500円') + 'まで）まで';
-      }
+      jutaku.left = Math.max(0, d.jutaku.amount - nen.sanshutsu);
+      var tok = d.jutaku.tokutei && (d.jutaku.year === 'h26_27' || d.jutaku.year === 'h28_r3');
+      var base = nen.taxable;
+      if (d.jutaku.year === 'h28_r3' || d.jutaku.year === 'r4_r7') base += Math.max(0, N.kisoKojo(goukei, y.taxYear) - y.jutaku.kisoMinus);
+      var caps = (tok ? y.jutaku.tokutei : y.jutaku.normal)[R.kind];
+      var share = y.jutaku.share[R.kind];
+      var capP = Math.min(Math.floor(base * caps.pref[0] / 100), caps.pref[1]);
+      var capC = Math.min(Math.floor(base * caps.city[0] / 100), caps.city[1]);
+      jutaku.pref = Math.min(Math.floor(jutaku.left * share.pref / 5), capP, prefA);
+      jutaku.city = Math.min(Math.floor(jutaku.left * share.city / 5), capC, cityA);
+      jutaku.cap = capP + capC;
+      jutaku.note = '所得税で引ききれなかった ' + yen(jutaku.left) + '（控除額 ' + yen(d.jutaku.amount) + ' − ' + nen.label + 'の算出所得税額 ' + yen(nen.sanshutsu) + '）のうち、上限 ' + yen(capP + capC) +
+        '（所得税の課税総所得金額等' + (base !== nen.taxable ? '＋基礎控除の調整' : '') + ' ' + yen(base) + ' × ' + (tok ? '7' : '5') + '%、' + (tok ? '13万6,500円' : '9万7,500円') + 'まで）まで';
     }
     var prefB = prefA - jutaku.pref, cityB = cityA - jutaku.city;
 

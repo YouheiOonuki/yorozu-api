@@ -474,7 +474,7 @@
   function fromExportFile(obj) {
     if (!obj || typeof obj !== 'object') return { ok: false, message: 'ファイルの形式が違います（JSON ではありません）。' };
     if (obj.tool !== TOOL_ID) return { ok: false, message: 'このツール（育休・産休の計算）で書き出したファイルではありません。' };
-    if (typeof obj.version !== 'number' || obj.version > FILE_VERSION) return { ok: false, message: '新しい版のファイルのため読み込めません。ページを再読み込みしてからお試しください。' };
+    if (typeof obj.version !== 'number' || obj.version > FILE_VERSION) return { ok: false, message: '新しいバージョンのファイルのため読み込めません。ページを再読み込みしてからお試しください。' };
     if (!obj.data || typeof obj.data !== 'object') return { ok: false, message: 'ファイルに入力内容がありません。' };
     return { ok: true, data: normalizeInput(obj.data), exportedAt: obj.exportedAt };
   }

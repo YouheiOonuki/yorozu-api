@@ -136,7 +136,7 @@ export const CALCS_KURASHI = [
       const { employer, daysThreeQuarter, overTwoMonths, student } = input;
       const fullTimeHours = num(input.fullTimeHours, 40);
       const date = input.date || todayJst();
-      const r = Shaho.judge({ weeklyHours: hours, fullTimeHours, daysThreeQuarter: daysThreeQuarter || 'no', overTwoMonths: overTwoMonths || 'yes', student: student || 'none', employer }, date);
+      const r = Shaho.judge({ weeklyHours: hours, fullTimeHours, daysThreeQuarter: daysThreeQuarter || 'no', overTwoMonths: overTwoMonths || 'yes', student: student || 'none', employer, monthlyWage: input.monthlyWage }, date);
       // 保険料の目安は、画面と同じく「対象」か「確認が必要」のときだけ
       const premium = r.status !== 'not' ? Shaho.estimatePremium(input.monthlyWage) : null;
       return { ok: true, date, ...r, premium };

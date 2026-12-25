@@ -104,12 +104,11 @@ function callTool(name, args) {
   // GET の ?a.b= と同じく入れ子に直してから計算に渡す（直さないと配偶者・明細などの欄が黙って無視されていた: 2026-10-16）。入れ子で送られたものはそのまま
   args = args && typeof args === 'object' && !Array.isArray(args) ? parseQuery(Object.entries(structuredClone(args))) : {};
   if (name === 'list_high_cost_medical_categories') {
-    const bad = CATEGORIES.check(args);
-    return { out: { result: bad || BY_NAME.kogaku.extra.categories(args), meta: meta(BY_NAME.kogaku, args) }, isError: Boolean(bad) };
+    return { result: CATEGORIES.check(args) || BY_NAME.kogaku.extra.categories(args), meta: meta(BY_NAME.kogaku, args) };
   }
   const c = BY_TOOL[name];
   if (!c) return null;
-  return { out: runCalc(c, args), isError: Boolean(c.check(args)) };
+  return runCalc(c, args);
 }
 export function mcp(msg) {
   const rpc = (result) => ({ jsonrpc: '2.0', id: msg.id, result });
@@ -131,10 +130,10 @@ export function mcp(msg) {
     case 'tools/list': return rpc({ tools: mcpTools() });
     case 'tools/call': {
       const p = msg.params || {};
-      let done;
-      try { done = callTool(p.name, p.arguments); } catch (e) { return rpc({ content: [{ type: 'text', text: '計算できませんでした / Calculation failed' }], isError: true }); }
-      if (!done) return err(-32602, 'Unknown tool: ' + p.name);
-      const { out, isError } = done;   // check に落ちた入力は道具のエラー（isError）で、どの欄の何がだめかを返す
+      let out;
+      try { out = callTool(p.name, p.arguments); } catch (e) { return rpc({ content: [{ type: 'text', text: '計算できませんでした / Calculation failed' }], isError: true }); }
+      if (!out) return err(-32602, 'Unknown tool: ' + p.name);
+      const isError = out.result?.ok === false;   // HTTP が 400 になる時と同じ（必須の欄が無い・欄の形が違う・計算の側が断る）。どの欄の何がだめかは result に入っている
       return rpc({ content: [{ type: 'text', text: JSON.stringify(out) }], structuredContent: out, ...(isError ? { isError } : {}) });
     }
     default: return err(-32601, 'Method not found');

@@ -4,6 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import W from '../src/index.mjs';
+import { CALCS } from '../src/calcs.mjs';
+import Shaho from '../vendor/shaho-check/judge.js';
 
 const call = (path, init) => W.fetch(new Request('http://localhost' + path, init));
 const get = async (path) => (await call(path)).json();
@@ -101,6 +103,19 @@ test('shaho 3: 週30h（正社員 40h の 4分の3）・勤務日数も 4分の3
   assert.equal(ok.result.status, 'covered');
   const no = await shaho('weeklyHours=29.5&employer=1-10&daysThreeQuarter=yes&date=2026-10-01');
   assert.equal(no.result.status, 'not');
+});
+
+test('shaho 4: 判定・理由・注意が、shaho-check の judge に同じ答えを入れた結果と同じ（3,456 組）', async () => {
+  const employers = CALCS.find((c) => c.name === 'shaho').schema.employer.enum;
+  let n = 0;
+  for (const employer of employers) for (const student of ['none', 'daytime', 'other']) for (const daysThreeQuarter of ['yes', 'no', 'unknown']) for (const overTwoMonths of ['yes', 'no'])
+    for (const weeklyHours of [1, 19.5, 20, 29.5, 30, 40]) for (const date of ['2026-12-26', '2027-09-30', '2027-10-01', '2035-10-01']) {
+      const a = { employer, student, daysThreeQuarter, overTwoMonths, weeklyHours, fullTimeHours: 40, monthlyWage: 110000 };
+      const { result } = await shaho(new URLSearchParams({ ...a, date }));
+      for (const [k, v] of Object.entries(Shaho.judge(a, date))) assert.deepEqual(result[k], JSON.parse(JSON.stringify(v)), k + ' ' + date + ' ' + JSON.stringify(a));
+      n += 1;
+    }
+  assert.equal(n, 3456);
 });
 
 /* ---------- 入力の誤り: 必須の欄が無いと result.ok が false で error に欄の名前 ---------- */

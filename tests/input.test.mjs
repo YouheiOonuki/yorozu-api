@@ -27,6 +27,16 @@ const BASE = {
   shusseki: { total: 70, ratio: '2/3' }, atonannichi: { date: '2027-01-01' }, loan: { principal: 30000000, years: 35, rate: 1 }, denki: { items: [{ watt: 100, hours: 5, days: 30 }] },
   'denki-kaikae': { oldWatt: 100, newWatt: 50, hours: 5, days: 30 }, shaho: { weeklyHours: 25, employer: '51+' }, nenmatsu: { income: 5000000 },
 };
+// 欄の形は通り、計算の側が断る入力: [計算, 差し替える欄, error]
+const RUN_BAD = [
+  ['nenmatsu', { income: 100000000 }, 'income'], ['wareki', { date: '2026-02-30' }, 'date'], ['gakunen', { birth: 'abc' }, 'birth'], ['tonight', { pref: 'abc' }, 'pref'],
+  ['ikukyu', { dueDate: '2026-02-30' }, 'dueDate'], ['ikukyu', { salary: undefined }, 'salary'], ['iryohi', { mode: 'shotoku' }, 'shotoku'], ['iryohi', { kojo: undefined }, 'kojo'],
+  ['koko', { fee: undefined }, 'fee'], ['koko', { feeMode: 'unit' }, 'unitFee'], ['dattai', { ep: undefined }, 'ep.months'], ['kaitei', { date: '2026-02-30' }, 'date'],
+  ['take-home', { amount: 0 }, 'amount'], ['take-home', { bonus: 100000000 }, 'amount'], ['yobosesshu', { birth: '2026-02-30' }, 'birth'], ['yobosesshu', { today: '2026-02-30' }, 'today'],
+  ['naishin', { pref: 'kanagawa' }, 'g2'], ['naishin', { g: undefined }, 'g'], ['shusseki', { total: 0 }, 'total'], ['shusseki', { ratio: 'abc' }, 'ratio'],
+  ['atonannichi', { date: '2026-02-30' }, 'date'], ['atonannichi', { end: '2026-02-30' }, 'end'], ['loan', { principal: 0 }, 'input'], ['loan', { years: 'abc' }, 'years'], ['loan', { rate: -1 }, 'input'],
+  ['denki', { items: [] }, 'items'], ['denki-kaikae', { oldWatt: undefined }, 'oldWatt'], ['denki-kaikae', { method: 'annual' }, 'oldAnnualKwh'], ['shaho', { weeklyHours: 0 }, 'weeklyHours'],
+];
 const put = (input, path, v) => { const o = structuredClone(input); const s = path.split('.'); let at = o; s.slice(0, -1).forEach((k, i) => { at = at[k] ??= /^\d+$/.test(s[i + 1]) ? [] : {}; }); at[s.at(-1)] = v; return o; };
 const read = (o, path) => path.split('.').reduce((a, k) => a?.[k], o);
 const leaves = (o, at = '') => Object.entries(o).flatMap(([k, v]) => (Array.isArray(v) ? leaves(v[0] ?? {}, at + k + '.0.') : v && typeof v === 'object' ? leaves(v, at + k + '.') : [at + k]));
@@ -48,6 +58,29 @@ test('どの道具も、最小の入力は通り、知らない欄は 400。「_
   }
   // 印を無視するのは、いちばん上だけ
   assert.equal((await post('take-home', { amount: 1, kids: { _x: 1 } })).result.error, 'kids._x');
+});
+
+test('MCP の isError は、HTTP が 400 になる時と同じ。必須の欄が無い時も、計算の側が断る時も付く', async () => {
+  const call = (name, args) => mcp({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }).result;
+  const same = async (c, args, error) => {
+    const h = await post(c.name, args), t = call(c.tool, args), at = c.name + ' ' + JSON.stringify(args);
+    assert.deepEqual([h.status, t.isError, t.structuredContent.result.ok, t.structuredContent.result.error], [400, true, false, error], at);
+    assert.deepEqual(t.structuredContent.result, h.result, at);
+  };
+  let n = 0;
+  for (const c of CALCS) {
+    assert.ok(!('isError' in call(c.tool, BASE[c.name])), c.name);
+    for (const k of c.required) for (const v of [undefined, null, '']) { await same(c, JSON.parse(JSON.stringify({ ...BASE[c.name], [k]: v })), k); n += 1; }
+  }
+  assert.equal(n, 3 * CALCS.reduce((a, c) => a + c.required.length, 0));
+  // 欄の形は通り、計算の側が断る入力（check は null）
+  for (const [name, part, error] of RUN_BAD) {
+    const args = { ...BASE[name], ...part };
+    assert.equal(by[name].check(args), null, name + ' ' + JSON.stringify(part));
+    await same(by[name], args, error);
+  }
+  assert.ok(!('isError' in call('list_high_cost_medical_categories', {})));
+  assert.equal(call('list_high_cost_medical_categories', { period: 'r10' }).isError, true);
 });
 
 test('説明の在る欄は全部、入れ子と配列の形でも形の違う値を 400 にする', async () => {

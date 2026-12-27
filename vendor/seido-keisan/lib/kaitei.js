@@ -220,14 +220,14 @@
   function isEnforced(date, today) { return date <= today; }
   // 頁で「施行済み」に畳む行か（施行日の翌日から。当日の行は一覧に開いておく）
   function isPast(date, today) { return date < today; }
-  // 今日を含めて、これから最も近い日の全部の行
-  function nextItems(today) {
-    var s = sorted(V.ITEMS).filter(function (it) { return !isPast(it.date, today); });
+  // 今日を含めて、これから最も近い日の全部の行（items を渡すと、その中から）
+  function nextItems(today, items) {
+    var s = sorted(items || V.ITEMS).filter(function (it) { return !isPast(it.date, today); });
     return s.filter(function (it) { return it.date === s[0].date; });
   }
   // 頁の頭の字: 当日なら今日変わること、ほかは次に変わる日とあと何日。その日の行（これからの行が無ければ null）
-  function nextHead(today) {
-    var its = nextItems(today);
+  function nextHead(today, items) {
+    var its = nextItems(today, items);
     if (!its.length) return null;
     var p = parts(its[0].date);
     var day = p.y + '年' + p.m + '月' + p.d + '日', left = daysBetween(today, its[0].date);

@@ -298,7 +298,7 @@ export const CALCS = [
     required: [],
     run(input) { return tonight(input); },
     meta(input) {
-      const m = meteorSource({ date: input?.date });   // 確かめの前の入力でも呼ばれるので、日付だけを渡す
+      const m = meteorSource(input);
       return {
         source: [
           { label: 'Yale Bright Star Catalogue, 5th Revised Ed.（Hoffleit & Warren 1991。星の位置と明るさ。ほしぞらさんぽの星表と同じ）', url: SITE + 'hoshizora-sanpo/' },

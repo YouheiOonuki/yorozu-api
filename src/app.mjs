@@ -56,9 +56,9 @@ export function parseQuery(params) {
  */
 function runCalc(calc, input) {
   const miss = (calc.required || []).find((k) => input == null || input[k] === undefined || input[k] === null || input[k] === '');
-  if (miss) return { result: { ok: false, error: miss, message: miss + ' が要ります / ' + miss + ' is required' }, meta: meta(calc, input) };
+  if (miss) return { result: { ok: false, error: miss, message: miss + ' が要ります / ' + miss + ' is required' }, meta: meta(calc, {}) };
   const bad = calc.check(input);
-  if (bad) return { result: bad, meta: meta(calc, input) };
+  if (bad) return { result: bad, meta: meta(calc, {}) };   // 確かめを通らない入力は meta にも渡さない（変な形の値で投げる）
   return { result: calc.run(input), meta: meta(calc, input) };
 }
 

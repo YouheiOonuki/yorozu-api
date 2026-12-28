@@ -53,3 +53,10 @@ test('知らない欄の now は 400。確かめの前の値で落ちない（�
   const r = await W.fetch(new Request('http://localhost/mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'tonight_sky_japan', arguments: { now: 'x' } } }) }));
   assert.match(await r.text(), /now/);
 });
+
+test('確かめを通らない形の値は 400。どの口も meta で落ちない', async () => {
+  for (const [name, body, key] of [['tonight', { date: { toString: 1 } }, 'date'], ['nenmatsu', { income: 5000000, year: { toString: 1 } }, 'year'], ['nenmatsu', { year: { toString: 1 } }, 'income'], ['shaho', { weeklyHours: 25, employer: '51+', monthlyWage: { toString: 1, valueOf: 1 } }, 'monthlyWage']]) {
+    const r = await W.fetch(new Request('http://localhost/v1/' + name, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }));
+    assert.deepEqual([r.status, (await r.json()).result.error], [400, key], name);
+  }
+});

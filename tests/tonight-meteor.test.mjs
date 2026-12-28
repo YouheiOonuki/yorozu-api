@@ -1,0 +1,46 @@
+// 今夜の星空の流星群（yorozu-plans Q-2698）: 見ごろの夜だけ meteor が入り、放射点の昇る時刻が県ごとに合う
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import W from '../src/index.mjs';
+import { tonight, PREF_NAMES } from '../src/tonight.mjs';
+
+const at = (pref, date) => tonight({ pref, date });
+const min = (r) => Date.parse(`${r.riseDay}T${r.rise}:00+09:00`) / 60000;
+
+test('2027-01-03 の夜の放射点: 東京 22:27・福岡 23:28・那覇 翌 0:40 から 3 分以内、札幌は沈まない', () => {
+  for (const [pref, want] of [['東京', '2027-01-03T22:27'], ['福岡', '2027-01-03T23:28'], ['沖縄', '2027-01-04T00:40']]) {
+    const m = at(pref, '2027-01-03').meteor;
+    assert.equal(m.name, 'しぶんぎ座流星群');
+    assert.deepEqual([m.radiant.up, m.radiant.neverSets], [false, false], pref);
+    assert.ok(Math.abs(min(m.radiant) - Date.parse(want + ':00+09:00') / 60000) <= 3, `${pref} ${m.radiant.rise}`);
+  }
+  assert.deepEqual(at('北海道', '2027-01-03').meteor.radiant, { up: true, neverSets: true, rise: null, riseDay: null });
+});
+
+test('国立天文台の字のまま', () => {
+  const { radiant, ...m } = at('東京', '2027-01-03').meteor;
+  assert.deepEqual(m, { id: 'quadrantids', name: 'しぶんぎ座流星群', peak: '2027-01-04 12:00', best: '4日未明（最も多いのは5時ごろ）', rate: '1時間に15〜20個程度', moon: '月の条件は良い。流星数は年による当たり外れが大きい' });
+});
+
+test('入る夜は極大から 24 時間以内だけ', () => {
+  const nights = (from, n) => Array.from({ length: n }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)).filter((d) => at('東京', d).meteor);
+  assert.deepEqual(nights('2026-12-28', 14), ['2027-01-03', '2027-01-04']);
+  assert.deepEqual(nights('2027-08-06', 14), ['2027-08-12', '2027-08-13']);
+  assert.deepEqual(nights('2027-12-08', 14), ['2027-12-14', '2027-12-15']);
+  assert.deepEqual(nights('2027-04-15', 90), [], '放射点の位置を持たない群は入れない');
+  assert.equal(at('東京', '2027-06-15').meteor, null);
+});
+
+test('47 都道府県: 21 時に出ていなければ、翌 6 時までに昇る', () => {
+  for (const pref of PREF_NAMES) for (const date of ['2027-01-03', '2027-08-13', '2027-12-14']) {
+    const r = at(pref, date).meteor.radiant;
+    assert.equal(r.up, r.rise === null, `${pref} ${date}`);
+    if (r.neverSets) assert.ok(r.up, pref);
+  }
+});
+
+test('出典: 流星群の夜だけ、国立天文台の頁が付く', async () => {
+  const src = async (date) => (await (await W.fetch(new Request('http://localhost/v1/tonight?pref=' + encodeURIComponent('福岡') + '&date=' + date))).json()).meta.source.map((s) => s.url);
+  assert.ok((await src('2027-01-03')).includes('https://www.nao.ac.jp/astro/sky/2027/01-topics03.html'));
+  assert.ok(!(await src('2027-01-02')).some((u) => u.includes('nao.ac.jp')));
+});

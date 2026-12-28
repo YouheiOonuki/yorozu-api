@@ -47,7 +47,10 @@ export const FILES = {
   'denki-dai': ['calc.js', 'constants.js'],
   'shaho-check': ['judge.js'],
   // 今夜の星空（K156）: 位置の計算・星座・都道府県庁・共有 URL。look.js は ../engine/astro.js を読むので並びのまま写す
-  'hoshizora-night': ['engine/astro.js', 'engine/data.js', 'render/prefectures.js', 'render/look.js'],
+  // official-events.js は国立天文台が発表した流星群の極大の表（Q-2698）
+  'hoshizora-night': ['engine/astro.js', 'engine/data.js', 'engine/official-events.js', 'render/prefectures.js', 'render/look.js'],
+  // 流星群の放射点の位置（METEOR_SHOWERS。hoshizora-night の写しには無い。Q-2698）
+  'hoshizora-sanpo': ['data.js'],
 };
 
 // git の blob の SHA-1（git hash-object と同じ）

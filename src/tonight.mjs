@@ -1,12 +1,14 @@
 // 今夜の星空（yorozu-plans ROADMAP 7.35.2 K156、企画書 82）。都道府県庁の場所の、その日の 21 時（日本時間）の空。
 // 計算は hoshizora-night の engine（vendor/hoshizora-night。tools/sync-lib.mjs が写したもの）。表や式をここに持たない。
 //   南に見える星座 3 つ（方位 90〜270°・高さ 20° 以上で、いちばん明るい星が明るい順）・月（月齢・21 時に出ているか・出入りの時刻）・
-//   明るい惑星 1 つ（高さ 10° 以上で、いちばん明るいもの）・hoshizora-night の共有 URL
+//   明るい惑星 1 つ（高さ 10° 以上で、いちばん明るいもの）・hoshizora-night の共有 URL・流星群の見ごろの夜だけ、その群と放射点の昇る時刻（yorozu-plans Q-2698）
 
 import Astro from '../vendor/hoshizora-night/engine/astro.js';
 import Data from '../vendor/hoshizora-night/engine/data.js';
 import Prefs from '../vendor/hoshizora-night/render/prefectures.js';
 import Look from '../vendor/hoshizora-night/render/look.js';
+import Events from '../vendor/hoshizora-night/engine/official-events.js';
+import Sanpo from '../vendor/hoshizora-sanpo/data.js';
 
 const { DEG } = Astro;
 const SITE = 'https://yorozu-craft.com';
@@ -85,13 +87,54 @@ function moonAgeDays(ms) {
 const PHASE = (age) => (age < 1.5 || age > 28 ? '新月のころ' : age < 6 ? '三日月のころ' : age < 9 ? '上弦の月のころ' : age < 13 ? '満月の少し前' : age < 16.5 ? '満月のころ' : age < 21 ? '満月の少し後' : age < 24 ? '下弦の月のころ' : '明け方の細い月のころ');
 
 /**
- * 今夜の星空。返りは { ok, pref, date, at, constellations[3], moon, planet, url } か { ok: false, error }
+ * その夜（21 時〜翌 6 時。真ん中は 1 時 30 分）が極大から 24 時間以内の流星群。放射点の位置を持つ 3 つの群（しぶんぎ・ペルセウス・ふたご）だけ。無ければ null
+ */
+function meteorPeak(ymd) {
+  const mid = jstMs(ymd) + 4.5 * 3600e3;
+  return Events.METEOR_PEAKS.find((m) => Sanpo.METEOR_SHOWERS[m.shower] && Math.abs(Date.parse(m.peak) - mid) <= 24 * 3600e3) || null;
+}
+/**
+ * 流星群の見ごろの夜の行。peak・best・rate・moon は国立天文台の発表の字のまま。放射点は大気の屈折を入れない高さで、分は切り上げ（ほしぞらさんぽと同じ）
+ * radiant: { up: 21 時に出ているか, neverSets: 沈まない場所か, rise: 出ていなければ翌 6 時までに昇る時刻 HH:MM（昇らなければ null）, riseDay }
+ */
+function meteor(ymd, lat, lon) {
+  const rec = meteorPeak(ymd);
+  if (!rec) return null;
+  const { name, radiant } = Sanpo.METEOR_SHOWERS[rec.shower];
+  const t0 = jstMs(ymd);
+  const [ra, dec] = Astro.precessor(t0)(radiant[0] * DEG, radiant[1] * DEG);
+  const alt = (ms) => altAzDeg(ra, dec, ms, lat, lon).alt;
+  const up = alt(t0) >= 0;
+  let rise = null;
+  if (!up) {
+    const step = 10 * 60e3, end = t0 + 9 * 3600e3;
+    for (let t = t0; t < end && rise === null; t += step) {
+      if (alt(t + step) < 0) continue;
+      let lo = t, hi = t + step;
+      while (hi - lo > 1000) { const m = (lo + hi) / 2; if (alt(m) >= 0) hi = m; else lo = m; }
+      rise = Math.ceil(hi / 60e3) * 60e3;
+    }
+  }
+  return {
+    id: rec.shower, name, peak: `${jstYmd(Date.parse(rec.peak))} ${hhmm(Date.parse(rec.peak))}`, best: rec.best, rate: rec.rate, moon: rec.moon,
+    radiant: { up, neverSets: lat + dec / DEG > 90, rise: rise === null ? null : hhmm(rise), riseDay: rise === null ? null : jstYmd(rise) },
+  };
+}
+/** 流星群の行の出典（国立天文台の頁）。流星群の無い夜は null */
+export function meteorSource(input = {}) {
+  const rec = meteorPeak(dateOf(input));
+  return rec && { label: Events.SRC[rec.src][0], url: Events.SRC[rec.src][1], checked: Events.CHECKED };
+}
+const dateOf = (input) => (/^\d{4}-\d{2}-\d{2}$/.test(input.date || '') ? input.date : jstYmd(input.now ?? Date.now()));
+
+/**
+ * 今夜の星空。返りは { ok, pref, date, at, constellations[3], moon, planet, meteor, url } か { ok: false, error }
  * @param {{ pref?: string, date?: string, now?: number }} input pref は都道府県の名前（空なら東京都）、date は YYYY-MM-DD（空なら日本時間の今日）
  */
 export function tonight(input = {}) {
   const pref = findPref(input.pref);
   if (!pref) return { ok: false, error: 'pref', message: '都道府県の名前で送ってください（例: 星空 大阪）。' };
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(input.date || '') ? input.date : jstYmd(input.now ?? Date.now());
+  const date = dateOf(input);
   const ms = jstMs(date);
   const { name, lat, lon } = pref;
   // まず南東〜南〜南西（112.5〜247.5°。hoshizora-night の共有 URL を開いた最初の画面に入る）から、足りなければ南の半分（90〜270°）から
@@ -119,6 +162,7 @@ export function tonight(input = {}) {
     constellations: south,
     moon: { age: Math.round(age * 10) / 10, phase: PHASE(age), up: mp.alt > 0, dir: dir8(mp.az), alt: Math.round(mp.alt), rise: rs.rise ? hhmm(rs.rise) : null, set: rs.set ? hhmm(rs.set) : null, riseDay: rs.rise ? jstYmd(rs.rise) : null, setDay: rs.set ? jstYmd(rs.set) : null },
     planet: planet ? { id: planet.id, name: planet.name, dir: dir8(planet.az), alt: Math.round(planet.alt), mag: Math.round(planet.mag * 10) / 10 } : null,
+    meteor: meteor(date, lat, lon),
     url: Look.shareUrl(SITE, 'ja', ms, 'Asia/Tokyo', lat, lon),
   };
 }

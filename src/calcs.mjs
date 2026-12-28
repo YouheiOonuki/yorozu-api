@@ -17,7 +17,7 @@ import Juminzei from '../vendor/seido-keisan/lib/juminzei.js';
 import JuminzeiV from '../vendor/seido-keisan/lib/juminzei-values.js';
 import Calc from '../vendor/gengo/calc.js';
 import GengoC from '../vendor/gengo/constants.js';
-import { tonight } from './tonight.mjs';
+import { tonight, meteorSource } from './tonight.mjs';
 
 import { inputOf, num as number, yen, bool, oneOf, mapOf, date, list, own } from './input.mjs';
 import { CHOSEI_FAMILY, SPOUSE, SELF, HOKEN, relatives, hide } from './family-fields.mjs';
@@ -297,14 +297,16 @@ export const CALCS = [
     }),
     required: [],
     run(input) { return tonight(input); },
-    meta() {
+    meta(input) {
+      const m = meteorSource(input);
       return {
         source: [
           { label: 'Yale Bright Star Catalogue, 5th Revised Ed.（Hoffleit & Warren 1991。星の位置と明るさ。ほしぞらさんぽの星表と同じ）', url: SITE + 'hoshizora-sanpo/' },
           { label: '都道府県庁の位置: 国土地理院「地理院地図」の住所検索と国土数値情報（ほしぞらさんぽ フル版の render/prefectures.js）', url: SITE + 'hoshizora-night/' },
+          ...(m ? [{ label: `${m.label}（${m.checked} 確認）`, url: m.url }] : []),
         ],
         checked: '2026-10-03',
-        lib: lib('hoshizora-night', ['engine/astro.js', 'engine/data.js', 'render/prefectures.js', 'render/look.js']),
+        lib: lib('hoshizora-night', ['engine/astro.js', 'engine/data.js', 'engine/official-events.js', 'render/prefectures.js', 'render/look.js']),
       };
     },
   },

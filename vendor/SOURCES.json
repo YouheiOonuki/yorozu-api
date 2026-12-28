@@ -1,6 +1,6 @@
 {
   "note": "vendor/ は tools/sync-lib.mjs がサイトのリポジトリから写したもの。手で直さない",
-  "synced_at": "2026-12-28",
+  "synced_at": "2026-12-29",
   "repos": {
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
@@ -96,8 +96,17 @@
       "files": {
         "engine/astro.js": "27e28e0d22b3d57bd11625dd518edc60d1bac5e8",
         "engine/data.js": "08a235e964d37c6f4e37000c4834d174d59a5cf0",
+        "engine/official-events.js": "4a18963516f8b6c2e03ea8501db70ce39680be73",
         "render/prefectures.js": "2da7547b67dd3d168c0bbe5a0cdec1175bc720e4",
         "render/look.js": "a651dbdd32312355e56bda643e45c5b82ba6f6a3"
+      }
+    },
+    "hoshizora-sanpo": {
+      "url": "https://github.com/YouheiOonuki/hoshizora-sanpo",
+      "ref": "main",
+      "commit": "e448ffd451f3461eb10ce155795bf04bfcdec6d3",
+      "files": {
+        "data.js": "4c0342cfc39fbc66c60f95b9b2ac559de43e4161"
       }
     }
   }

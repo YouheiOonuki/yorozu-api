@@ -44,3 +44,12 @@ test('出典: 流星群の夜だけ、国立天文台の頁が付く', async () 
   assert.ok((await src('2027-01-03')).includes('https://www.nao.ac.jp/astro/sky/2027/01-topics03.html'));
   assert.ok(!(await src('2027-01-02')).some((u) => u.includes('nao.ac.jp')));
 });
+
+test('知らない欄の now は 400。確かめの前の値で落ちない（出典の組み立てに渡らない）', async () => {
+  for (const q of ['now=x', 'now=99999999999999999', 'date=2027-99-99', 'date=x']) {
+    const r = await W.fetch(new Request('http://localhost/v1/tonight?' + q));
+    assert.deepEqual([r.status, (await r.json()).result.error], [400, q.split('=')[0]], q);
+  }
+  const r = await W.fetch(new Request('http://localhost/mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'tonight_sky_japan', arguments: { now: 'x' } } }) }));
+  assert.match(await r.text(), /now/);
+});

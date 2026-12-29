@@ -131,6 +131,7 @@ export const CALCS = [
       }),
     }),
     required: ['income'],
+    constants: ['y'],   // 年度の値の表
     run(input) {
       const nendo = num(input.nendo, JuminzeiV.CURRENT);
       return withChosei(input, JuminzeiV.nendo[nendo].taxYear, (i, opt) => Juminzei.calc(i, nendo, opt), () => Juminzei.normalizeInput(input).income);

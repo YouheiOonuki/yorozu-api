@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import W from '../src/index.mjs';
 import { tonight, PREF_NAMES } from '../src/tonight.mjs';
+import Events from '../vendor/hoshizora-night/engine/official-events.js';
 
 const at = (pref, date) => tonight({ pref, date });
 const min = (r) => Date.parse(`${r.riseDay}T${r.rise}:00+09:00`) / 60000;
@@ -19,7 +20,14 @@ test('2027-01-03 の夜の放射点: 東京 22:27・福岡 23:28・那覇 翌 0:
 
 test('国立天文台の字のまま', () => {
   const { radiant, ...m } = at('東京', '2027-01-03').meteor;
-  assert.deepEqual(m, { id: 'quadrantids', name: 'しぶんぎ座流星群', peak: '2027-01-04 12:00', best: '4日未明（最も多いのは5時ごろ）', rate: '1時間に15〜20個程度', moon: '月の条件は良い。流星数は年による当たり外れが大きい' });
+  assert.deepEqual(m, { id: 'quadrantids', name: 'しぶんぎ座流星群', peak: '2027-01-04 12:00', best: '4日未明（最も多いのは5時ごろ）', bestPassed: false, rate: '1時間に15〜20個程度', moon: '月の条件は良い。流星数は年による当たり外れが大きい' });
+});
+
+test('見ごろの夜を過ぎたか: 見ごろの時刻の在る夜までは false、その次の夜は true。どの群も見ごろの時刻を持つ', () => {
+  for (const [date, want] of [['2027-01-03', false], ['2027-01-04', true], ['2027-08-12', false], ['2027-08-13', false], ['2027-12-14', false], ['2027-12-15', true]]) {
+    for (const pref of ['東京', '北海道']) assert.equal(at(pref, date).meteor.bestPassed, want, pref + ' ' + date);
+  }
+  for (const m of Events.METEOR_PEAKS) assert.match(m.view, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}\+09:00$/, m.shower);
 });
 
 test('入る夜は極大から 24 時間以内だけ', () => {

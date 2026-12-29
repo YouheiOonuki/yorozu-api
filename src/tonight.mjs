@@ -93,8 +93,11 @@ function meteorPeak(ymd) {
   const mid = jstMs(ymd) + 4.5 * 3600e3;
   return Events.METEOR_PEAKS.find((m) => Sanpo.METEOR_SHOWERS[m.shower] && Math.abs(Date.parse(m.peak) - mid) <= 24 * 3600e3) || null;
 }
+/** その時刻の入る夜（正午〜翌正午）の、始まりの日 */
+const nightOf = (iso) => jstYmd(Date.parse(iso) - 12 * 3600e3);
 /**
  * 流星群の見ごろの夜の行。peak・best・rate・moon は国立天文台の発表の字のまま。放射点は大気の屈折を入れない高さで、分は切り上げ（ほしぞらさんぽと同じ）
+ * bestPassed: 見ごろの時刻（表の view）の入る夜が、この夜より前に終わっているか
  * radiant: { up: 21 時に出ているか, neverSets: 沈まない場所か, rise: 出ていなければ翌 6 時までに昇る時刻 HH:MM（昇らなければ null）, riseDay }
  */
 function meteor(ymd, lat, lon) {
@@ -116,7 +119,7 @@ function meteor(ymd, lat, lon) {
     }
   }
   return {
-    id: rec.shower, name, peak: `${jstYmd(Date.parse(rec.peak))} ${hhmm(Date.parse(rec.peak))}`, best: rec.best, rate: rec.rate, moon: rec.moon,
+    id: rec.shower, name, peak: `${jstYmd(Date.parse(rec.peak))} ${hhmm(Date.parse(rec.peak))}`, best: rec.best, bestPassed: nightOf(rec.view) < ymd, rate: rec.rate, moon: rec.moon,
     radiant: { up, neverSets: lat + dec / DEG > 90, rise: rise === null ? null : hhmm(rise), riseDay: rise === null ? null : jstYmd(rise) },
   };
 }

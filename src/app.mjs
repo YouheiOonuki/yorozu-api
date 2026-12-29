@@ -37,13 +37,16 @@ export function meta(calc, input) {
 
 // 配列の添字の上限。大きい添字（rows.4294967294）で長さ 43 億の配列を作ると、字に直す所で返ってこない。受ける件数の上限（いちばん多い欄で 600）より大きいので、丸めた物は検査が断る
 const MAX_INDEX = 1000;
+// 名前の段の上限（rows.0.cost は 3 段）。今ある欄のいちばん深い段。これより深い名前の欄は無い
+const MAX_DEPTH = Math.max(...CALCS.flatMap((c) => c.fields.map((k) => k.split('.').length)));
 // クエリ（a.b=1&rows.0.cost=2）を入れ子のオブジェクトにする。数字は lib の正規化（num など）が読むので文字のまま、true/false だけ真偽にする
 export function parseQuery(params) {
   const out = {};
   for (const [k, raw] of params) {
     const v = raw === 'true' ? true : raw === 'false' ? false : raw;
-    const path = k.split('.');
+    const path = k.split('.', MAX_DEPTH + 1);
     if (path.includes('__proto__')) continue;
+    if (path.length > MAX_DEPTH) { out[k] = v; continue; }   // 入れ子を作らず、名前のまま渡す。検査が「という欄はありません」で断る
     let o = out;
     let replace;   // 今の o を、親の同じ所で置き換える
     path.forEach((seg, i) => {
@@ -130,9 +133,11 @@ function callTool(name, args) {
 export function mcp(msg) {
   const rpc = (result) => ({ jsonrpc: '2.0', id: msg.id, result });
   // 本文が null・数値などのとき msg.id を読むと TypeError になり 500 が返っていた（10-19 の Workers の点検 #5）。msg?.id で -32600 を返す
-  const err = (code, message) => ({ jsonrpc: '2.0', id: msg?.id ?? null, error: { code, message } });
+  const okId = msg?.id === null || typeof msg?.id === 'string' || Number.isFinite(msg?.id);
+  const err = (code, message) => ({ jsonrpc: '2.0', id: okId ? msg.id : null, error: { code, message } });
   if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return err(-32600, 'Invalid Request');
   if (msg.id === undefined) return null;   // 通知（notifications/initialized など）には答えない
+  if (!okId) return err(-32600, 'Invalid Request: id must be a string, a number or null');
   switch (msg.method) {
     case 'initialize': {
       const want = msg.params && msg.params.protocolVersion;
@@ -157,6 +162,7 @@ export function mcp(msg) {
   }
 }
 
+const MAX_BATCH = 20;   // MCP の一括の件数の上限（64 KB の束で返りが 96 MB になった）
 const MAX_BODY = 65536;
 const TOO_LARGE = new Error('too large');
 /**
@@ -186,50 +192,56 @@ async function readBody(request) {
 }
 
 export const handler = {
+  /** 入口。どこで投げても CORS つきの JSON で返す（中身は出さない） */
   async fetch(request) {
-    const url = new URL(request.url);
-    const base = url.origin;
-    const path = url.pathname.replace(/\/+$/, '') || '/';
-    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: HEADERS });
-
-    if (path === '/mcp') {
-      if (request.method !== 'POST') return json({ error: 'POST で JSON-RPC を送ってください（SSE の GET はありません） / Use POST' }, 405);
-      let body;
-      try { body = await readBody(request); } catch (e) { return e === TOO_LARGE ? json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Request too large' } }, 413) : json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }, 400); }
-      if (Array.isArray(body)) {
-        const out = body.map(mcp).filter(Boolean);
-        return out.length ? json(out) : new Response(null, { status: 202, headers: HEADERS });
-      }
-      const out = mcp(body);
-      return out ? json(out) : new Response(null, { status: 202, headers: HEADERS });
-    }
-
-    if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'GET か POST / GET or POST' }, 405);
-    if (path === '/' || path === '/v1') return json(index(base));
-    // 次の改定（K141）。?date=YYYY-MM-DD はテストと確かめ用（無ければ日本時間の今日）。トップが毎回読むので 1 時間だけ端に置いてよい
-    if (path === '/v1/now') {
-      const d = url.searchParams.get('date');
-      const today = d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : todayJst();
-      return new Response(JSON.stringify(nextKaitei(today), null, 2) + '\n', { headers: { ...HEADERS, 'cache-control': d ? 'no-store' : 'public, max-age=3600' } });
-    }
-    const m = /^\/v1\/([a-z-]+)(?:\/([a-z]+))?$/.exec(path);
-    const calc = m && own(BY_NAME, m[1]);
-    if (!calc) return json({ error: 'not found', calcs: base + '/v1' }, 404);
-    let input;
-    try { input = request.method === 'POST' ? await readBody(request) : parseQuery(url.searchParams); } catch (e) { return e === TOO_LARGE ? json({ error: '本文が大きすぎる（64 KB まで） / body too large (64 KB max)' }, 413) : json({ error: 'JSON の本文が読めない / invalid JSON body' }, 400); }
-    if (m[2]) {
-      const fn = own(calc.extra, m[2]);
-      if (!fn) return json({ error: 'not found' }, 404);
-      // 本体の計算（runCalc）と同じく、投げたら 400 の JSON（10-19 の Workers の点検 #6。前は 500 で JSON でも CORS 付きでもなかった）
-      try {
-        const bad = calc.extraInput[m[2]].check(input);
-        if (bad) return json({ result: bad, meta: meta(calc, {}) }, 400);
-        return json({ result: fn(input), meta: meta(calc, input) });
-      } catch { return json({ error: '計算できませんでした / calculation failed', meta: meta(calc, {}) }, 400); }
-    }
-    let out;
-    try { out = runCalc(calc, input); } catch { return json({ error: '計算できませんでした / calculation failed', meta: meta(calc, {}) }, 400); }   // 確かめの途中で投げる値（深い入れ子など）も在るので、meta に入力を渡さない
-    // 入力の誤り（run が { ok: false, error: 欄の名前 } を返した）は 400。中身は 200 のときと同じ形（yorozu-plans ROADMAP 7.69.1）
-    return json(out, out.result && out.result.ok === false ? 400 : 200);
+    try { return await route(request); } catch { return json({ error: 'サーバーの内部の誤り / internal error' }, 500); }
   },
 };
+
+async function route(request) {
+  const url = new URL(request.url);
+  const base = url.origin;
+  const path = url.pathname.replace(/\/+$/, '') || '/';
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: HEADERS });
+
+  if (path === '/mcp') {
+    if (request.method !== 'POST') return json({ error: 'POST で JSON-RPC を送ってください（SSE の GET はありません） / Use POST' }, 405);
+    let body;
+    try { body = await readBody(request); } catch (e) { return e === TOO_LARGE ? json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Request too large' } }, 413) : json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }, 400); }
+    if (Array.isArray(body)) {
+      if (body.length > MAX_BATCH) return json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: `一括で送れるのは ${MAX_BATCH} 件までです / Invalid Request: up to ${MAX_BATCH} messages per batch` } });
+      const out = body.map(mcp).filter(Boolean);
+      return out.length ? json(out) : new Response(null, { status: 202, headers: HEADERS });
+    }
+    const out = mcp(body);
+    return out ? json(out) : new Response(null, { status: 202, headers: HEADERS });
+  }
+
+  if (request.method !== 'GET' && request.method !== 'POST') return json({ error: 'GET か POST / GET or POST' }, 405);
+  if (path === '/' || path === '/v1') return json(index(base));
+  // 次の改定（K141）。?date=YYYY-MM-DD はテストと確かめ用（無ければ日本時間の今日）。トップが毎回読むので 1 時間だけ端に置いてよい
+  if (path === '/v1/now') {
+    const d = url.searchParams.get('date');
+    const today = d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : todayJst();
+    return new Response(JSON.stringify(nextKaitei(today), null, 2) + '\n', { headers: { ...HEADERS, 'cache-control': d ? 'no-store' : 'public, max-age=3600' } });
+  }
+  const m = /^\/v1\/([a-z-]+)(?:\/([a-z]+))?$/.exec(path);
+  const calc = m && own(BY_NAME, m[1]);
+  if (!calc) return json({ error: 'not found', calcs: base + '/v1' }, 404);
+  let input;
+  try { input = request.method === 'POST' ? await readBody(request) : parseQuery(url.searchParams); } catch (e) { return e === TOO_LARGE ? json({ error: '本文が大きすぎる（64 KB まで） / body too large (64 KB max)' }, 413) : json({ error: 'JSON の本文が読めない / invalid JSON body' }, 400); }
+  if (m[2]) {
+    const fn = own(calc.extra, m[2]);
+    if (!fn) return json({ error: 'not found' }, 404);
+    // 本体の計算（runCalc）と同じく、投げたら 400 の JSON（10-19 の Workers の点検 #6。前は 500 で JSON でも CORS 付きでもなかった）
+    try {
+      const bad = calc.extraInput[m[2]].check(input);
+      if (bad) return json({ result: bad, meta: meta(calc, {}) }, 400);
+      return json({ result: fn(input), meta: meta(calc, input) });
+    } catch { return json({ error: '計算できませんでした / calculation failed', meta: meta(calc, {}) }, 400); }
+  }
+  let out;
+  try { out = runCalc(calc, input); } catch { return json({ error: '計算できませんでした / calculation failed', meta: meta(calc, {}) }, 400); }   // 確かめの途中で投げる値（深い入れ子など）も在るので、meta に入力を渡さない
+  // 入力の誤り（run が { ok: false, error: 欄の名前 } を返した）は 400。中身は 200 のときと同じ形（yorozu-plans ROADMAP 7.69.1）
+  return json(out, out.result && out.result.ok === false ? 400 : 200);
+}

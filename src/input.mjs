@@ -65,8 +65,13 @@ const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const cut = (s, n) => (s.length > n ? s.slice(0, n) + '…' : s);
 const fail = (path, j, e) => ({ ok: false, error: cut(path, 60), message: j + ' / ' + e });
 // more は、返事の文を作る側（LINE）が読む形の「通る値」: accepts（決まった値の一覧）・max（数の上限）
-const sent = (v) => cut(typeof v === 'number' ? String(v) : JSON.stringify(v), 40);   // JSON.stringify は Infinity を null にする
-const refuse = (path, v, j, e, more) => ({ ...fail(path, path + ' の ' + sent(v) + ' は使えません。' + j, path + ': ' + sent(v) + ' is not accepted. ' + e), ...more });
+// 断る文に出す値（[日本語, 英語]）。長い字は頭だけを、配列とオブジェクトは中身を見ずに種類だけを出す。数を JSON.stringify に渡すと Infinity が null になる
+const sent = (v) => {
+  if (typeof v === 'object' && v !== null) return Array.isArray(v) ? ['配列', 'an array'] : ['オブジェクト', 'an object'];
+  const s = cut(typeof v === 'string' ? JSON.stringify(v.slice(0, 60)) : String(v), 40);
+  return [s, s];
+};
+const refuse = (path, v, j, e, more) => ({ ...fail(path, path + ' の ' + sent(v)[0] + ' は使えません。' + j, path + ': ' + sent(v)[1] + ' is not accepted. ' + e), ...more });
 const unknown = (path, names) => (names.length
   ? fail(path, cut(path, 60) + ' という欄はありません。使える欄は ' + names.join('・'), 'There is no input named ' + cut(path, 60) + '. Use ' + names.join(', '))
   : fail(path, cut(path, 60) + ' という欄はありません', 'There is no input named ' + cut(path, 60)));

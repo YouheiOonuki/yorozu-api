@@ -296,6 +296,7 @@ const SEASON_KANA={'冬':'ふゆ','冬〜春':'ふゆから はる','春':'は�
 /* 場所。tz はその土地の時刻で表示するためのタイムゾーン */
 const LOCS=[
  {id:'sapporo', name:'札幌', en:'Sapporo', kana:'さっぽろ', lat:43.062, lon:141.354, tz:'Asia/Tokyo'},
+ {id:'sendai',  name:'仙台', en:'Sendai', kana:'せんだい', lat:38.27, lon:140.87, tz:'Asia/Tokyo'},
  {id:'tokyo',   name:'東京', en:'Tokyo', kana:'とうきょう', lat:35.681, lon:139.767, tz:'Asia/Tokyo'},
  {id:'osaka',   name:'大阪', en:'Osaka', kana:'おおさか', lat:34.694, lon:135.502, tz:'Asia/Tokyo'},
  {id:'fukuoka', name:'福岡', en:'Fukuoka', kana:'ふくおか', lat:33.590, lon:130.402, tz:'Asia/Tokyo'},

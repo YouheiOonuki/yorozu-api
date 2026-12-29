@@ -104,9 +104,9 @@
     "hoshizora-sanpo": {
       "url": "https://github.com/YouheiOonuki/hoshizora-sanpo",
       "ref": "main",
-      "commit": "e448ffd451f3461eb10ce155795bf04bfcdec6d3",
+      "commit": "5e11d4eb105357af0825221fc69333e6bff5093a",
       "files": {
-        "data.js": "4c0342cfc39fbc66c60f95b9b2ac559de43e4161"
+        "data.js": "c76fac8ae562d288f16b8af1cbe92e62c04c3288"
       }
     }
   }

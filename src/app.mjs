@@ -38,7 +38,9 @@ export function meta(calc, input) {
 // 配列の添字の上限。大きい添字（rows.4294967294）で長さ 43 億の配列を作ると、字に直す所で返ってこない。受ける件数の上限（いちばん多い欄で 600）より大きいので、丸めた物は検査が断る
 const MAX_INDEX = 1000;
 // 名前の段の上限（rows.0.cost は 3 段）。今ある欄のいちばん深い段。これより深い名前の欄は無い
-const MAX_DEPTH = Math.max(...CALCS.flatMap((c) => c.fields.map((k) => k.split('.').length)));
+const FIELDS = CALCS.flatMap((c) => [c, ...Object.values(c.extraInput || {})].flatMap((x) => x.fields)).map((k) => k.split('.'));
+const MAX_DEPTH = Math.max(...FIELDS.map((s) => s.length));
+const TOP = new Set(FIELDS.map((s) => s[0]));   // どれかの計算が受ける、いちばん上の名前
 // クエリ（a.b=1&rows.0.cost=2）を入れ子のオブジェクトにする。数字は lib の正規化（num など）が読むので文字のまま、true/false だけ真偽にする
 export function parseQuery(params) {
   const out = {};
@@ -46,7 +48,7 @@ export function parseQuery(params) {
     const v = raw === 'true' ? true : raw === 'false' ? false : raw;
     const path = k.split('.', MAX_DEPTH + 1);
     if (path.includes('__proto__')) continue;
-    if (path.length > MAX_DEPTH) { out[k] = v; continue; }   // 入れ子を作らず、名前のまま渡す。検査が「という欄はありません」で断る
+    if (path.length > MAX_DEPTH || !TOP.has(path[0])) { out[k] = v; continue; }   // 入れ子を作らず、名前のまま渡す。検査が「という欄はありません」で断る
     let o = out;
     let replace;   // 今の o を、親の同じ所で置き換える
     path.forEach((seg, i) => {
@@ -54,7 +56,7 @@ export function parseQuery(params) {
       if (Array.isArray(o) && !index) { o = { ...o }; replace(o); }   // 配列に入れてよいのは添字だけ。length などの名前が来たら配列でない物にして、検査が断る
       const p = Array.isArray(o) ? Math.min(Number(seg), MAX_INDEX) : seg;
       if (i === path.length - 1) { o[p] = v; return; }
-      if (typeof own(o, p) !== 'object' || o[p] === null) o[p] = /^\d+$/.test(path[i + 1]) ? [] : {};
+      if (typeof own(o, p) !== 'object' || o[p] === null) o[p] = i === 0 && /^\d+$/.test(path[1]) ? [] : {};   // 配列の欄は rows.0.cost の形だけなので、添字は 2 段目だけ
       const parent = o;
       replace = (x) => { parent[p] = x; };
       o = o[p];

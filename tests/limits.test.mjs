@@ -33,6 +33,16 @@ test('段を重ねた名前（pref.1000.1000…）は、値を作らずに 400�
   assert.match(m.text, /"isError": true/);
 });
 
+test('大きな添字の名前を 64 KB 分並べても、名前の数だけ長い配列を作らない（知らない名前・無視する名前・知っている名前）', () => {
+  const TOPS = JSON.stringify([...new Set(CALCS.flatMap((c) => c.fields.map((k) => k.split('.')[0])))]);
+  const fill = (name) => CALL(`(() => { const T = ${TOPS}; let s = ''; for (let i = 0; ; i++) { const x = (i ? ',' : '') + JSON.stringify(${name}) + ':1'; if (s.length + x.length > 65000) return '{' + s + '}'; s += x; } })()`);
+  for (const name of ["i.toString(36) + 'q.999'", "'_' + i + '.999'", "'pref.' + i + '.999'", "T[i % T.length] + '.' + (i / T.length | 0) + '.999'"]) {
+    const r = child(fill(name));
+    small(r, name);
+    assert.equal(/"isError": true/.test(r.text), !name.startsWith("'_'"), name);
+  }
+});
+
 test('今ある欄の、いちばん深い名前は通る', async () => {
   const deepest = CALCS.flatMap((c) => c.fields).reduce((a, k) => (k.split('.').length > a.split('.').length ? k : a));
   const r = await handler.fetch(new Request('http://localhost/v1/kogaku?cat=u&rows.0.cost=1000000'));

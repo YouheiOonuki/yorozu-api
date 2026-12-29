@@ -117,6 +117,12 @@
     return p[0] + '年' + Number(p[1]) + '月';
   }
 
+  // 個人経営の事業所が適用事業所になる線（厚生年金保険法6条、厚生労働省「年金制度改正法の主な改正内容」4ページ）
+  var SOLE_NOTES = [
+    'いつも5人以上が働く、法律で定める17業種（製造・建設・運送・小売・医療など）の個人事業所は、社会保険の対象の事業所です。',
+    '5人未満の個人事業所と、農林漁業・宿泊・飲食サービスなどの個人事業所は、原則として対象外です（任意で加入している事業所もあります）。',
+  ];
+
   /**
    * 判定する
    * @param {object} a 回答
@@ -128,9 +134,21 @@
    *   employer       '51+' | '36-50' | '21-35' | '11-20' | '1-10' | 'public'（国・地方公共団体） | 'unknown' | 'sole'（個人事業所）
    *   monthlyWage    月の給与（任意。8.8万円以上と分かれば特定減額特例の文を出さない）
    * @param {string} today 判定日 'YYYY-MM-DD'
-   * @returns {{status:'covered'|'not'|'check', title:string, reasons:string[], notes:string[], coveredFrom:string|null}}
+   * @returns {{status:'covered'|'not'|'check', title:string, reasons:string[], notes:string[], coveredFrom:string|null, ask:'sole'|'size'|'days'|null}}
+   *   ask は status が 'check' の時に、何が分かれば決まるか（個人経営の業種と人数・会社の人数・勤務日数）
    */
   function judge(a, today) {
+    var r = judgeBase(a, today);
+    r.ask = r.ask || null;
+    // 時間が4分の3以上なら、日数しだいで規模・学生に関係なく加入する。日数が分からない間は対象外と言わない
+    var daysOpen = a.daysThreeQuarter === 'unknown' && a.overTwoMonths !== 'no' && Number(a.weeklyHours) >= fullTimeOf(a.fullTimeHours) * THREE_QUARTERS;
+    if (daysOpen && (r.status === 'not' || r.ask === 'size')) r.notes.unshift('勤務日数も正社員の4分の3以上なら、会社の規模に関係なく加入の対象です（学生でも同じです）。勤務先に確認してください。');
+    if (daysOpen && r.status === 'not') {
+      r = { status: 'check', title: '勤務日数しだいで対象になります', reasons: r.reasons, notes: r.notes, coveredFrom: null, ask: 'days' };
+    }
+    return r;
+  }
+  function judgeBase(a, today) {
     var reasons = [];
     var notes = [];
     // 短時間労働者として「加入の対象です」と返すときに、特定減額特例の文を添える
@@ -154,13 +172,15 @@
 
     // 4分の3基準：正社員並みに働く人は、会社の規模や学生かどうかに関係なく加入
     var hoursThreeQuarter = hours >= fullTime * THREE_QUARTERS;
+    if (hoursThreeQuarter && a.daysThreeQuarter !== 'no' && a.employer === 'sole') {
+      reasons.push('週の労働時間（' + hours + '時間）が正社員（' + fullTime + '時間）の4分の3以上です。');
+      reasons.push('勤務日数も4分の3以上の人は、勤務先が社会保険の対象の事業所なら加入します。');
+      return { status: 'check', title: '勤務先への確認が必要です', reasons: reasons, notes: SOLE_NOTES.slice(), coveredFrom: null, ask: 'sole' };
+    }
     if (hoursThreeQuarter && a.daysThreeQuarter === 'yes') {
       reasons.push('週の労働時間（' + hours + '時間）が正社員（' + fullTime + '時間）の4分の3以上で、勤務日数も4分の3以上です。');
       reasons.push('この場合は会社の規模に関係なく、通常の被保険者として加入します（学生でも同じです）。');
       return { status: 'covered', title: '加入の対象です', reasons: reasons, notes: notes, coveredFrom: null };
-    }
-    if (hoursThreeQuarter && a.daysThreeQuarter === 'unknown') {
-      notes.push('勤務日数も正社員の4分の3以上なら、会社の規模に関係なく加入の対象です。勤務先に確認してください。');
     }
 
     // ここからは短時間労働者の要件
@@ -189,14 +209,13 @@
       return coveredShortTime();
     }
     if (a.employer === 'sole') {
-      notes.push('個人経営の事業所は、業種や人数によって扱いが異なります。勤務先に確認してください。');
-      return { status: 'check', title: '勤務先への確認が必要です', reasons: reasons, notes: notes, coveredFrom: null };
+      return { status: 'check', title: '勤務先への確認が必要です', reasons: reasons, notes: notes.concat(SOLE_NOTES), coveredFrom: null, ask: 'sole' };
     }
     if (a.employer === 'unknown' || !SIZE_MIN[a.employer]) {
       var th = sizeThresholdAt(today);
       notes.push('いまは、厚生年金に加入している従業員が' + th + '人以上の会社が対象です。人数は勤務先に確認してください。');
       notes.push('人数が足りない会社でも、労使の合意で任意に加入の対象にしている場合があります。');
-      return { status: 'check', title: '会社の規模しだいで対象になります', reasons: reasons, notes: notes, coveredFrom: null };
+      return { status: 'check', title: '会社の規模しだいで対象になります', reasons: reasons, notes: notes, coveredFrom: null, ask: 'size' };
     }
 
     var from = sizeCoveredFrom(a.employer);

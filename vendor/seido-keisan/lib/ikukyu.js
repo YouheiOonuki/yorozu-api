@@ -114,6 +114,7 @@
 
   // --- 育児休業給付金の支給単位期間（61条の7 第5・6項） ---
   // start〜end（どちらも含む）を 1 か月ごとに区切る。終了日を含む期間は実際の日数、それ以外は 30 日。
+  // 180日目が途中に来る期間は、残りの日（50%）を翌月の応当日の前日までの実際の日数で数える（業務取扱要領 59574 イ）
   // usedDays: それまでに 67% で支給された日数（出生時育児休業給付金の日数を通算する）
   function ikukyuPeriods(start, end, daily, usedDays) {
     var k = IV.koyo;
@@ -124,8 +125,9 @@
       var next = ouDate(start, i + 1);
       var last = next - 1 >= end;
       var pe = last ? end : next - 1;
-      var days = last ? pe - ps + 1 : k.unitDays;
-      var d67 = Math.max(0, Math.min(days, k.highDays - cum));
+      var left = Math.max(0, k.highDays - cum);   // 67% の残りの日数
+      var days = last ? pe - ps + 1 : left > 0 && left < k.unitDays ? Math.max(left, pe - ps + 1) : k.unitDays;
+      var d67 = Math.min(days, left);
       var d50 = days - d67;
       var amount = Math.floor((daily * d67 * k.rateHigh + daily * d50 * k.rateLow) / 100 + 1e-9);
       out.push({ no: i + 1, start: ps, end: pe, days: days, d67: d67, d50: d50, amount: amount, cumBefore: cum });
@@ -219,7 +221,7 @@
       sanka: r.sanka === undefined ? true : !!r.sanka,
       leaveStart: dateStr(r.leaveStart),
       leaveEnd: dateStr(r.leaveEnd),
-      papa: { use: !!pa.use, start: dateStr(pa.start), end: dateStr(pa.end) },
+      papa: { use: !!pa.use, only: !!pa.only, start: dateStr(pa.start), end: dateStr(pa.end) },   // only: 続けて育休を取らない
       spouse: pick(r.spouse, SPOUSE, 'leave14'),
       pref: pick(r.pref, PREFS.concat(['custom']), 'tokyo'),
       customRate: rate(r.customRate, 10),
@@ -326,7 +328,9 @@
 
     // 育児休業給付金
     res.leave = null;
-    if (leaveEnd < leaveStart) {
+    if (!mother && d.papa.use && d.papa.only) {
+      // 産後パパ育休だけの人: 育休の期間は無い
+    } else if (leaveEnd < leaveStart) {
       if (d.leaveEnd) res.messages.push('育児休業の終了日が開始日より前です（' + jp(leaveStart) + '〜' + jp(leaveEnd) + '）。');
     } else {
       if (extend && leaveEnd > res.reach24) {
@@ -405,11 +409,18 @@
     res.totalWithIchiji = res.total + res.ichiji.total;
 
     // 休業中の手取りの目安（給付は非課税・社会保険料は免除・住民税は前年の所得にかかる）
+    // 13%の上乗せがある月: 育休が産後パパ育休に続いていれば上乗せの全部が、離れていれば育休の日の分だけが、30日の中に入る
+    var shienMonth = 0;
+    if (ok && res.leave && res.leave.periods.length) {
+      var papaIn = res.papa && res.leave.start > res.papa.end + 1 ? overlap(res.papa.start, res.papa.paidEnd, early, winEnd) : 0;
+      shienMonth = pctFloor(wd.daily * Math.max(0, Math.min(shienDays, inWin) - papaIn), k.shien.rate);
+    }
     var benefitHigh = res.leave ? res.leave.monthlyHigh : 0;
     res.tedori = {
       high: benefitHigh - d.juminzei,
       low: (res.leave ? res.leave.monthlyLow : 0) - d.juminzei,
-      withShien: benefitHigh + (ok ? pctFloor(wd.daily * 30, k.shien.rate) : 0),
+      shien: shienMonth,
+      withShien: benefitHigh + shienMonth,
       before: d.tedori,
       ratio: d.tedori ? Math.round((benefitHigh - d.juminzei) / d.tedori * 1000) / 10 : null,
     };

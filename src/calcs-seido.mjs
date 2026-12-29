@@ -54,7 +54,9 @@ export const CALCS_SEIDO = [
       dueDate: own('出産予定日（YYYY-MM-DD）'), birthDate: ymd('生まれた日（YYYY-MM-DD。生まれたあとに入れる）'), babies: oneOf([1, 2, 3], '子の人数（1〜3）', '', { as: 'num', brief: true }),
       salary: yen('月給（円）。標準報酬月額が分かれば hyojun'), hyojun: yen('標準報酬月額'), wage6: yen('休業前 6 か月の賃金の合計（円、賞与を除く）'),
       under12: bool('健康保険に入って 12 か月未満'), leaveStart: ymd('育休の開始日'), leaveEnd: ymd('育休の終了日'),
-      'papa.use': bool('産後パパ育休を使う'), 'papa.start': ymd('産後パパ育休の開始日'), 'papa.end': ymd('産後パパ育休の終了日'),
+      'papa.use': bool('産後パパ育休を使う'),
+      'papa.only': bool('産後パパ育休だけ取る（続けて育児休業を取らない。papa.use=true と一緒に）', 'take only the paternity leave at birth, with no childcare leave after it; use with papa.use=true'),
+      'papa.start': ymd('産後パパ育休の開始日'), 'papa.end': ymd('産後パパ育休の終了日'),
       spouse: oneOf({
         leave14: ['会社員などで、生まれてから8週間の間に14日以上の育休を取る', 'an employee who takes 14 days or more of childcare leave within 8 weeks of the birth'],
         notEmployee: ['専業主婦（主夫）・自営業・フリーランスなど', 'not an employee, such as a homemaker or self-employed'],
@@ -164,7 +166,7 @@ export const CALCS_SEIDO = [
     required: [],
     run(input) {
       const r = Dattai.calc(input);
-      // claimDeadline は頁の「請求は〜まで」と同じ日付（lib の claimDeadline。日本を出た後まで厚生年金に入っていた人は最終月の翌月 1 日から 2 年）。払われない人には出さない
+      // claimDeadline は頁の「請求は〜まで」と同じ日付（lib の claimDeadline。日本を出た後まで厚生年金に入っていた人は最終月の翌月 1 日を 1 日目に数えて 2 年）。払われない人には出さない
       if (r.ready) return { ...r, claimDeadline: r.payable ? Dattai.claimDeadline(r.input.left, r.input.ep.months ? r.input.ep.last : null) : null };
       const f = r.missing[0] === 'any' ? 'ep.months' : r.missing[0];
       return bad(f, f === 'ep.months' ? 'ep.months（厚生年金の月数）か np.months（国民年金の月数）が要る' : f + ' が足りない');

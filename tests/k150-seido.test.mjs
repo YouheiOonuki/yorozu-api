@@ -162,12 +162,39 @@ test('dattai 4: 国民年金 40 月（2021-03）→ 36 月上限・令和2年度
   assert.deepEqual([r.np.fy, r.np.cap, r.np.n, r.np.amount], [2020, 36, 36, 297720]);
 });
 // 出どころ: 同 tests/dattai-order.test.js「請求の期限: 最終月が転出の月より後の時だけ、翌月 1 日から 2 年。…」（転出 2027-03-20 → 2029-03-20）
+test('ikukyu: papa.only は、続けて取る育休を入れない。産後パパ育休の額は同じ。説明は日英。MCP でも同じ', async () => {
+  const q = { role: 'father', wage6: 1800000, dueDate: '2027-01-10', 'papa.use': 'true', 'papa.start': '2027-01-10', 'papa.end': '2027-01-23' };
+  const { result: both } = await get('ikukyu', q);
+  const { result: only } = await get('ikukyu', { ...q, 'papa.only': 'true' });
+  assert.ok(both.leave);
+  assert.equal(only.leave, null);
+  assert.deepEqual([only.papa.paidDays, only.papa.amount], [14, 93800]);
+  assert.equal(only.total, only.papa.amount + only.shien.amount, '産後パパ育休の分だけ');
+  assert.deepEqual((await get('ikukyu', { ...q, 'papa.only': 'false' })).result, both, 'false は省いた時と同じ');
+  const m = await rpc({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'calc_childcare_leave_benefit', arguments: { role: 'father', wage6: 1800000, dueDate: '2027-01-10', papa: { use: true, only: true, start: '2027-01-10', end: '2027-01-23' } } } });
+  assert.deepEqual(m.result.structuredContent.result, only);
+  const v1 = await (await W.fetch(new Request('http://localhost/v1'))).json();
+  assert.match(v1.calcs.find((c) => c.name === 'ikukyu').params['papa.only'], /産後パパ育休だけ取る.*take only the paternity leave/);
+});
+test('juminzei: 所得割が減額されて、ふるさと納税の上限が出ない時は、訳が furusatoNote（日英）に入る。上限が出る人・所得割がかからない人には無い', async () => {
+  let hit = 0;
+  for (let income = 1000000; income <= 1300000; income += 1000) {
+    const { result: r } = await get('juminzei', { income });
+    const reduced = r.genKei > 0;
+    if (reduced) { hit++; assert.equal(r.furusato, null, String(income)); }
+    assert.deepEqual([!!r.furusatoNote, !!r.furusatoNote_en], [reduced, reduced], String(income));
+  }
+  assert.ok(hit > 0, '減額のある収入が範囲に在る');
+  const { result: r } = await get('juminzei', { income: 5000000, shakai: 700000 });
+  assert.ok(r.furusato.limit > 0);
+  assert.equal(r.furusatoNote, undefined);
+});
 test('dattai 5: claimDeadline は頁の「請求は〜まで」と同じ日付。前からの deadline はそのまま。MCP でも同じ', async () => {
   const q = { 'ep.months': 36, 'ep.last': '2027-02', 'ep.salary': 200000, left: '2027-03-20' };
   const { result: r } = await get('dattai', q);
   assert.deepEqual([r.claimDeadline, r.deadline], [{ from: '2027-03-20', to: '2029-03-20' }, { from: '2027-03-20', to: '2029-03-20' }]);
   const { result: after } = await get('dattai', { ...q, 'ep.last': '2027-08' });
-  assert.deepEqual([after.claimDeadline, after.deadline.to], [{ from: '2027-09-01', to: '2029-09-01' }, '2029-03-20'], '日本を出た後まで加入していた人');
+  assert.deepEqual([after.claimDeadline, after.deadline.to], [{ from: '2027-09-01', to: '2029-08-31' }, '2029-03-20'], '日本を出た後まで加入していた人');
   assert.equal((await get('dattai', { ...q, japanese: true })).result.claimDeadline, null, '請求できない人');
   assert.equal((await get('dattai', { ...q, left: '' })).result.claimDeadline, null, '日付なし');
   const m = await rpc({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'calc_pension_lump_sum_withdrawal', arguments: { ep: { months: 36, last: '2027-02', salary: 200000 }, left: '2027-03-20' } } });

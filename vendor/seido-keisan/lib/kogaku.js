@@ -33,7 +33,16 @@
   function periodById(id) { for (var i = 0; i < V.PERIODS.length; i++) if (V.PERIODS[i].id === id) return V.PERIODS[i]; return null; }
   function catById(p, id) { for (var i = 0; i < p.cats.length; i++) if (p.cats[i].id === id) return p.cats[i]; return null; }
 
-  function defaultRate(age, plan) { return plan === 'kouki' ? 0.1 : age === 'o70' ? 0.2 : 0.3; }
+  // 窓口の割合の初めの値: 70歳未満 3割、70〜74歳 2割、75歳以上 1割。cat（所得区分）を渡すと、70歳以上の現役並み（外来の上限が無い区分）は 3割、
+  // 75歳以上は区分の rate75
+  function defaultRate(age, plan, cat) {
+    if (plan !== 'kouki' && age !== 'o70') return 0.3;
+    if (cat && (cat.gairai === null || cat.gairai === undefined)) return 0.3;
+    return plan === 'kouki' ? (cat && cat.rate75) || 0.1 : 0.2;
+  }
+  // 年間上限の申請が始まる月（YYYY-MM）。計算期間は 8月1日〜翌年7月31日で、終わった後に申請する（41条の2・41条の3）。
+  // 終わりの無い表は年ごとに違うので null（どの年も、その翌年の 8 月から）
+  function yearClaimFrom(p) { return p.to ? V.YEAR_CLAIM_FROM : null; }
 
   // 窓口で払った額（保険の対象分）→ 医療費（10割）。窓口の額は医療費 × 割合なので、割合で割り戻す。
   // 切り上げにして、selfPay（医療費 × 割合の切り捨て）が入れた額に戻るようにする
@@ -212,7 +221,7 @@
   }
 
   var api = {
-    TOOL_ID: TOOL_ID, MAX_ROWS: MAX_ROWS, normalizeInput: normalizeInput, normalizeRow: normalizeRow, defaultRate: defaultRate,
+    TOOL_ID: TOOL_ID, MAX_ROWS: MAX_ROWS, normalizeInput: normalizeInput, normalizeRow: normalizeRow, defaultRate: defaultRate, yearClaimFrom: yearClaimFrom,
     periodFor: periodFor, periodById: periodById, catById: catById,
     onePercent: onePercent, limitOf: limitOf, limitFor: limitFor, selfPay: selfPay, costFromPaid: costFromPaid, calc: calc, capReading: capReading, TWO_MAX_COST: TWO_MAX_COST,
     toExportFile: toExportFile, fromExportFile: fromExportFile,

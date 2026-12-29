@@ -61,13 +61,16 @@
   }
 
   // 請求の期限 { from, to }。日本に住所を有しなくなった日から 2 年。最終月が転出の月より後の人（日本を出た後まで厚生年金に入っていた人）は、
-  // やめた日から 2 年なので、いちばん早くやめた時の日（最終月の翌月 1 日）から数える
+  // 資格を失った日から起算して 2 年なので、いちばん早い日（最終月の翌月 1 日）を 1 日目に数える（厚年法 附則29条1項3号）
   // left は転出の日、last は厚生年金の最終月（入れていない・例の値なら null）
   function claimDeadline(left, last) {
     if (!left) return null;
-    var from = last && last > left.slice(0, 7) ? addMonthsYm(last + '-01', 1) + '-01' : left;
-    return { from: from, to: addYears(from, V.deadlineYears) };
+    return last && last > left.slice(0, 7) ? claimDeadlineByLast(last) : { from: left, to: addYears(left, V.deadlineYears) };
   }
+  function claimDeadlineByLast(last) {
+    return { from: addMonthsYm(last + '-01', 1) + '-01', to: lastDay(addMonthsYm(last + '-01', V.deadlineYears * 12)) };
+  }
+  function lastDay(ym) { return ym + '-' + new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)).getUTCDate(); }
 
   // --- 入力の正規化（保存・ファイル読み込み・計算の前に必ず通す） ---
   // 数は 0 以上の整数。空欄は null（「入れていない」と 0 を分ける）
@@ -167,7 +170,7 @@
     if (e.avg !== null) {
       r.avgSource = 'direct';
       r.avg = e.avg;
-      r.amount = Math.floor(e.avg * r10 / 10);
+      r.amount = Math.round(e.avg * r10 / 10);                 // 1円未満は四捨五入（附則29条9項が準用する35条1項）
     } else {
       r.avgSource = 'salary';
       r.grade = gradeOf(e.salary);
@@ -176,7 +179,7 @@
       r.bonusTotal = r.bonusStd * r.bonusCount;
       var sum = r.grade * e.months + r.bonusTotal;     // 標準報酬月額の総額（全月同じ等級とみなす）＋ 標準賞与額の総額
       r.avg = Math.floor(sum / e.months);              // 表示用（1円未満切り捨て）
-      r.amount = Math.floor(sum * r10 / (10 * e.months));
+      r.amount = Math.round(sum * r10 / (10 * e.months));
       r.newGradeTable = ymIndex(e.last) > ymIndex(V.gradeTableTo);
     }
     r.withheld = withholding(r.amount);
@@ -270,7 +273,7 @@
     parseYm: parseYm, parseDate: parseDate, fiscalYear: fiscalYear, addYears: addYears, addMonthsYm: addMonthsYm,
     gradeOf: gradeOf, bonusStd: bonusStd, rateTable: rateTable, rateFromHokenryo: rateFromHokenryo, kazu: kazu,
     withholding: withholding, sentakuTax: sentakuTax,
-    normalizeInput: normalizeInput, calc: calc, schedule: schedule, claimDeadline: claimDeadline, toExportFile: toExportFile, fromExportFile: fromExportFile,
+    normalizeInput: normalizeInput, calc: calc, schedule: schedule, claimDeadline: claimDeadline, claimDeadlineByLast: claimDeadlineByLast, toExportFile: toExportFile, fromExportFile: fromExportFile,
   };
   if (NODE) module.exports = api;
   else root.PensionRefund = api;

@@ -4,7 +4,7 @@
 //   医療費控除 = （支払った医療費 − 補てん額）− min(10万円, 総所得金額等 × 5%)（最高200万円）
 //   セルフメディケーション = （対象医薬品の購入費 − 補てん額）− 1万2千円（最高8万8千円）。どちらか一方だけ
 // 戻る所得税は「控除を入れる前の税額 − 入れた後の税額」（どちらも 102.1% 込み）。
-//   給与だけの人は、年末調整どおりに源泉徴収されている前提で、前の税額を年調年税額（100円未満切り捨て）とする
+//   給与だけの人は、年末調整どおりに源泉徴収されている前提で、前の税額を年調年税額（100円未満切り捨て）とする（給与 2,000 万円まで。所得税法 190条）
 // 住民税の減額は「医療費控除の前の所得割 − 後の所得割」（標準税率・調整控除・所得割の非課税限度額。lib/juminzei.js の shotokuwari）。
 //   住民税の所得控除は、所得税の所得控除の合計から基礎控除の差（所得税 − 住民税）を引いて見積もる。所得割より多くは減らない。
 // 値は lib/iryohi-values.js、給与所得の表・基礎控除は lib/tax2026.js と lib/nenmatsu.js、住民税は lib/juminzei-values.js と lib/juminzei.js を使う。DOM や localStorage には触らない。
@@ -186,15 +186,16 @@
       tax = { manual: true, rate: d.rate, refund: refundM };
       push('refund', '戻る所得税（目安）', refundM, '控除額 ' + yen(kojo) + ' × 税率 ' + d.rate + '%（入力）× 102.1%', 'total');
     } else if (kojoTotal !== null) {
-      var before = d.mode === 'kyuyo' ? nenchoTax(shotoku - kojoTotal) : shinkokuTax(shotoku - kojoTotal);
+      var nencho = d.mode === 'kyuyo' && d.income <= V.nenchoMax;
+      var before = nencho ? nenchoTax(shotoku - kojoTotal) : shinkokuTax(shotoku - kojoTotal);
       var after = shinkokuTax(shotoku - kojoTotal - kojo);
       var refund = Math.max(0, before.total - after.total);
       var afterBr = bracket(after.taxable);
       tax = { manual: false, before: before, after: after, refund: refund, rate: before.pct, rateAfter: afterBr.pct, sameBracket: before.pct === afterBr.pct };
       push('kojoTotal', '所得控除の合計（医療費控除の前）', kojoTotal, kojoEstimated ? '見積もり: 社会保険料 ' + yen(d.shakai) + ' ＋ 基礎控除 ' + yen(kojoTotal - d.shakai) : '入力した金額');
       push('taxable0', '課税所得（医療費控除の前）', before.taxable, '総所得金額等 − 所得控除の合計（1,000円未満切り捨て）');
-      push('tax0', d.mode === 'kyuyo' ? '所得税（年末調整の年税額）' : '所得税（医療費控除の前）', before.total,
-        '速算表 ' + before.pct + '%' + (before.minus ? ' − ' + yen(before.minus) : '') + ' = ' + yen(before.kijun) + '、× 102.1%' + (d.mode === 'kyuyo' ? '（100円未満切り捨て）' : '（復興特別所得税は1円未満切り捨て）'));
+      push('tax0', nencho ? '所得税（年末調整の年税額）' : '所得税（医療費控除の前）', before.total,
+        '速算表 ' + before.pct + '%' + (before.minus ? ' − ' + yen(before.minus) : '') + ' = ' + yen(before.kijun) + '、× 102.1%' + (nencho ? '（100円未満切り捨て）' : '（復興特別所得税は1円未満切り捨て）'));
       push('taxable1', '課税所得（医療費控除の後）', after.taxable, '前の課税所得の計算から さらに ' + yen(kojo) + ' を引く（1,000円未満切り捨て）');
       push('tax1', '所得税（確定申告）', after.total, '速算表 ' + after.pct + '%' + (after.minus ? ' − ' + yen(after.minus) : '') + ' = ' + yen(after.kijun) + ' ＋ 復興特別所得税 ' + yen(after.fukko));
       push('refund', '戻る所得税（目安）', refund, '前の税額 − 後の税額' + (tax.sameBracket && refund ? '（税率 ' + before.pct + '% のまま。およそ 控除額 × ' + before.pct + '% × 102.1%）' : ''), 'total');

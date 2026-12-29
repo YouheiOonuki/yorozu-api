@@ -9,8 +9,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 54110,
-  "sha256": "fbee0b4706b0e69409372a2efb5869c272b911dacf4291d3bfbbc10f71291471"
+  "bytes": 55267,
+  "sha256": "09fbbd69d637ff25bf68e981dc4d90b05a41434ecc36515154680079a63ac2ae"
  },
  "GET /v1": {
   "status": 200,
@@ -22,8 +22,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 54110,
-  "sha256": "fbee0b4706b0e69409372a2efb5869c272b911dacf4291d3bfbbc10f71291471"
+  "bytes": 55267,
+  "sha256": "09fbbd69d637ff25bf68e981dc4d90b05a41434ecc36515154680079a63ac2ae"
  },
  "GET /v1/": {
   "status": 200,
@@ -35,8 +35,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 54110,
-  "sha256": "fbee0b4706b0e69409372a2efb5869c272b911dacf4291d3bfbbc10f71291471"
+  "bytes": 55267,
+  "sha256": "09fbbd69d637ff25bf68e981dc4d90b05a41434ecc36515154680079a63ac2ae"
  },
  "GET /v1/nenmatsu": {
   "status": 200,
@@ -74,8 +74,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 7627,
-  "sha256": "0a4ff7cd64ad0646398f6d6c1531e65d7da69b7a6966c4a55e557190f49d3df6"
+  "bytes": 7958,
+  "sha256": "43b95369f8515ade7cd0ac0babd60b294236de058522a53bb3f65e1972cee18f"
  },
  "GET /v1/nenkin-kuriage": {
   "status": 200,
@@ -165,8 +165,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 16918,
-  "sha256": "6bef78609e8ef8f64c5c591a2dd9a3a2b578922a1c856abdf8c556fa2c87a946"
+  "bytes": 16963,
+  "sha256": "8df825ff80ffe144d2e2dcd384dc1ca7c733d42b5a45e6c2c87ef80b0fab3589"
  },
  "GET /v1/iryohi": {
   "status": 200,
@@ -191,8 +191,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 10190,
-  "sha256": "bd795779a3b465f60fdbc1adb5c3eebfdb179811f69825a3a174fe5cd277b701"
+  "bytes": 10197,
+  "sha256": "065cb8a3d7ba110c65d7b5275728ca642f5b5a81a051511d935681f2b43fc224"
  },
  "GET /v1/dattai": {
   "status": 200,
@@ -334,8 +334,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 3148,
-  "sha256": "c44f285ac8280e9e1408786285075320c574328650cbb37f4665622c7617c4a0"
+  "bytes": 3165,
+  "sha256": "36e7c4b86ac97b9cba06ed736657ea3ace2645e89f468fdc613835a2582a2df1"
  },
  "POST /v1/nenmatsu": {
   "status": 200,
@@ -399,8 +399,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 7627,
-  "sha256": "0a4ff7cd64ad0646398f6d6c1531e65d7da69b7a6966c4a55e557190f49d3df6"
+  "bytes": 7958,
+  "sha256": "43b95369f8515ade7cd0ac0babd60b294236de058522a53bb3f65e1972cee18f"
  },
  "POST /v1/kogaku 平らな名前": {
   "status": 400,
@@ -620,8 +620,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 81176,
-  "sha256": "6f424de62cf6defe9f2f624671f8e00e2b5b43983ac2f1632e6fd1bfae47d2f1"
+  "bytes": 82415,
+  "sha256": "07a9dfa665503cb670c24d0dc358c17ab037e7b0bde7f342bb6e1c60368eb55f"
  },
  "MCP tools/call calc_year_end_tax_adjustment": {
   "status": 200,
@@ -659,8 +659,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 14434,
-  "sha256": "364c5753dafa30e4f8a160243ada38a526a5997e987ad08588f3b8df9e31dbe2"
+  "bytes": 15100,
+  "sha256": "2ef73c7089ec6a9fda6032d7c3452d3893f7c9d58587a2c10a5a3f3ab403b286"
  },
  "MCP tools/call calc_pension_start_age": {
   "status": 200,
@@ -750,8 +750,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 32219,
-  "sha256": "91f0c79da0fb80af764dcc374cb1aa0c05f2c1a0647bc4f90547d985bcf32ae8"
+  "bytes": 32303,
+  "sha256": "10e4d0868e83e62967bcf203cbcc2200cee742272e00128ed02998b0fd4e7b2a"
  },
  "MCP tools/call calc_medical_expense_deduction": {
   "status": 200,
@@ -776,8 +776,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 19948,
-  "sha256": "c7c354436909741e26fda8fac1bff5683644d3f8e0a490c724d94aafde0f477e"
+  "bytes": 19962,
+  "sha256": "617056e619a4056f2fded3d78dee4ea6aa77b0325099f26d830bcfd0b2493657"
  },
  "MCP tools/call calc_pension_lump_sum_withdrawal": {
   "status": 200,
@@ -919,8 +919,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 6392,
-  "sha256": "ccd6e42423a694da6519b84f897d420e151a43895126426c82397e8dff7ec003"
+  "bytes": 6426,
+  "sha256": "498915f3aeb7147b7a7c87fbcf93a5acb9f40c15fe9a2eb3342fefd85e0a9003"
  },
  "MCP tools/call list_high_cost_medical_categories": {
   "status": 200,

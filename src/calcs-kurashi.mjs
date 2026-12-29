@@ -114,8 +114,8 @@ export const CALCS_KURASHI = [
     title: '社会保険（厚生年金・健康保険）の加入判定',
     area: { ja: '社会保険の加入', en: 'social insurance eligibility' },
     description: {
-      ja: '週の所定労働時間・勤務先の規模・学生かどうか・雇用の見込みから、パート・アルバイトが社会保険（厚生年金・健康保険）の加入対象かを判定します。月の給与を送ると、保険料（本人負担）の目安も返します。',
-      en: 'Social insurance (employees\' pension and health insurance) eligibility for part-time workers in Japan, judged from weekly contracted hours, employer size, student status and expected length of employment. If a monthly wage is sent, it also returns a guide to the employee share of the premiums.',
+      ja: '週の所定労働時間・勤務先の規模・学生かどうか・雇用の見込みから、パート・アルバイトが社会保険（厚生年金・健康保険）の加入対象かを判定します。勤務先の業種・人数や勤務日数を確かめないと決まらないときは status が check で、ask に確かめるもの（sole 業種と人数、size 会社の人数、days 勤務日数）が入ります。月の給与を送ると、保険料（本人負担）の目安も返します。',
+      en: 'Social insurance (employees\' pension and health insurance) eligibility for part-time workers in Japan, judged from weekly contracted hours, employer size, student status and expected length of employment. When the answer depends on something still to be confirmed, status is check and ask says what: sole (line of business and headcount of a sole proprietor), size (company headcount) or days (monthly working days). If a monthly wage is sent, it also returns a guide to the employee share of the premiums.',
     },
     ...inputOf({
       weeklyHours: own('週の所定労働時間（契約上の時間）'),
@@ -124,7 +124,7 @@ export const CALCS_KURASHI = [
         public: ['国・地方公共団体', 'national or local government'], sole: ['個人経営', 'sole proprietor'], unknown: ['わからない', 'not sure'],
       }, '勤務先の規模', 'employer size'),
       fullTimeHours: number('正社員の週の所定労働時間（既定 40）', '', { above: 0 }),
-      daysThreeQuarter: oneOf({ yes: ['はい', 'yes'], no: ['いいえ', 'no'], unknown: ['わからない', 'not sure'] }, '月の勤務日数が正社員の 4 分の 3 以上か', 'whether you work at least three quarters of the monthly days of a full-time employee', { def: 'no' }),
+      daysThreeQuarter: oneOf({ yes: ['はい', 'yes'], no: ['いいえ', 'no'], unknown: ['わからない', 'not sure'] }, '月の勤務日数が正社員の 4 分の 3 以上か', 'whether you work at least three quarters of the monthly days of a full-time employee', { def: 'unknown' }),
       overTwoMonths: oneOf({ yes: ['はい', 'yes'], no: ['いいえ', 'no'] }, '2 か月を超えて働く見込みか', 'whether you expect to work for more than two months', { def: 'yes' }),
       student: oneOf({ none: ['学生でない', 'not a student'], daytime: ['昼間の学生', 'daytime student'], other: ['夜間・通信制・定時制・休学中など', 'evening, correspondence or part-time course, on leave of absence, etc.'] }, '学生か', 'student status', { def: 'none' }),
       monthlyWage: number('月の給与（円。保険料の目安を出すとき）'), date: day('判定日 YYYY-MM-DD（省略すると日本時間の今日）'),
@@ -136,7 +136,7 @@ export const CALCS_KURASHI = [
       const { employer, daysThreeQuarter, overTwoMonths, student } = input;
       const fullTimeHours = num(input.fullTimeHours, 40);
       const date = input.date || todayJst();
-      const r = Shaho.judge({ weeklyHours: hours, fullTimeHours, daysThreeQuarter: daysThreeQuarter || 'no', overTwoMonths: overTwoMonths || 'yes', student: student || 'none', employer, monthlyWage: input.monthlyWage }, date);
+      const r = Shaho.judge({ weeklyHours: hours, fullTimeHours, daysThreeQuarter: daysThreeQuarter || 'unknown', overTwoMonths: overTwoMonths || 'yes', student: student || 'none', employer, monthlyWage: input.monthlyWage }, date);
       // 保険料の目安は、画面と同じく「対象」か「確認が必要」のときだけ
       const premium = r.status !== 'not' ? Shaho.estimatePremium(input.monthlyWage) : null;
       return { ok: true, date, ...r, premium };

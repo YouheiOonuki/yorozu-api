@@ -95,7 +95,7 @@
     var koseiBase = k2 < 0 ? Math.round(d.kosei * (1000 + permille(k2, d.birth)) / 1000) : d.kosei;
     var avg = 1;
     if (k2 > 0 && workMonths > 0) {
-      var w = Math.min(k2, workMonths);
+      var w = Math.min(k2, workMonths - 1);                  // 数えるのは65歳に達した月の翌月から（厚年令3条の5の2第2項）
       avg = (w * supply + (k2 - w)) / k2;                    // 平均支給率（待機の月のうち働いた月は支給率、ほかは1）
     }
     var add = k2 > 0 ? d.kosei * permille(k2, d.birth) / 1000 * avg : 0;

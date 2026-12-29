@@ -134,14 +134,17 @@
     if (key === 'osaka') {
       if (d.status === 'gai') return { status: 'notcalc', add: 0, school: 0, name: P.name, key: key };
       if (!d.osakaSuishin) return { status: 'nosuishin', add: 0, school: 0, name: P.name, key: key };
-      if (d.type === 'tsu') {
-        if (d.feeMode !== 'unit') return { status: 'notcalc', add: 0, school: 0, name: P.name, key: key };
-        var coveredU = Math.min(d.unitFee, P.standardUnit) * units;
-        var schoolU = Math.max(0, d.unitFee - P.standardUnit) * units;
-        return { status: 'ok', add: Math.max(0, coveredU - nat), school: schoolU, covered: coveredU, name: P.name, key: key,
-          rule: '国と府で 1単位 ' + yen(P.standardUnit) + '（標準授業料）まで。超える分は学校が負担' };
+      var base = fee + (d.shisetsu || 0);   // 対象の生徒は、授業料も施設整備費等も払わない（府内校の案内の留意事項 4）
+      if (d.type === 'tsu' && d.feeMode !== 'unit') {
+        // 年額の通信制: 標準授業料が示されていないので、国を超える分を府と学校に分けない
+        return { status: 'ok', add: 0, school: base - nat, mixed: true, withShisetsu: true, name: P.name, key: key,
+          rule: '国を超える分は、府の補助と学校の負担' };
       }
-      var base = fee + (d.shisetsu || 0);
+      if (d.type === 'tsu') {
+        var coveredU = Math.max(nat, Math.min(base, P.standardUnit * units));   // 国の額が標準授業料より多ければ国の額
+        return { status: 'ok', add: coveredU - nat, school: base - coveredU, covered: coveredU, withShisetsu: true, name: P.name, key: key,
+          rule: '授業料＋施設整備費等を、国と府で 1単位 ' + yen(P.standardUnit) + '（標準授業料）まで。超える分は学校が負担' };
+      }
       var covered = Math.min(base, P.standard);
       return { status: 'ok', add: Math.max(0, covered - nat), school: Math.max(0, base - P.standard), covered: covered, withShisetsu: true, name: P.name, key: key,
         rule: '授業料＋施設整備費等を、国と府で ' + yen(P.standard) + '（標準授業料）まで。超える分は学校が負担' };
@@ -215,14 +218,9 @@
         row.selfFee = null;
       } else if (p.withShisetsu) {
         // 大阪府: 授業料＋施設整備費等をまとめて国と府で標準授業料まで、超える分は学校が負担 → 保護者の負担は 0
-        //（国 ＋ 府 ＝ min(授業料＋施設費, 63万円)、学校の負担 ＝ 残り。合計はちょうど 授業料＋施設費）
-        row.selfFee = 0;
+        //（国 ＋ 府 ＝ min(授業料＋施設費, 63万円)、学校の負担 ＝ 残り。合計はちょうど 授業料＋施設費）。単位制で支援の対象の単位を超える分は授業料どおり
+        row.selfFee = d.feeMode === 'unit' ? (d.units - units) * d.unitFee : 0;
         row.selfShisetsu = 0;
-      } else if (p.key === 'osaka' && p.status === 'ok' && d.feeMode === 'unit') {
-        // 大阪府の通信制（単位制）: 支給の対象の単位は 0。30 単位を超える分は授業料どおり
-        var unsupported = (d.units - units) * d.unitFee;
-        row.selfFee = Math.max(0, unsupported);
-        row.selfShisetsu = shisetsu;
       } else {
         row.selfFee = Math.max(0, fee - nat - p.add - p.school);
         row.selfShisetsu = shisetsu - (p.shisetsuAid || 0);   // 埼玉県の施設費等の補助（ほかは 0）

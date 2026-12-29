@@ -425,8 +425,9 @@
     };
 
     // ふるさと納税の上限の目安（今の年度だけ。自己負担 2,000 円で済む寄附額）
+    // 非課税限度額に近い人の減額（genKei）がある間は出さない: 減額は寄附の控除を引いた後の所得割で決まるので、控除の分だけ減額が小さくなる（附則3条の3第2項・第5項）
     var furusato = null;
-    if (nendo === JV.CURRENT && prefA + cityA > 0 && nen && nen.ok && !special && !shotokuHikazei) {
+    if (nendo === JV.CURRENT && prefA + cityA > 0 && nen && nen.ok && !special && !shotokuHikazei && !(genKei > 0)) {
       var f = y.furusato;
       var shotokuKiso = N.kisoKojo(goukei, y.taxYear);
       var adj = diffSum + Math.max(0, shotokuKiso - f.kisoMinus);

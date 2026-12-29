@@ -84,6 +84,11 @@ const PERIOD = oneOf(
   '診療月の表', 'table by month of treatment', { def: ['今月の表', 'the table for the current month'] },
 );
 
+const FURUSATO_NONE = {
+  furusatoNote: 'ふるさと納税の上限の目安は出ない。所得が非課税限度額に近く、所得割が減額されている（genKei）。寄附をするとこの減額が小さくなり、自己負担が2,000円を超える。',
+  furusatoNote_en: 'No estimate of the furusato nozei (hometown tax donation) limit. Your income is close to the exemption threshold, so the income-based levy is already reduced (genKei). A donation makes that reduction smaller, so your own cost would exceed 2,000 yen.',
+};
+
 export const CALCS = [
   {
     name: 'nenmatsu', tool: 'calc_year_end_tax_adjustment', page: SITE + 'seido-keisan/nenmatsu/',
@@ -135,7 +140,9 @@ export const CALCS = [
     constants: ['y'],   // 年度の値の表
     run(input) {
       const nendo = num(input.nendo, JuminzeiV.CURRENT);
-      return withChosei(input, JuminzeiV.nendo[nendo].taxYear, (i, opt) => Juminzei.calc(i, nendo, opt), () => Juminzei.normalizeInput(input).income);
+      const r = withChosei(input, JuminzeiV.nendo[nendo].taxYear, (i, opt) => Juminzei.calc(i, nendo, opt), () => Juminzei.normalizeInput(input).income);
+      // 所得割が減額されている人には、lib がふるさと納税の上限を出さない（furusato が null）。その訳を画面と同じ中身で返す
+      return !r.furusato && r.genKei > 0 && nendo === JuminzeiV.CURRENT ? { ...r, ...FURUSATO_NONE } : r;
     },
     meta() { return { source: src(JuminzeiV.SOURCES), checked: JuminzeiV.CHECKED, lib: lib('seido-keisan', ['lib/juminzei.js', 'lib/juminzei-values.js', 'lib/nenmatsu.js']) }; },
   },

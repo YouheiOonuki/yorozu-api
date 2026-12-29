@@ -30,7 +30,7 @@ const idsOf = (rows) => rows.map((x) => [x.id, [x.label]]);
 const grades = (g, ja) => ({ [g]: own(ja), ...Object.fromEntries(NaishinV.SUBJECTS.map((s) => [g + '.' + s.id, oneOf([1, 2, 3, 4, 5], '', '', { as: 'num', hidden: true })])) });
 const sum9 = (ja) => num(ja, '', { min: 9, max: 45, int: true });
 // 学力検査の満点（lib は範囲の外の点を無かったことにする）
-const gakuMax = (i) => (i.pref === 'tokyo' ? ([3, '3'].includes(i.kyoka) ? 300 : 500) : i.pref === 'kanagawa' ? ([300, '300'].includes(i.gakuMax) ? 300 : 500) : P[i.pref]?.gakuMax ?? 500);
+const gakuMax = (i) => (i.pref === 'tokyo' ? ([3, '3'].includes(i.kyoka) ? 300 : 500) : i.pref === 'kanagawa' ? ([300, '300'].includes(i.gakuMax) ? 300 : 500) : PREFS.includes(i.pref) ? P[i.pref].gakuMax ?? 500 : 500);
 const mensetsuMax = (i) => P.saitama.mensetsuBase * ([2, '2'].includes(i.mmul) ? 2 : 1);
 const RATIOS = { tokyo: mapOf(idsOf(P.tokyo.ratios)), saitama: mapOf(idsOf(P.saitama.yearRatios)) };
 

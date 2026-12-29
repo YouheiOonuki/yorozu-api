@@ -65,7 +65,13 @@ const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const cut = (s, n) => (s.length > n ? s.slice(0, n) + '…' : s);
 const fail = (path, j, e) => ({ ok: false, error: cut(path, 60), message: j + ' / ' + e });
 // more は、返事の文を作る側（LINE）が読む形の「通る値」: accepts（決まった値の一覧）・max（数の上限）
-const refuse = (path, v, j, e, more) => ({ ...fail(path, path + ' の ' + cut(JSON.stringify(v), 40) + ' は使えません。' + j, path + ': ' + cut(JSON.stringify(v), 40) + ' is not accepted. ' + e), ...more });
+// 断る文に出す値（[日本語, 英語]）。長い字は頭だけを、配列とオブジェクトは中身を見ずに種類だけを出す。数を JSON.stringify に渡すと Infinity が null になる
+const sent = (v) => {
+  if (typeof v === 'object' && v !== null) return Array.isArray(v) ? ['配列', 'an array'] : ['オブジェクト', 'an object'];
+  const s = cut(typeof v === 'string' ? JSON.stringify(v.slice(0, 60)) : String(v), 40);
+  return [s, s];
+};
+const refuse = (path, v, j, e, more) => ({ ...fail(path, path + ' の ' + sent(v)[0] + ' は使えません。' + j, path + ': ' + sent(v)[1] + ' is not accepted. ' + e), ...more });
 const unknown = (path, names) => (names.length
   ? fail(path, cut(path, 60) + ' という欄はありません。使える欄は ' + names.join('・'), 'There is no input named ' + cut(path, 60) + '. Use ' + names.join(', '))
   : fail(path, cut(path, 60) + ' という欄はありません', 'There is no input named ' + cut(path, 60)));
@@ -86,8 +92,13 @@ function checkNumber(path, f, v, input) {
   if (max !== undefined) { range.push(f.above === undefined ? f.min + ' から ' + max + ' までの' : max + ' 以下の'); rangeEn.push(f.above === undefined ? 'from ' + f.min + ' to ' + max : 'up to ' + max); }
   return refuse(path, v, range.join('、') + (f.int ? '整数' : '数字') + (f.unit ? '（円）' : '') + 'です', 'Use ' + (f.int ? 'an integer' : 'a number') + (f.unit ? ' of yen' : '') + ' ' + rangeEn.join(', '), max === undefined ? undefined : { max });
 }
+// 有限でない数（JSON の 1e999）と、数に直すと有限でなくなる字（"1e999"・"Infinity"・"NaN"・長い桁）
+const nonFinite = (v) => (typeof v === 'number' ? !Number.isFinite(v) : typeof v === 'string' && (Math.abs(Number(v)) === Infinity || /^\s*[+-]?nan\s*$/i.test(v)));
+const refuseNonFinite = (path, v) => refuse(path, v, '有限の数を送ってください', 'Send a finite number');
 function checkValue(path, f, v, input) {
-  if (empty(v) || f.kind === 'own') return null;
+  if (empty(v)) return null;
+  if (f.kind === 'own' ? nonFinite(v) : nonFinite(v) && typeof v === 'number') return refuseNonFinite(path, v);
+  if (f.kind === 'own') return null;
   if (f.kind === 'num') return checkNumber(path, f, v, input);
   if (f.kind === 'bool') return f.accepts.includes(v) ? null : refuse(path, v, 'true か false（JSON では引用符なし）です', 'Use true or false (without quotes in JSON)');
   if (f.kind === 'text') return f.reads(v) ? null : refuse(path, v, f.form[0] + 'です', 'Use ' + f.form[1]);
@@ -117,7 +128,7 @@ function checkList(path, f, v, input) {
   return null;
 }
 
-/** 表 → { params: 引数の説明, schema: MCP の型と enum, check(input): 入力の誤り { ok: false, error: 欄, message } か null } */
+/** 表 → { params: 引数の説明, schema: MCP の型と enum, fields: 欄の名前の全部, check(input): 入力の誤り { ok: false, error: 欄, message } か null } */
 export function inputOf(fields) {
   // 検査が引く形（入れ子は group、配列は list）にまとめる
   const top = {};
@@ -140,6 +151,7 @@ export function inputOf(fields) {
   return {
     params: Object.fromEntries(shown(fields).map(([k, f]) => [k, describe(f, k)])),
     schema: Object.fromEntries(shown(fields).map(([k, f]) => [k, schemaOf(f)])),
+    fields: Object.keys(fields),   // 説明に載せない欄（hidden）も含む全部の名前。壊れた入力の試験（tests/robust.test.mjs）が当てる
     check(input) {
       for (const [k, v] of Object.entries(input ?? {})) {
         if (/^(_|utm_)/.test(k)) continue;   // キャッシュよけ・計測の印
@@ -148,7 +160,7 @@ export function inputOf(fields) {
         if (!f) {
           const flat = /^([a-z0-9]+)\.(?:\d+\.)?[a-z0-9]+$/i.exec(k);   // JSON の本文に「spouse.has」を平らに入れた（GET と MCP は入れ子に直してから来る）
           bad = flat && Object.hasOwn(top, flat[1]) && top[flat[1]].kind !== 'num' ? fail(k, cut(k, 60) + ' は、JSON の本文では入れ子（' + nested(k) + ' の形）で送ります', cut(k, 60) + ': in a JSON body, send it nested, like ' + nested(k)) : unknown(k, names);
-        } else bad = f.kind === 'group' ? (empty(v) || (f.ownShape && !isObj(v)) ? null : checkGroup(k, f.fields, v, input)) : checkValue(k, f, v, input);
+        } else bad = f.kind === 'group' ? (empty(v) ? null : f.ownShape && !isObj(v) ? (nonFinite(v) ? refuseNonFinite(k, v) : null) : checkGroup(k, f.fields, v, input)) : checkValue(k, f, v, input);
         if (bad) return bad;
       }
       return null;

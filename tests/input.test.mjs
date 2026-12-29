@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import W from '../src/index.mjs';
 import { mcp, mcpTools } from '../src/app.mjs';
 import { CALCS } from '../src/calcs.mjs';
+import { BASE, put } from './base-input.mjs';
 import Juminzei from '../vendor/seido-keisan/lib/juminzei.js';
 import Kogaku from '../vendor/seido-keisan/lib/kogaku.js';
 import KogakuV from '../vendor/seido-keisan/lib/kogaku-values.js';
@@ -16,17 +17,7 @@ import Dattai from '../vendor/seido-keisan/lib/pension-refund.js';
 import TakeHome from '../vendor/seido-keisan/lib/take-home.js';
 
 const by = Object.fromEntries(CALCS.map((c) => [c.name, c]));
-const NOW = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 7);
 const LIBS = { juminzei: Juminzei, kogaku: Kogaku, shienkin: Shienkin, ikukyu: Ikukyu, iryohi: Iryohi, koko: Koko, dattai: Dattai, 'take-home': TakeHome };
-// どの道具も通る最小の入力
-const BASE = {
-  juminzei: { income: 5000000, shakai: 700000 }, kogaku: { cat: Kogaku.periodFor(NOW).cats[0].id, rows: [{ cost: 1000000 }] }, 'nenkin-kuriage': { birth: '1961-04-02', kiso: 800000 },
-  shienkin: { amount: 300000 }, invoice: { uriage: 5500000 }, wareki: { date: '令和8年1月1日' }, gakunen: { birth: '2018-05-01' }, tonight: {},
-  ikukyu: { dueDate: '2026-10-01', salary: 300000 }, iryohi: { hiyo: 300000, income: 5000000, kojo: 1000000 }, koko: { fee: 450000 }, dattai: { ep: { months: 36, last: '2026-03', salary: 250000 } }, kaitei: {},
-  'take-home': { amount: 300000 }, yobosesshu: { birth: '2026-01-15' }, naishin: { pref: 'tokyo', g: Object.fromEntries(['kokugo', 'shakai', 'sugaku', 'rika', 'eigo', 'ongaku', 'bijutsu', 'hotai', 'gika'].map((k) => [k, 3])) },
-  shusseki: { total: 70, ratio: '2/3' }, atonannichi: { date: '2027-01-01' }, loan: { principal: 30000000, years: 35, rate: 1 }, denki: { items: [{ watt: 100, hours: 5, days: 30 }] },
-  'denki-kaikae': { oldWatt: 100, newWatt: 50, hours: 5, days: 30 }, shaho: { weeklyHours: 25, employer: '51+' }, nenmatsu: { income: 5000000 },
-};
 // 欄の形は通り、計算の側が断る入力: [計算, 差し替える欄, error]
 const RUN_BAD = [
   ['nenmatsu', { income: 100000000 }, 'income'], ['wareki', { date: '2026-02-30' }, 'date'], ['gakunen', { birth: 'abc' }, 'birth'], ['tonight', { pref: 'abc' }, 'pref'],
@@ -37,7 +28,6 @@ const RUN_BAD = [
   ['atonannichi', { date: '2026-02-30' }, 'date'], ['atonannichi', { end: '2026-02-30' }, 'end'], ['loan', { principal: 0 }, 'input'], ['loan', { years: 'abc' }, 'years'], ['loan', { rate: -1 }, 'input'],
   ['denki', { items: [] }, 'items'], ['denki-kaikae', { oldWatt: undefined }, 'oldWatt'], ['denki-kaikae', { method: 'annual' }, 'oldAnnualKwh'], ['shaho', { weeklyHours: 0 }, 'weeklyHours'],
 ];
-const put = (input, path, v) => { const o = structuredClone(input); const s = path.split('.'); let at = o; s.slice(0, -1).forEach((k, i) => { at = at[k] ??= /^\d+$/.test(s[i + 1]) ? [] : {}; }); at[s.at(-1)] = v; return o; };
 const read = (o, path) => path.split('.').reduce((a, k) => a?.[k], o);
 const leaves = (o, at = '') => Object.entries(o).flatMap(([k, v]) => (Array.isArray(v) ? leaves(v[0] ?? {}, at + k + '.0.') : v && typeof v === 'object' ? leaves(v, at + k + '.') : [at + k]));
 const post = async (name, body) => { const r = await W.fetch(new Request('http://localhost/v1/' + name, { method: 'POST', body: JSON.stringify(body) })); return { status: r.status, ...(await r.json()) }; };

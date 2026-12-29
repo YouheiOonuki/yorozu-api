@@ -111,9 +111,9 @@ test('認証なし・CORS *・キャッシュさせない・入力を console �
   assert.ok(!/Free プランのまま|請求は起きない/.test(toml));
 });
 
-test('クエリの入れ子と配列（rows.0.cost）、__proto__ は無視', () => {
-  const o = parseQuery(new URLSearchParams('a.b=1&rows.0.cost=2&rows.1.age=o70&x=true&__proto__.p=1'));
-  assert.deepEqual(o, { a: { b: '1' }, rows: [{ cost: '2' }, { age: 'o70' }], x: true });
+test('クエリの入れ子と配列（rows.0.cost）、知らない名前は入れ子にしない、__proto__ は無視', () => {
+  const o = parseQuery(new URLSearchParams('spouse.has=1&rows.0.cost=2&rows.1.age=o70&x=true&a.999=1&__proto__.p=1'));
+  assert.deepEqual(o, { spouse: { has: '1' }, rows: [{ cost: '2' }, { age: 'o70' }], x: true, 'a.999': '1' });
   assert.equal({}.p, undefined);
 });
 

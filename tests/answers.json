@@ -9,8 +9,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 52694,
-  "sha256": "b91f7f692cc263dd86a02bc7ba54e911c6db0ba6f866c87f0ddf1e09d51d6647"
+  "bytes": 53273,
+  "sha256": "c6a1f608a1e755016a7c7a7306a853e209c0d782fbe7601bb33a6325d988ff63"
  },
  "GET /v1": {
   "status": 200,
@@ -22,8 +22,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 52694,
-  "sha256": "b91f7f692cc263dd86a02bc7ba54e911c6db0ba6f866c87f0ddf1e09d51d6647"
+  "bytes": 53273,
+  "sha256": "c6a1f608a1e755016a7c7a7306a853e209c0d782fbe7601bb33a6325d988ff63"
  },
  "GET /v1/": {
   "status": 200,
@@ -35,8 +35,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 52694,
-  "sha256": "b91f7f692cc263dd86a02bc7ba54e911c6db0ba6f866c87f0ddf1e09d51d6647"
+  "bytes": 53273,
+  "sha256": "c6a1f608a1e755016a7c7a7306a853e209c0d782fbe7601bb33a6325d988ff63"
  },
  "GET /v1/nenmatsu": {
   "status": 200,
@@ -152,8 +152,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 3013,
-  "sha256": "20a0726767c6173a87bb97cc6b73b4ea6fa4ffef1000686678de5649fdd5aca2"
+  "bytes": 3070,
+  "sha256": "0b2664014c86e0393049f8f521cd4a1adc27f9efb8de14e8cdbaf4d1a9356b97"
  },
  "GET /v1/ikukyu": {
   "status": 200,
@@ -620,8 +620,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 79916,
-  "sha256": "77da9ac7a7e88b575b5495bc338307fe04978e74de9ea2c6b46c749356516f3e"
+  "bytes": 80339,
+  "sha256": "5c294f5c54db0ce0ab817cd2f1d45ad1dbee2ea987239bb86d7bde3145817dfe"
  },
  "MCP tools/call calc_year_end_tax_adjustment": {
   "status": 200,
@@ -737,8 +737,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 6094,
-  "sha256": "779b92815d85954aa59993ae5af331991323952295cd03a70ee0153943dd8280"
+  "bytes": 6205,
+  "sha256": "5de745cd19e90ae68ea2c29b877e4090c740be7cd39d7d42fb6fd924871f3930"
  },
  "MCP tools/call calc_childcare_leave_benefit": {
   "status": 200,

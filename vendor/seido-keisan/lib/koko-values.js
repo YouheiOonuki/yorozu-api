@@ -165,6 +165,7 @@
     CHECKED: CHECKED,
     STALE_MONTHS: 12,
     nendo: '令和8年度',
+    validTo: '2027-03',           // nendo の終わりの月。過ぎたら画面に注意を出す
     GAISAN: { koritsu: 118800, shiritsu: 457200 },   // 令和9年度の概算要求の全日制の上限（SOURCES の gaisan）
     OSAKA_SHISETSU: OSAKA_SHISETSU,
     SOURCES: SOURCES,

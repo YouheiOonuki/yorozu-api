@@ -28,7 +28,7 @@ test('入る夜は極大から 24 時間以内だけ', () => {
   assert.deepEqual(nights('2027-08-06', 14), ['2027-08-12', '2027-08-13']);
   assert.deepEqual(nights('2027-12-08', 14), ['2027-12-14', '2027-12-15']);
   assert.deepEqual(nights('2027-04-15', 90), [], '放射点の位置を持たない群は入れない');
-  assert.equal(at('東京', '2027-06-15').meteor, null);
+  for (const pref of ['東京', '福岡', '沖縄', '北海道']) for (const date of ['2027-01-02', '2027-06-15']) assert.equal(at(pref, date).meteor, null, pref + ' ' + date);
 });
 
 test('47 都道府県: 21 時に出ていなければ、翌 6 時までに昇る', () => {

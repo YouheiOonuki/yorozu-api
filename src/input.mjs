@@ -117,7 +117,7 @@ function checkList(path, f, v, input) {
   return null;
 }
 
-/** 表 → { params: 引数の説明, schema: MCP の型と enum, check(input): 入力の誤り { ok: false, error: 欄, message } か null } */
+/** 表 → { params: 引数の説明, schema: MCP の型と enum, fields: 欄の名前の全部, check(input): 入力の誤り { ok: false, error: 欄, message } か null } */
 export function inputOf(fields) {
   // 検査が引く形（入れ子は group、配列は list）にまとめる
   const top = {};
@@ -140,6 +140,7 @@ export function inputOf(fields) {
   return {
     params: Object.fromEntries(shown(fields).map(([k, f]) => [k, describe(f, k)])),
     schema: Object.fromEntries(shown(fields).map(([k, f]) => [k, schemaOf(f)])),
+    fields: Object.keys(fields),   // 説明に載せない欄（hidden）も含む全部の名前。壊れた入力の試験（tests/robust.test.mjs）が当てる
     check(input) {
       for (const [k, v] of Object.entries(input ?? {})) {
         if (/^(_|utm_)/.test(k)) continue;   // キャッシュよけ・計測の印

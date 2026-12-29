@@ -33,6 +33,8 @@ export function meta(calc, input) {
   return { calc: calc.name, page: calc.page, source: m.source, checked: m.checked, disclaimer: DISCLAIMER.ja, disclaimer_en: DISCLAIMER.en, lib: m.lib, api_version: VERSION };
 }
 
+// 配列の添字の上限。大きい添字（rows.4294967294）で長さ 43 億の配列を作ると、字に直す所で返ってこない。受ける件数の上限（いちばん多い欄で 600）より大きいので、丸めた物は検査が断る
+const MAX_INDEX = 1000;
 // クエリ（a.b=1&rows.0.cost=2）を入れ子のオブジェクトにする。数字は lib の正規化（num など）が読むので文字のまま、true/false だけ真偽にする
 export function parseQuery(params) {
   const out = {};
@@ -41,7 +43,8 @@ export function parseQuery(params) {
     const path = k.split('.');
     if (path.some((p) => p === '__proto__' || p === 'constructor' || p === 'prototype')) continue;
     let o = out;
-    path.forEach((p, i) => {
+    path.forEach((seg, i) => {
+      const p = Array.isArray(o) && Number(seg) > MAX_INDEX ? MAX_INDEX : seg;
       if (i === path.length - 1) { o[p] = v; return; }
       if (o[p] === undefined || typeof o[p] !== 'object') o[p] = /^\d+$/.test(path[i + 1]) ? [] : {};
       o = o[p];
@@ -204,12 +207,14 @@ export const handler = {
       const fn = calc.extra && calc.extra[m[2]];
       if (!fn) return json({ error: 'not found' }, 404);
       // 本体の計算（runCalc）と同じく、投げたら 400 の JSON（10-19 の Workers の点検 #6。前は 500 で JSON でも CORS 付きでもなかった）
-      const bad = calc.extraInput[m[2]].check(input);
-      if (bad) return json({ result: bad, meta: meta(calc, input) }, 400);
-      try { return json({ result: fn(input), meta: meta(calc, input) }); } catch { return json({ error: '計算できませんでした / calculation failed', meta: meta(calc, input) }, 400); }
+      try {
+        const bad = calc.extraInput[m[2]].check(input);
+        if (bad) return json({ result: bad, meta: meta(calc, {}) }, 400);
+        return json({ result: fn(input), meta: meta(calc, input) });
+      } catch { return json({ error: '計算できませんでした / calculation failed', meta: meta(calc, {}) }, 400); }
     }
     let out;
-    try { out = runCalc(calc, input); } catch { return json({ error: '計算できませんでした / calculation failed', meta: meta(calc, input) }, 400); }
+    try { out = runCalc(calc, input); } catch { return json({ error: '計算できませんでした / calculation failed', meta: meta(calc, {}) }, 400); }   // 確かめの途中で投げる値（深い入れ子など）も在るので、meta に入力を渡さない
     // 入力の誤り（run が { ok: false, error: 欄の名前 } を返した）は 400。中身は 200 のときと同じ形（yorozu-plans ROADMAP 7.69.1）
     return json(out, out.result && out.result.ok === false ? 400 : 200);
   },

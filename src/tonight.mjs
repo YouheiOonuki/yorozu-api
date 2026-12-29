@@ -21,9 +21,18 @@ const PLANET_JA = { mercury: '水星', venus: '金星', mars: '火星', jupiter:
 const DIR8 = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'];
 export const dir8 = (azDeg) => DIR8[Math.round((((azDeg % 360) + 360) % 360) / 45) % 8];
 
-/** 都道府県の名前（「大阪」でも「大阪府」でも。かなは受けない）→ PREFS の行（{ name, lat, lon }）。空なら東京都 */
+/** 都道府県庁の在る市のうち、都道府県と名前の違う 18（Q-2709）。写しの PREFS は市の名前を持たないので、ここだけに置く */
+const CAPITALS = new Map(Object.entries({
+  札幌: '北海道', 盛岡: '岩手県', 仙台: '宮城県', 水戸: '茨城県', 宇都宮: '栃木県', 前橋: '群馬県', さいたま: '埼玉県', 横浜: '神奈川県', 金沢: '石川県',
+  甲府: '山梨県', 名古屋: '愛知県', 津: '三重県', 大津: '滋賀県', 神戸: '兵庫県', 松江: '島根県', 高松: '香川県', 松山: '愛媛県', 那覇: '沖縄県',
+}));
+
+/** 都道府県の名前（「大阪」でも「大阪府」でも。かなは受けない）か、CAPITALS の市の名前（「市」付きも。全部が同じ時だけ）→ PREFS の行（{ name, lat, lon }）。空なら東京都 */
 export function findPref(place) {
-  const p = String(place || '').trim().replace(/[都道府県]$/, '');
+  const s = String(place || '').trim();
+  const capital = CAPITALS.get(s.replace(/市$/, ''));
+  if (capital) return Prefs.PREFS.find((x) => x.name === capital);
+  const p = s.replace(/[都道府県]$/, '');
   if (!p) return Prefs.PREFS.find((x) => x.name === '東京都');
   return Prefs.PREFS.find((x) => x.name.replace(/[都道府県]$/, '') === p) || null;
 }
@@ -135,11 +144,11 @@ const dateOf = (input) => (/^\d{4}-\d{2}-\d{2}$/.test(input.date || '') ? input.
 
 /**
  * 今夜の星空。返りは { ok, pref, date, at, constellations[3], moon, planet, meteor, url } か { ok: false, error }
- * @param {{ pref?: string, date?: string, now?: number }} input pref は都道府県の名前（空なら東京都）、date は YYYY-MM-DD（空なら日本時間の今日。6 時より前は前の日）
+ * @param {{ pref?: string, date?: string, now?: number }} input pref は都道府県か CAPITALS の市の名前（空なら東京都）、date は YYYY-MM-DD（空なら日本時間の今日。6 時より前は前の日）
  */
 export function tonight(input = {}) {
   const pref = findPref(input.pref);
-  if (!pref) return { ok: false, error: 'pref', message: '都道府県の名前で送ってください（例: 星空 大阪）。' };
+  if (!pref) return { ok: false, error: 'pref', message: '都道府県の名前か、都道府県と名前の違う県庁所在地の市の名前で送ってください（例: 星空 大阪、星空 那覇）。' };
   const date = dateOf(input);
   const ms = jstMs(date);
   const { name, lat, lon } = pref;

@@ -1,8 +1,10 @@
 // 今夜の星空の流星群（yorozu-plans Q-2698）: 見ごろの夜だけ meteor が入り、放射点の昇る時刻が県ごとに合う
 import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import W from '../src/index.mjs';
-import { tonight, PREF_NAMES } from '../src/tonight.mjs';
+import { tonight, moonAge, PREF_NAMES } from '../src/tonight.mjs';
+import Astro from '../vendor/hoshizora-night/engine/astro.js';
 import Events from '../vendor/hoshizora-night/engine/official-events.js';
 
 const at = (pref, date) => tonight({ pref, date });
@@ -105,4 +107,31 @@ test('確かめを通らない形の値は 400。どの口も meta で落ちな�
     const r = await W.fetch(new Request('http://localhost/v1/' + name, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }));
     assert.deepEqual([r.status, (await r.json()).result.error], [400, key], name);
   }
+});
+
+test('放射点の時刻: 47 都道府県 × 流星群を返す夜の全部で、速くする前（main 4615788）の返りと同じ（Q-2727）', () => {
+  const want = JSON.parse(readFileSync(new URL('./meteor-answers.json', import.meta.url), 'utf8'));
+  const { from, to } = Events.COVERAGE;
+  const nights = [];
+  for (let d = from; d <= to; d = new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10)) if (at('東京', d).meteor) nights.push(d);
+  assert.deepEqual(nights, Object.keys(want));
+  for (const d of nights) {
+    const got = Object.fromEntries(PREF_NAMES.map((p) => { const r = at(p, d).meteor.radiant; return [p, r.neverSets ? '沈まない' : r.up ? '出ている' : `${r.riseDay} ${r.rise}`]; }));
+    assert.deepEqual(got, want[d], d);
+  }
+});
+
+test('月齢: 飛ばしながらさかのぼっても、1 時間ずつさかのぼった値と 1 ミリ秒も違わない（Q-2727）', () => {
+  const el = (t) => { const d = Astro.moon(t).lon - Astro.sun(t).lon; return ((d % Astro.TAU) + Astro.TAU) % Astro.TAU; };
+  const slow = (ms) => {
+    let hi = ms, lo = ms - 3600e3;
+    for (let i = 0; i < 24 * 31; i++, hi = lo, lo -= 3600e3) if (el(lo) > el(hi)) break;
+    while (hi - lo > 60e3) { const mid = (lo + hi) / 2; if (el(mid) > el(hi)) lo = mid; else hi = mid; }
+    return (ms - hi) / 86400e3;
+  };
+  for (let i = 0; i < 400; i++) { const ms = Date.parse('2026-01-01T12:00:00Z') + i * 2.37 * 864e5; assert.equal(moonAge(ms), slow(ms), new Date(ms).toISOString()); }
+});
+
+test('読めない日付でも、月齢の計算が終わる', () => {
+  assert.ok(Number.isNaN(moonAge(NaN)));
 });

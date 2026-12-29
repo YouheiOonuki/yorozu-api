@@ -58,6 +58,10 @@
     { key: 'mojSouzoku', label: '法務省「相続登記の申請義務化」', url: 'https://www.moj.go.jp/MINJI/souzokutouki-gimuka/index.html', where: '令和6年4月1日から義務化。それより前に相続したことを知った不動産は令和9年3月31日までに登記' },
     { key: 'mojJusho', label: '法務省「住所等変更登記の義務化について」', url: 'https://www.moj.go.jp/MINJI/minji05_00693.html', where: '令和8年4月1日施行。変更日から2年以内。施行日より前の変更は令和10年3月31日まで（令和3年法律第24号 附則5条7項）' },
     { key: 'kokunenHokenryo', label: '日本年金機構「国民年金保険料」', url: JPS + 'service/kokunen/hokenryo/hokenryo.html', where: '令和8年度 月17,920円' },
+    { key: 'kokunenHokenryo9', label: '厚生労働省「令和８年度の年金額改定についてお知らせします」（令和8年1月23日、PDF）', url: MHLW + 'content/12502000/001639615.pdf', where: '4ページ「国民年金保険料について」 実際の保険料額 令和8年度 17,920円、令和9年度 18,290円（前年度から+370円）', checked: '2026-12-30' },
+    { key: 'kokunenZenno', label: '日本年金機構「国民年金保険料の前納」（更新 2026-09-04）', url: JPS + 'service/kokunen/hokenryo/zenno.html', where: '「（令和8年度保険料17,920円×12カ月）＋（令和9年度保険料18,290円×12カ月）=434,520円」', checked: '2026-12-30' },
+    { key: 'kyokaiNinkei9', label: '協会けんぽ「令和9年度の任意継続被保険者の標準報酬月額の上限について」（令和8年12月25日）', url: 'https://www.kyoukaikenpo.or.jp/news/r08_dec/7655.html', where: '令和9年度の上限は32万円。令和8年9月30日時点の全被保険者の標準報酬月額の平均額は325,887円（第23級 32万円）', checked: '2026-12-30' },
+    { key: 'kenpo202704', label: '健康保険法（令和9年4月1日施行版。令和8年法律第51号による改正後）', url: EGOV + '211AC0000000070/20270401_508AC0000000051', where: '47条1項2号 任意継続の標準報酬月額の上限は、前年9月30日の全被保険者の平均から決まる。99条2項2号 加入12か月未満の人の傷病手当金は、支給を始める日の年度の前年度の9月30日の平均と比べる（出産手当金は102条2項で準用）', checked: '2026-12-30' },
     { key: 'kyokaiRate', label: '協会けんぽ「令和8年度都道府県単位保険料率」', url: 'https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08/index.html', where: '都道府県ごとの健康保険料率は3月分（4月納付分）から改定' },
   ];
 
@@ -68,6 +72,7 @@
     gensen: { name: '源泉徴収票の見方と手取り', href: '../gensen/' },
     kyuyoGensen: { name: '2027年1月からの給与の所得税', href: '../kyuyo-gensen/' },
     ikukyu: { name: '育休・産休の計算', href: '../ikukyu/' },
+    shobyo: { name: '傷病手当金の計算', href: '../shobyo/' },
     iryohi: { name: '医療費控除の計算', href: '../iryohi/' },
     dattai: { name: '脱退一時金の計算', href: '../dattai-ichiji/' },
     invoice: { name: 'インボイスの消費税（2割特例の後）', href: '../invoice/' },
@@ -139,6 +144,8 @@
       tools: [], src: ['chiho202704', 'kokuho202704', 'mhlwKenpo8'] },
     { id: '2027-04-menzeiten', date: '2027-04-01', cat: 'zei', title: '固定資産税の免税点が、家屋30万円・償却資産180万円に', what: '同じ市町村の中で持っている物の課税標準額を、土地・家屋・償却資産ごとに合計して、免税点より少ないと、原則として固定資産税がかからない。免税点は、家屋が20万円から30万円に、償却資産が150万円から180万円に上がる（土地は30万円のまま）。2027年1月1日に持っている物にかかる令和9年度分から', who: '家屋を持っている人と、事業用の機械や備品（償却資産）を持っている人・会社',
       tools: [], src: ['chiho202704'] },
+    { id: '2027-04-kokunen', date: '2027-04-01', cat: 'shaho', title: '国民年金保険料が月18,290円に', what: '令和8年度の月17,920円から370円上がる。2027年4月分から2028年3月分までの額', who: '国民年金の保険料を自分で納めている人（自営業の人、学生など）',
+      tools: [], src: ['kokunenHokenryo9', 'kokunenZenno'] },
     { id: '2027-04-shokuhin', date: '2027-04-01', cat: 'zei', title: '飲食料品の消費税が2年間だけ1%に', what: '今8%の飲食料品の消費税が、2029年3月31日まで1%になる。新聞の定期購読は8%、外食と酒は10%のまま。2027年1月1日より前に契約した定期購入で、4月より前に払った分などは8%', who: '飲食料品を買う人、売る事業者',
       tools: [{ key: 'invoice', note: '飲食料品の売上・仕入れを税率ごとに計算する' }], src: ['hikisageLaw', 'hikisage', 'hikisageLeaflet', 'hikisageQa'] },
     { id: '2027-08-kogaku', date: '2027-08-01', cat: 'shaho', title: '高額療養費の所得区分が細かくなる', what: '8月診療分から、70歳未満の所得区分が5つから13に（年収約1,650万円以上は342,000円＋1%、年収約200万円以下の多数回該当は34,500円に）。年間上限の申請もこの月から', who: '医療費の自己負担が高額になった人',
@@ -172,7 +179,9 @@
   // 毎年決まった時期に変わるもの（一覧の日付には入れない）
   var YEARLY = [
     { when: '3月分（4月納付分）から', cat: 'shaho', title: '協会けんぽの都道府県ごとの健康保険料率', tools: [{ key: 'ikukyu' }], src: ['kyokaiRate'] },
-    { when: '4月から', cat: 'shaho', title: '国民年金保険料の額（令和8年度は月17,920円）と、国民年金の脱退一時金の額の表', tools: [{ key: 'dattai' }], src: ['kokunenHokenryo'] },
+    { when: '4月から', cat: 'shaho', title: '国民年金保険料の額（令和8年度は月17,920円、令和9年度は月18,290円）と、国民年金の脱退一時金の額の表', tools: [{ key: 'dattai' }], src: ['kokunenHokenryo', 'kokunenHokenryo9'] },
+    { when: '4月から', cat: 'shaho', title: '協会けんぽの、任意継続の標準報酬月額の上限（令和9年度は32万円で、令和8年度と同じ）', tools: [{ key: 'shienkin' }], src: ['kyokaiNinkei9', 'kenpo202704'] },
+    { when: '4月から', cat: 'shaho', title: '協会けんぽの、加入12か月未満の人の出産手当金・傷病手当金に使う平均額（令和9年度は32万円で、令和8年度と同じ）', tools: [{ key: 'ikukyu' }, { key: 'shobyo' }], src: ['kyokaiNinkei9', 'kenpo202704'] },
     { when: '8月1日から', cat: 'kosodate', title: '育児休業給付などの上限額・下限額（平均給与額の増減に合わせて見直し）', tools: [{ key: 'ikukyu' }], src: ['koyo18', 'mhlwGendo'] },
   ];
 

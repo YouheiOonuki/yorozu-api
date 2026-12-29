@@ -71,6 +71,20 @@ test('date なしの未明: 出典も、返りの日付と同じ夜を指す（/
   } finally { mock.timers.reset(); }
 });
 
+test('極大の値を持つ期間: 外の日は covered が false で、流星群の無い夜（covered が true で meteor が null）と分かれる（Q-2708）', () => {
+  const { from, to } = Events.COVERAGE;
+  const day = (s, n) => new Date(Date.parse(s) + n * 864e5).toISOString().slice(0, 10);
+  const get = (date) => { const { meteor, meteorRange } = at('福岡', date); return [meteor?.id ?? null, meteorRange.covered]; };
+  assert.deepEqual(get('2028-01-03'), [null, false]);
+  assert.deepEqual(get('2027-06-15'), [null, true]);
+  assert.deepEqual(get('2027-01-03'), ['quadrantids', true]);
+  assert.deepEqual([day(from, -1), from, to, day(to, 1)].map((d) => get(d)[1]), [false, true, true, false]);
+  assert.deepEqual(at('福岡', '2028-01-03').meteorRange, { covered: false, from, to, lastPeak: '2027-12-15' });
+  // 期間は写しの表と合う: どの極大も期間の中に在り、流星群を返す夜は covered
+  for (const m of Events.METEOR_PEAKS) assert.ok(m.peak.slice(0, 10) >= from && m.peak.slice(0, 10) <= to, m.shower + ' ' + m.peak);
+  for (let d = day(from, -3); d <= day(to, 3); d = day(d, 1)) { const [id, covered] = get(d); assert.ok(!id || covered, d); }
+});
+
 test('出典: 流星群の夜だけ、国立天文台の頁が付く', async () => {
   const src = async (date) => (await (await W.fetch(new Request('http://localhost/v1/tonight?pref=' + encodeURIComponent('福岡') + '&date=' + date))).json()).meta.source.map((s) => s.url);
   assert.ok((await src('2027-01-03')).includes('https://www.nao.ac.jp/astro/sky/2027/01-topics03.html'));

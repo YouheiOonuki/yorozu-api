@@ -97,12 +97,21 @@ function moonAgeDays(ms) {
 
 const PHASE = (age) => (age < 1.5 || age > 28 ? '新月のころ' : age < 6 ? '三日月のころ' : age < 9 ? '上弦の月のころ' : age < 13 ? '満月の少し前' : age < 16.5 ? '満月のころ' : age < 21 ? '満月の少し後' : age < 24 ? '下弦の月のころ' : '明け方の細い月のころ');
 
+/** 返しうる極大: 放射点の位置を持つ 3 つの群（しぶんぎ・ペルセウス・ふたご）だけ */
+const PEAKS = Events.METEOR_PEAKS.filter((m) => Sanpo.METEOR_SHOWERS[m.shower]);
 /**
- * その夜（21 時〜翌 6 時。真ん中は 1 時 30 分）が極大から 24 時間以内の流星群。放射点の位置を持つ 3 つの群（しぶんぎ・ペルセウス・ふたご）だけ。無ければ null
+ * 極大の値を持つ期間（写しの COVERAGE）と、最後の極大の日。covered が false の夜の meteor の null は「流星群が無い」ではなく「値を持たない」（Q-2708）
+ */
+const meteorRange = (ymd) => ({
+  covered: ymd >= Events.COVERAGE.from && ymd <= Events.COVERAGE.to, from: Events.COVERAGE.from, to: Events.COVERAGE.to,
+  lastPeak: jstYmd(Math.max(...PEAKS.map((m) => Date.parse(m.peak)))),
+});
+/**
+ * その夜（21 時〜翌 6 時。真ん中は 1 時 30 分）が極大から 24 時間以内の流星群。無ければ null
  */
 function meteorPeak(ymd) {
   const mid = jstMs(ymd) + NIGHT_MS / 2;
-  return Events.METEOR_PEAKS.find((m) => Sanpo.METEOR_SHOWERS[m.shower] && Math.abs(Date.parse(m.peak) - mid) <= 24 * 3600e3) || null;
+  return PEAKS.find((m) => Math.abs(Date.parse(m.peak) - mid) <= 24 * 3600e3) || null;
 }
 /** その時刻の入る夜（正午〜翌正午）の、始まりの日 */
 const nightOf = (iso) => jstYmd(Date.parse(iso) - 12 * 3600e3);
@@ -143,7 +152,7 @@ export function meteorSource(input = {}) {
 const dateOf = (input) => (/^\d{4}-\d{2}-\d{2}$/.test(input.date || '') ? input.date : jstYmd((input.now ?? Date.now()) - NIGHT_END * 3600e3));
 
 /**
- * 今夜の星空。返りは { ok, pref, date, at, constellations[3], moon, planet, meteor, url } か { ok: false, error }
+ * 今夜の星空。返りは { ok, pref, date, at, constellations[3], moon, planet, meteor, meteorRange, url } か { ok: false, error }
  * @param {{ pref?: string, date?: string, now?: number }} input pref は都道府県か CAPITALS の市の名前（空なら東京都）、date は YYYY-MM-DD（空なら日本時間の今日。6 時より前は前の日）
  */
 export function tonight(input = {}) {
@@ -178,6 +187,7 @@ export function tonight(input = {}) {
     moon: { age: Math.round(age * 10) / 10, phase: PHASE(age), up: mp.alt > 0, dir: dir8(mp.az), alt: Math.round(mp.alt), rise: rs.rise ? hhmm(rs.rise) : null, set: rs.set ? hhmm(rs.set) : null, riseDay: rs.rise ? jstYmd(rs.rise) : null, setDay: rs.set ? jstYmd(rs.set) : null },
     planet: planet ? { id: planet.id, name: planet.name, dir: dir8(planet.az), alt: Math.round(planet.alt), mag: Math.round(planet.mag * 10) / 10 } : null,
     meteor: meteor(date, lat, lon),
+    meteorRange: meteorRange(date),
     url: Look.shareUrl(SITE, 'ja', ms, 'Asia/Tokyo', lat, lon),
   };
 }

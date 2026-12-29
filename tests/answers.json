@@ -9,8 +9,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 54568,
-  "sha256": "80b4239e04c3f5dce3f3cfcdecf2aeaf7b3b9d908d34ff7fd8bb242eed27fc50"
+  "bytes": 55013,
+  "sha256": "3176b5cf905b0b29403da7c94bec472b2b26bdbb3a730ee2d5f663122aea1ed1"
  },
  "GET /v1": {
   "status": 200,
@@ -22,8 +22,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 54568,
-  "sha256": "80b4239e04c3f5dce3f3cfcdecf2aeaf7b3b9d908d34ff7fd8bb242eed27fc50"
+  "bytes": 55013,
+  "sha256": "3176b5cf905b0b29403da7c94bec472b2b26bdbb3a730ee2d5f663122aea1ed1"
  },
  "GET /v1/": {
   "status": 200,
@@ -35,8 +35,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 54568,
-  "sha256": "80b4239e04c3f5dce3f3cfcdecf2aeaf7b3b9d908d34ff7fd8bb242eed27fc50"
+  "bytes": 55013,
+  "sha256": "3176b5cf905b0b29403da7c94bec472b2b26bdbb3a730ee2d5f663122aea1ed1"
  },
  "GET /v1/nenmatsu": {
   "status": 200,
@@ -334,8 +334,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 3148,
-  "sha256": "c44f285ac8280e9e1408786285075320c574328650cbb37f4665622c7617c4a0"
+  "bytes": 3165,
+  "sha256": "36e7c4b86ac97b9cba06ed736657ea3ace2645e89f468fdc613835a2582a2df1"
  },
  "POST /v1/nenmatsu": {
   "status": 200,
@@ -620,8 +620,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 81634,
-  "sha256": "eefd552db7dee252b8f058c98ef6f654d6f0d6697ad87c21e29b87c0e36d98c5"
+  "bytes": 82079,
+  "sha256": "e1dc9baaeed9ab5834d3515fb9480400f95f85b816a0875f7a53b132a85904d1"
  },
  "MCP tools/call calc_year_end_tax_adjustment": {
   "status": 200,
@@ -919,8 +919,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 6392,
-  "sha256": "ccd6e42423a694da6519b84f897d420e151a43895126426c82397e8dff7ec003"
+  "bytes": 6426,
+  "sha256": "498915f3aeb7147b7a7c87fbcf93a5acb9f40c15fe9a2eb3342fefd85e0a9003"
  },
  "MCP tools/call list_high_cost_medical_categories": {
   "status": 200,

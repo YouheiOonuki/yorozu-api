@@ -118,6 +118,18 @@ test('shaho 4: 判定・理由・注意が、shaho-check の judge に同じ答�
   assert.equal(n, 3456);
 });
 
+test('shaho 5: 勤務日数を省くと「わからない」と同じ。週40h・10人以下・個人経営は「対象外」「対象」と言い切らず check で、ask に確かめるものが入る', async () => {
+  for (const q of ['weeklyHours=40&employer=1-10', 'weeklyHours=40&employer=51%2B', 'weeklyHours=25&employer=36-50', 'weeklyHours=40&employer=sole&student=daytime']) {
+    assert.deepEqual((await shaho(q + '&date=2026-12-30')).result, (await shaho(q + '&date=2026-12-30&daysThreeQuarter=unknown')).result, q);
+  }
+  const of = async (q) => { const { result: r } = await shaho(q + '&date=2026-12-30'); return [r.status, r.ask, r.coveredFrom]; };
+  assert.deepEqual(await of('weeklyHours=40&employer=1-10'), ['check', 'days', null]);
+  assert.deepEqual(await of('weeklyHours=40&employer=1-10&daysThreeQuarter=no'), ['not', null, '2035-10-01']);
+  assert.deepEqual(await of('weeklyHours=40&employer=sole&daysThreeQuarter=yes'), ['check', 'sole', null]);
+  assert.deepEqual(await of('weeklyHours=40&employer=unknown'), ['check', 'size', null]);
+  assert.deepEqual(await of('weeklyHours=40&employer=51%2B'), ['covered', null, null]);
+});
+
 /* ---------- 入力の誤り: 必須の欄が無いと result.ok が false で error に欄の名前 ---------- */
 test('必須の欄が無い → { ok: false, error: <欄の名前> }', async () => {
   for (const [url, field] of [

@@ -433,9 +433,9 @@
       var rest = taxable - adj;
       var ratio = rest < 0 ? f.below0 : band(f.table, rest, f.table[f.table.length - 1][1]);
       var share2 = y.jutaku.share[R.kind];
-      var lp = prefA * f.capPct / 100 / (ratio / 100 * share2.pref / 5);
-      var lc = cityA * f.capPct / 100 / (ratio / 100 * share2.city / 5);
-      var limit = Math.floor(Math.min(lp, lc)) + f.jiko;
+      // 所得割 × 20% ÷（割合 × 5 分のいくつ）。割合は小数 3 桁なので 1,000 倍の整数にして、割り算を最後の 1 回にする（小数で割ると、割り切れる額が 1 円少なくなる）
+      var cap = function (a, share5) { return a * f.capPct * 5 * 1000 / (Math.round(ratio * 1000) * share5); };
+      var limit = Math.floor(Math.min(cap(prefA, share2.pref), cap(cityA, share2.city))) + f.jiko;
       furusato = {
         limit: limit, ratio: ratio, adj: adj, rest: rest, base: prefA + cityA,
         rule: '所得割（調整控除後）' + yen(prefA + cityA) + ' × 20% ÷ 特例控除の割合 ' + ratio + '%（課税総所得金額 − 人的控除差調整額 ' + yen(adj) +

@@ -5,11 +5,11 @@
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
       "ref": "main",
-      "commit": "0fe7c7b36afc21b49349e54a5799ddd9cf02f116",
+      "commit": "0b60a001b62beca4225c613896424fe067293077",
       "files": {
-        "lib/kogaku.js": "0521ce4efcc1e0f52a4fde002c98abfc0d3062c1",
-        "lib/kogaku-values.js": "86c59dd3659de00232c2831c60c895ac0b072107",
-        "lib/kuriage.js": "665f225a1fb87be21fae663990f8331e8dea1b35",
+        "lib/kogaku.js": "0c89b903feb77d0d9dfbd690758c32e2f94f8dbb",
+        "lib/kogaku-values.js": "da56a5aaa2f71a8b9ff0e9523a92a5d9d62ee9f7",
+        "lib/kuriage.js": "1256274dc8e65a6521e203931b9e4fa795e42448",
         "lib/kuriage-values.js": "d558916ba9d53afb953640e3abfeb2a73a3f10ab",
         "lib/shienkin.js": "64ad5f2ee30cd0fd34f4f1c277d52262b3a7e285",
         "lib/shienkin-values.js": "b258aa7c372b048ec7f1c493e03ee93be623bf9d",
@@ -20,15 +20,15 @@
         "lib/tax2026.js": "6a4dbd2377c224a9e08b268266a39de0b133dfef",
         "lib/kyuyo-table-2025.js": "a1bd4aaae2a38c9f3af14243040fafd4de7abd10",
         "lib/kyuyo-table-2026.js": "15783b2621163da6c1711016d3c7fdd484df493a",
-        "lib/juminzei.js": "eb4c17bbc3620220fd7d606ff3c9a5b57c738f18",
+        "lib/juminzei.js": "f187053f1960da83e95e27074920a59d0d2ea069",
         "lib/juminzei-values.js": "6a7b638d0fb1d9266d72b559e0e36a336a9db448",
         "lib/kaitei-values.js": "8b2c74de22666513a847f1774ea6682aa0d35409",
         "lib/ikukyu.js": "afe9a19369d6b76a419495706882cbc3998133d0",
-        "lib/iryohi.js": "023289da70ee9f06b3d4a6df923849cb385092a8",
-        "lib/iryohi-values.js": "f5d694ed8fcab663bbecfdc57c1b24f110855741",
+        "lib/iryohi.js": "4df58f542b2b21d836c897eb9d1e1daff57c9407",
+        "lib/iryohi-values.js": "c11a28f5bd4456912bf2de6e5a69a030f42a4304",
         "lib/koko.js": "d35188eb9714b358557241ed46861ecfd34d6b1b",
         "lib/koko-values.js": "f24b35eb89f69810540eac91b5fd9e59f2275a22",
-        "lib/pension-refund.js": "e771c9f0347c61f735aee40cd0a2df7d00bafb3c",
+        "lib/pension-refund.js": "40f35434362413f592cdddb31b137c30ee328ade",
         "lib/sokusan.js": "f92649bcdcf764cb2c74660fc8bffddf650e9cc5",
         "lib/dattai-values.js": "91902b38e57310585c9094f9d1fd2f18ccfb3615",
         "lib/kaitei.js": "8c42e695b26395981c51847bad06d089763d4d04",
@@ -84,9 +84,9 @@
     "shaho-check": {
       "url": "https://github.com/YouheiOonuki/shaho-check",
       "ref": "main",
-      "commit": "80797b2f5b0c78807c745f978580416a1b86f3f3",
+      "commit": "e4044707a92f074f5bbff408398d083c7b18f047",
       "files": {
-        "judge.js": "738933f34f11ca9ceea6e92ae8ae856f1a619490"
+        "judge.js": "46e3c7c3ab7aa29343abd562cac115a940cede07"
       }
     },
     "hoshizora-night": {

@@ -290,11 +290,11 @@ export const CALCS = [
     title: '今夜の星空（都道府県庁の場所の 21 時）',
     area: { ja: '今夜の星空', en: 'night sky' },
     description: {
-      ja: '都道府県（空なら東京都）の県庁の場所で、その日の 21 時（日本時間）に南に見える星座 3 つ・月齢と月の出入り・明るい惑星 1 つと、星空のページの URL を返します。しぶんぎ座・ペルセウス座・ふたご座流星群の極大の前後の夜は、流星群の名前・見ごろの時間帯・放射点が昇る時刻（21 時に出ていれば null）も返します。場所は都道府県だけで、市町村や位置情報は受けません。',
-      en: 'For a Japanese prefecture (default Tokyo), returns three constellations in the southern sky at 21:00 JST from the prefectural office, the moon\'s age and rise and set times, one bright planet, and a link to the star map. On nights around the peak of the Quadrantid, Perseid and Geminid meteor showers, it also returns the name of the shower, the best viewing time and the time the radiant rises (null if it is already up at 21:00). Only prefectures are accepted, not cities or coordinates.',
+      ja: '都道府県（空なら東京都）の県庁の場所で、その日の 21 時（日本時間）に南に見える星座 3 つ・月齢と月の出入り・明るい惑星 1 つと、星空のページの URL を返します。date を省くと日本時間の今日の夜で、午前 6 時より前は前の日の夜です。しぶんぎ座・ペルセウス座・ふたご座流星群の極大の前後の夜は、流星群の名前・見ごろの時間帯・放射点が昇る時刻（21 時に出ていれば null）も返します。場所は都道府県だけで、市町村や位置情報は受けません。',
+      en: 'For a Japanese prefecture (default Tokyo), returns three constellations in the southern sky at 21:00 JST from the prefectural office, the moon\'s age and rise and set times, one bright planet, and a link to the star map. If date is omitted, it uses tonight in JST; before 6:00 a.m. JST, that is the night of the previous day. On nights around the peak of the Quadrantid, Perseid and Geminid meteor showers, it also returns the name of the shower, the best viewing time and the time the radiant rises (null if it is already up at 21:00). Only prefectures are accepted, not cities or coordinates.',
     },
     ...inputOf({
-      pref: own('都道府県の名前（「大阪」「大阪府」。空なら東京都）'), date: date('YYYY-MM-DD（空なら日本時間の今日）'),
+      pref: own('都道府県の名前（「大阪」「大阪府」。空なら東京都）'), date: date('YYYY-MM-DD（空なら日本時間の今日。午前 6 時より前は前の日）'),
     }),
     required: [],
     run(input) { return tonight(input); },

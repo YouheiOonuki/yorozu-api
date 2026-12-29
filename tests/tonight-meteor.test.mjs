@@ -1,5 +1,5 @@
 // 今夜の星空の流星群（yorozu-plans Q-2698）: 見ごろの夜だけ meteor が入り、放射点の昇る時刻が県ごとに合う
-import test from 'node:test';
+import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import W from '../src/index.mjs';
 import { tonight, PREF_NAMES } from '../src/tonight.mjs';
@@ -45,6 +45,30 @@ test('47 都道府県: 21 時に出ていなければ、翌 6 時までに昇る
     assert.equal(r.up, r.rise === null, `${pref} ${date}`);
     if (r.neverSets) assert.ok(r.up, pref);
   }
+});
+
+test('date なし: 日本時間の 6 時より前は前の日の夜、6 時からはその日の夜（Q-2707）', () => {
+  const now = (s, o = {}) => tonight({ pref: '福岡', now: Date.parse(s + '+09:00'), ...o });
+  const r = now('2027-01-04T01:00');
+  assert.deepEqual([r.date, r.at, r.meteor.bestPassed], ['2027-01-03', '2027-01-03 21:00', false]);
+  assert.ok(Math.abs(min(r.meteor.radiant) - Date.parse('2027-01-03T23:28:00+09:00') / 60000) <= 3, r.meteor.radiant.rise);
+  assert.deepEqual(r, at('福岡', '2027-01-03'), 'date を渡した時と同じ返り');
+  for (const [s, want] of [['2027-01-03T23:59:59', '2027-01-03'], ['2027-01-04T00:00', '2027-01-03'], ['2027-01-04T05:59:59', '2027-01-03'], ['2027-01-04T06:00', '2027-01-04'], ['2027-01-04T21:00', '2027-01-04'], ['2027-01-01T03:00', '2026-12-31']]) assert.equal(now(s).date, want, s);
+  for (const s of ['2027-01-04T01:00', '2027-01-04T06:00', '2028-05-05T03:00']) assert.equal(now(s, { date: '2027-01-04' }).date, '2027-01-04', s);
+});
+
+test('date なしの未明: 出典も、返りの日付と同じ夜を指す（/v1 と MCP。Q-2707）', async () => {
+  const urls = (j) => j.meta.source.filter((s) => s.url.includes('nao.ac.jp')).length;
+  try {
+    // 1 月 5 日の 1 時は 4 日の夜（極大から 24 時間以内）、6 時は 5 日の夜（流星群なし）。1 月 3 日の 1 時は 2 日の夜（なし）、6 時は 3 日の夜
+    for (const [s, date, n] of [['2027-01-05T01:00', '2027-01-04', 1], ['2027-01-05T06:00', '2027-01-05', 0], ['2027-01-03T01:00', '2027-01-02', 0], ['2027-01-03T06:00', '2027-01-03', 1]]) {
+      mock.timers.enable({ apis: ['Date'], now: Date.parse(s + '+09:00') });
+      const v1 = await (await W.fetch(new Request('http://localhost/v1/tonight'))).json();
+      const m = await (await W.fetch(new Request('http://localhost/mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'tonight_sky_japan', arguments: {} } }) }))).json();
+      mock.timers.reset();
+      for (const j of [v1, JSON.parse(m.result.content[0].text)]) assert.deepEqual([j.result.date, !!j.result.meteor, urls(j)], [date, n === 1, n], s);
+    }
+  } finally { mock.timers.reset(); }
 });
 
 test('出典: 流星群の夜だけ、国立天文台の頁が付く', async () => {

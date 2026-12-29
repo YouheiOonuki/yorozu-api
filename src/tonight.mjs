@@ -13,6 +13,8 @@ import Sanpo from '../vendor/hoshizora-sanpo/data.js';
 const { DEG } = Astro;
 const SITE = 'https://yorozu-craft.com';
 const HOUR = 21; // 見る時刻（日本時間）
+const NIGHT_END = 6; // 夜の終わり（翌日の時刻）。date を省いた時は、この時刻より前なら前の日の夜
+const NIGHT_MS = (24 - HOUR + NIGHT_END) * 3600e3;
 const MIN_ALT_CONS = 20; // 星座の中心の高さ（度）
 const MIN_ALT_PLANET = 10;
 const PLANET_JA = { mercury: '水星', venus: '金星', mars: '火星', jupiter: '木星', saturn: '土星' };
@@ -90,7 +92,7 @@ const PHASE = (age) => (age < 1.5 || age > 28 ? '新月のころ' : age < 6 ? '�
  * その夜（21 時〜翌 6 時。真ん中は 1 時 30 分）が極大から 24 時間以内の流星群。放射点の位置を持つ 3 つの群（しぶんぎ・ペルセウス・ふたご）だけ。無ければ null
  */
 function meteorPeak(ymd) {
-  const mid = jstMs(ymd) + 4.5 * 3600e3;
+  const mid = jstMs(ymd) + NIGHT_MS / 2;
   return Events.METEOR_PEAKS.find((m) => Sanpo.METEOR_SHOWERS[m.shower] && Math.abs(Date.parse(m.peak) - mid) <= 24 * 3600e3) || null;
 }
 /** その時刻の入る夜（正午〜翌正午）の、始まりの日 */
@@ -110,7 +112,7 @@ function meteor(ymd, lat, lon) {
   const up = alt(t0) >= 0;
   let rise = null;
   if (!up) {
-    const step = 10 * 60e3, end = t0 + 9 * 3600e3;
+    const step = 10 * 60e3, end = t0 + NIGHT_MS;
     for (let t = t0; t < end && rise === null; t += step) {
       if (alt(t + step) < 0) continue;
       let lo = t, hi = t + step;
@@ -128,11 +130,12 @@ export function meteorSource(input = {}) {
   const rec = meteorPeak(dateOf(input));
   return rec && { label: Events.SRC[rec.src][0], url: Events.SRC[rec.src][1], checked: Events.CHECKED };
 }
-const dateOf = (input) => (/^\d{4}-\d{2}-\d{2}$/.test(input.date || '') ? input.date : jstYmd(input.now ?? Date.now()));
+/** どの夜か: date（在ればそのまま）。無ければ日本時間の今日で、NIGHT_END 時より前は前の日（Q-2707） */
+const dateOf = (input) => (/^\d{4}-\d{2}-\d{2}$/.test(input.date || '') ? input.date : jstYmd((input.now ?? Date.now()) - NIGHT_END * 3600e3));
 
 /**
  * 今夜の星空。返りは { ok, pref, date, at, constellations[3], moon, planet, meteor, url } か { ok: false, error }
- * @param {{ pref?: string, date?: string, now?: number }} input pref は都道府県の名前（空なら東京都）、date は YYYY-MM-DD（空なら日本時間の今日）
+ * @param {{ pref?: string, date?: string, now?: number }} input pref は都道府県の名前（空なら東京都）、date は YYYY-MM-DD（空なら日本時間の今日。6 時より前は前の日）
  */
 export function tonight(input = {}) {
   const pref = findPref(input.pref);

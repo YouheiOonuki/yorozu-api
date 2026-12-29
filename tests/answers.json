@@ -9,8 +9,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 54110,
-  "sha256": "fbee0b4706b0e69409372a2efb5869c272b911dacf4291d3bfbbc10f71291471"
+  "bytes": 54568,
+  "sha256": "80b4239e04c3f5dce3f3cfcdecf2aeaf7b3b9d908d34ff7fd8bb242eed27fc50"
  },
  "GET /v1": {
   "status": 200,
@@ -22,8 +22,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 54110,
-  "sha256": "fbee0b4706b0e69409372a2efb5869c272b911dacf4291d3bfbbc10f71291471"
+  "bytes": 54568,
+  "sha256": "80b4239e04c3f5dce3f3cfcdecf2aeaf7b3b9d908d34ff7fd8bb242eed27fc50"
  },
  "GET /v1/": {
   "status": 200,
@@ -35,8 +35,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 54110,
-  "sha256": "fbee0b4706b0e69409372a2efb5869c272b911dacf4291d3bfbbc10f71291471"
+  "bytes": 54568,
+  "sha256": "80b4239e04c3f5dce3f3cfcdecf2aeaf7b3b9d908d34ff7fd8bb242eed27fc50"
  },
  "GET /v1/nenmatsu": {
   "status": 200,
@@ -74,8 +74,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 7627,
-  "sha256": "0a4ff7cd64ad0646398f6d6c1531e65d7da69b7a6966c4a55e557190f49d3df6"
+  "bytes": 7958,
+  "sha256": "43b95369f8515ade7cd0ac0babd60b294236de058522a53bb3f65e1972cee18f"
  },
  "GET /v1/nenkin-kuriage": {
   "status": 200,
@@ -399,8 +399,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 7627,
-  "sha256": "0a4ff7cd64ad0646398f6d6c1531e65d7da69b7a6966c4a55e557190f49d3df6"
+  "bytes": 7958,
+  "sha256": "43b95369f8515ade7cd0ac0babd60b294236de058522a53bb3f65e1972cee18f"
  },
  "POST /v1/kogaku 平らな名前": {
   "status": 400,
@@ -620,8 +620,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 81176,
-  "sha256": "6f424de62cf6defe9f2f624671f8e00e2b5b43983ac2f1632e6fd1bfae47d2f1"
+  "bytes": 81634,
+  "sha256": "eefd552db7dee252b8f058c98ef6f654d6f0d6697ad87c21e29b87c0e36d98c5"
  },
  "MCP tools/call calc_year_end_tax_adjustment": {
   "status": 200,
@@ -659,8 +659,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 14434,
-  "sha256": "364c5753dafa30e4f8a160243ada38a526a5997e987ad08588f3b8df9e31dbe2"
+  "bytes": 15100,
+  "sha256": "2ef73c7089ec6a9fda6032d7c3452d3893f7c9d58587a2c10a5a3f3ab403b286"
  },
  "MCP tools/call calc_pension_start_age": {
   "status": 200,

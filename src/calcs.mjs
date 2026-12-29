@@ -22,6 +22,7 @@ import { tonight, meteorSource } from './tonight.mjs';
 import { inputOf, num as number, yen, bool, oneOf, mapOf, date, list, own } from './input.mjs';
 import { CHOSEI_FAMILY, SPOUSE, SELF, HOKEN, relatives, hide } from './family-fields.mjs';
 import { withChosei } from './chosei.mjs';
+import { calcKogaku } from './kogaku-rate.mjs';
 import { NENMATSU_INPUT } from './nenmatsu-input.mjs';
 import { SITE, src, uniqBy, thisMonth, lib, num, ymdObj } from './calc-util.mjs';
 import { CALCS_SEIDO } from './calcs-seido.mjs';
@@ -156,12 +157,12 @@ export const CALCS = [
       'rows.0.cost': number('医療費の総額（円、10 割）'),
       'rows.0.age': oneOf({ u70: ['70歳未満', 'under 70'], o70: ['70歳以上', '70 or older'] }, '年齢', 'age', { def: 'u70' }),
       'rows.0.place': oneOf({ in: ['入院', 'inpatient'], out: ['外来', 'outpatient'] }, '入院か外来', 'inpatient or outpatient', { def: 'in' }),
-      'rows.0.rate': oneOf(KogakuV.RATES, '窓口の負担割合', 'co-payment rate', { as: 'num', def: ['70歳未満 0.3・70歳以上 0.2・後期高齢者 0.1', '0.3 under 70, 0.2 at 70 or older, 0.1 with plan kouki'] }),
+      'rows.0.rate': oneOf(KogakuV.RATES, '窓口の負担割合', 'co-payment rate', { as: 'num', def: ['年齢・保険・所得区分・診療月から決める（70歳未満 0.3、70〜74歳 0.2、75歳以上 0.1 か 0.2、70歳以上の現役並み 0.3）。小学校に入る前の子と、2027年7月診療分までの75歳以上の一般は、入れると正確', 'The rate is decided from age, plan, income category and month (0.3 under 70, 0.2 at 70 to 74, 0.1 or 0.2 at 75 or over, 0.3 for the income categories of about 3.7 million yen or more at 70 or over; set it for children before elementary school, and for the general category at 75 or over until July 2027)'] }),
       many: bool('多数回該当'),
       ...hide({ 'rows.0.who': oneOf(['self', 'f1', 'f2', 'f3', 'f4']), 'rows.0.paid': number(''), yearPaid: number('') }),
     }),
     required: ['cat'],
-    run(input) { return Kogaku.calc(input, thisMonth()); },
+    run(input) { return calcKogaku(input, thisMonth()); },
     meta() { return { source: src(KogakuV.SOURCES), checked: KogakuV.CHECKED, lib: lib('seido-keisan', ['lib/kogaku.js', 'lib/kogaku-values.js']) }; },
     extraInput: { categories: inputOf({ period: PERIOD }) },
     extra: {

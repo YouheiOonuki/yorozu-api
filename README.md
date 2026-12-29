@@ -21,6 +21,8 @@
 
 例: `GET /v1/kogaku?period=r8&cat=u&rows.0.cost=1000000&rows.0.age=u70&rows.0.place=in&rows.0.rate=0.3` → `result.limit` 92,940・`result.refund` 207,060（ACCEPTANCE 2.1 の検算 1 行目）
 
+窓口の割合（`rows.0.rate`）を省くと、年齢・保険・所得区分・診療月から決める。区分だけで決まらない時（小学校に入る前の子、2027年7月診療分までの75歳以上の一般）は、使った割合を `result.note`・`result.note_en` に書く。
+
 計算の口と MCP のツール（名前は英語、説明は日英）:
 
 | 口 | MCP のツール | 計算 |

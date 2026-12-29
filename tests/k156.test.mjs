@@ -1,4 +1,4 @@
-// yorozu-plans ROADMAP 7.35.2 K156: 今夜の星空（/v1/tonight）。47 都道府県 × 4 季節、月齢を国立天文台の朔の表と突き合わせる、場所は都道府県だけ、保存しない
+// yorozu-plans ROADMAP 7.35.2 K156: 今夜の星空（/v1/tonight）。47 都道府県 × 4 季節、月齢を国立天文台の朔の表と突き合わせる、場所は都道府県と県庁所在地の市、保存しない
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -39,13 +39,32 @@ test('月齢: 2026 年の 1 月 22 日から 12 月 22 日までの毎月 1・8�
   assert.ok(worst < 0.5, `いちばん大きい差 ${worst.toFixed(2)} 日`);
 });
 
-test('場所は都道府県だけ: 「大阪」「大阪府」は受け、市町村・かな・緯度経度は受けない。空なら東京都', () => {
+test('場所は都道府県と県庁所在地の市だけ: 「大阪」「大阪府」は受け、ほかの市町村・かな・緯度経度は受けない。空なら東京都', () => {
   assert.equal(findPref('大阪').name, '大阪府');
   assert.equal(findPref('大阪府').name, '大阪府');
   assert.equal(findPref('北海道').name, '北海道');
   assert.equal(findPref('').name, '東京都');
-  for (const bad of ['横浜', 'おおさか', '34.69,135.52', '大阪市']) assert.equal(tonight({ pref: bad }).ok, false, bad);
+  for (const bad of ['おおさか', '34.69,135.52']) assert.equal(tonight({ pref: bad }).ok, false, bad);
   assert.deepEqual([dir8(0), dir8(90), dir8(180), dir8(225), dir8(359)], ['北', '東', '南', '南西', '北']);
+});
+
+test('47 都道府県の短い名前・正式な名前（京都を含む）と、県庁所在地の市 46（「市」付き）は、その都道府県と同じ返り（Q-2709）', () => {
+  const CITIES = { 札幌: '北海道', 盛岡: '岩手県', 仙台: '宮城県', 水戸: '茨城県', 宇都宮: '栃木県', 前橋: '群馬県', さいたま: '埼玉県', 横浜: '神奈川県', 金沢: '石川県', 甲府: '山梨県', 名古屋: '愛知県', 津: '三重県', 大津: '滋賀県', 神戸: '兵庫県', 松江: '島根県', 高松: '香川県', 松山: '愛媛県', 那覇: '沖縄県' };
+  const SAME = '青森 秋田 山形 福島 千葉 新潟 富山 福井 長野 岐阜 静岡 京都 大阪 奈良 和歌山 鳥取 岡山 広島 山口 徳島 高知 福岡 佐賀 長崎 熊本 大分 宮崎 鹿児島'.split(' ');
+  assert.equal(Object.keys(CITIES).length + SAME.length, 46);
+  for (const name of PREF_NAMES) for (const s of [name, name.slice(0, -1), ` ${name} `]) assert.equal(findPref(s)?.name, name, s);
+  for (const [city, pref] of Object.entries(CITIES)) for (const s of [city, city + '市', ` ${city} `]) assert.equal(findPref(s)?.name, pref, s);
+  for (const city of SAME) assert.equal(findPref(city + '市')?.name.slice(0, -1), city, city);
+  assert.deepEqual(tonight({ pref: '那覇', date: '2027-01-03' }), tonight({ pref: '沖縄県', date: '2027-01-03' }));
+});
+
+test('ほかの市町村と、名前の一部だけが合う字は断る（Q-2709）', async () => {
+  for (const bad of ['北九州', '北九州市', '堺市', '津山', '津山市', '会津', '沖縄市', '栃木市', '山梨市', '東京市', '北海道市', '大阪府市', '那覇県', '横浜市中区', '那覇市市', '市', '県', '石垣', 'constructor', '__proto__']) {
+    const r = await W.fetch(new Request('http://localhost/v1/tonight?pref=' + encodeURIComponent(bad)));
+    const { result } = await r.json();
+    assert.deepEqual([r.status, result.ok, result.error], [400, false, 'pref'], bad);
+    assert.equal(result.message, '都道府県か、県庁所在地の市の名前で送ってください（例: 星空 大阪、星空 那覇）。');
+  }
 });
 
 test('/v1/tonight: 計算の一覧にあり、meta に出典と写した元。場所は pref だけで、ほかのパラメータ（lat・lon）は 400', async () => {

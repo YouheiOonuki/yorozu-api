@@ -13,17 +13,29 @@ import Sanpo from '../vendor/hoshizora-sanpo/data.js';
 const { DEG } = Astro;
 const SITE = 'https://yorozu-craft.com';
 const HOUR = 21; // 見る時刻（日本時間）
+const NIGHT_END = 6; // 夜の終わり（翌日の時刻）。date を省いた時は、この時刻より前なら前の日の夜
+const NIGHT_MS = (24 - HOUR + NIGHT_END) * 3600e3;
 const MIN_ALT_CONS = 20; // 星座の中心の高さ（度）
 const MIN_ALT_PLANET = 10;
 const PLANET_JA = { mercury: '水星', venus: '金星', mars: '火星', jupiter: '木星', saturn: '土星' };
 const DIR8 = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'];
 export const dir8 = (azDeg) => DIR8[Math.round((((azDeg % 360) + 360) % 360) / 45) % 8];
 
-/** 都道府県の名前（「大阪」でも「大阪府」でも。かなは受けない）→ PREFS の行（{ name, lat, lon }）。空なら東京都 */
+/** 都道府県と名前の違う、県庁所在地の市 18。写しの PREFS は市の名前を持たないので、ここだけに置く。ここに無い県は、県と同じ名前の市（東京都は市が無い） */
+const CAPITALS = {
+  北海道: '札幌', 岩手県: '盛岡', 宮城県: '仙台', 茨城県: '水戸', 栃木県: '宇都宮', 群馬県: '前橋', 埼玉県: 'さいたま', 神奈川県: '横浜', 石川県: '金沢',
+  山梨県: '甲府', 愛知県: '名古屋', 三重県: '津', 滋賀県: '大津', 兵庫県: '神戸', 島根県: '松江', 香川県: '高松', 愛媛県: '松山', 沖縄県: '那覇',
+};
+const shortName = (name) => name.replace(/[都道府県]$/, '');
+/** 受ける名前 → PREFS の行。都道府県（「大阪」「大阪府」）と、県庁所在地の市（「大阪市」「那覇」「那覇市」） */
+const PLACES = new Map(Prefs.PREFS.flatMap((x) => {
+  const city = CAPITALS[x.name] || shortName(x.name);
+  return [x.name, shortName(x.name), city, ...(x.name === '東京都' ? [] : [city + '市'])].map((n) => [n, x]);
+}));
+
+/** 都道府県か、県庁所在地の市の名前（かなは受けない。全部が同じ時だけ）→ PREFS の行（{ name, lat, lon }）。空なら東京都 */
 export function findPref(place) {
-  const p = String(place || '').trim().replace(/[都道府県]$/, '');
-  if (!p) return Prefs.PREFS.find((x) => x.name === '東京都');
-  return Prefs.PREFS.find((x) => x.name.replace(/[都道府県]$/, '') === p) || null;
+  return PLACES.get(String(place || '').trim() || '東京都') || null;
 }
 
 /** 日本時間の YYYY-MM-DD の h 時 → UNIX ミリ秒 */
@@ -86,12 +98,21 @@ function moonAgeDays(ms) {
 
 const PHASE = (age) => (age < 1.5 || age > 28 ? '新月のころ' : age < 6 ? '三日月のころ' : age < 9 ? '上弦の月のころ' : age < 13 ? '満月の少し前' : age < 16.5 ? '満月のころ' : age < 21 ? '満月の少し後' : age < 24 ? '下弦の月のころ' : '明け方の細い月のころ');
 
+/** 返しうる極大: 放射点の位置を持つ 3 つの群（しぶんぎ・ペルセウス・ふたご）だけ */
+const PEAKS = Events.METEOR_PEAKS.filter((m) => Sanpo.METEOR_SHOWERS[m.shower]);
 /**
- * その夜（21 時〜翌 6 時。真ん中は 1 時 30 分）が極大から 24 時間以内の流星群。放射点の位置を持つ 3 つの群（しぶんぎ・ペルセウス・ふたご）だけ。無ければ null
+ * 極大の値を持つ期間（写しの COVERAGE）と、最後の極大の日。covered が false の夜の meteor の null は「流星群が無い」ではなく「値を持たない」（Q-2708）
+ */
+const meteorRange = (ymd) => ({
+  covered: ymd >= Events.COVERAGE.from && ymd <= Events.COVERAGE.to, from: Events.COVERAGE.from, to: Events.COVERAGE.to,
+  lastPeak: jstYmd(Math.max(...PEAKS.map((m) => Date.parse(m.peak)))),
+});
+/**
+ * その夜（21 時〜翌 6 時。真ん中は 1 時 30 分）が極大から 24 時間以内の流星群。無ければ null
  */
 function meteorPeak(ymd) {
-  const mid = jstMs(ymd) + 4.5 * 3600e3;
-  return Events.METEOR_PEAKS.find((m) => Sanpo.METEOR_SHOWERS[m.shower] && Math.abs(Date.parse(m.peak) - mid) <= 24 * 3600e3) || null;
+  const mid = jstMs(ymd) + NIGHT_MS / 2;
+  return PEAKS.find((m) => Math.abs(Date.parse(m.peak) - mid) <= 24 * 3600e3) || null;
 }
 /** その時刻の入る夜（正午〜翌正午）の、始まりの日 */
 const nightOf = (iso) => jstYmd(Date.parse(iso) - 12 * 3600e3);
@@ -110,7 +131,7 @@ function meteor(ymd, lat, lon) {
   const up = alt(t0) >= 0;
   let rise = null;
   if (!up) {
-    const step = 10 * 60e3, end = t0 + 9 * 3600e3;
+    const step = 10 * 60e3, end = t0 + NIGHT_MS;
     for (let t = t0; t < end && rise === null; t += step) {
       if (alt(t + step) < 0) continue;
       let lo = t, hi = t + step;
@@ -128,15 +149,16 @@ export function meteorSource(input = {}) {
   const rec = meteorPeak(dateOf(input));
   return rec && { label: Events.SRC[rec.src][0], url: Events.SRC[rec.src][1], checked: Events.CHECKED };
 }
-const dateOf = (input) => (/^\d{4}-\d{2}-\d{2}$/.test(input.date || '') ? input.date : jstYmd(input.now ?? Date.now()));
+/** どの夜か: date（在ればそのまま）。無ければ日本時間の今日で、NIGHT_END 時より前は前の日（Q-2707） */
+const dateOf = (input) => (/^\d{4}-\d{2}-\d{2}$/.test(input.date || '') ? input.date : jstYmd((input.now ?? Date.now()) - NIGHT_END * 3600e3));
 
 /**
- * 今夜の星空。返りは { ok, pref, date, at, constellations[3], moon, planet, meteor, url } か { ok: false, error }
- * @param {{ pref?: string, date?: string, now?: number }} input pref は都道府県の名前（空なら東京都）、date は YYYY-MM-DD（空なら日本時間の今日）
+ * 今夜の星空。返りは { ok, pref, date, at, constellations[3], moon, planet, meteor, meteorRange, url } か { ok: false, error }
+ * @param {{ pref?: string, date?: string, now?: number }} input pref は都道府県か、県庁所在地の市の名前（空なら東京都）、date は YYYY-MM-DD（空なら日本時間の今日。6 時より前は前の日）
  */
 export function tonight(input = {}) {
   const pref = findPref(input.pref);
-  if (!pref) return { ok: false, error: 'pref', message: '都道府県の名前で送ってください（例: 星空 大阪）。' };
+  if (!pref) return { ok: false, error: 'pref', message: '都道府県か、県庁所在地の市の名前で送ってください（例: 星空 大阪、星空 那覇）。' };
   const date = dateOf(input);
   const ms = jstMs(date);
   const { name, lat, lon } = pref;
@@ -166,6 +188,7 @@ export function tonight(input = {}) {
     moon: { age: Math.round(age * 10) / 10, phase: PHASE(age), up: mp.alt > 0, dir: dir8(mp.az), alt: Math.round(mp.alt), rise: rs.rise ? hhmm(rs.rise) : null, set: rs.set ? hhmm(rs.set) : null, riseDay: rs.rise ? jstYmd(rs.rise) : null, setDay: rs.set ? jstYmd(rs.set) : null },
     planet: planet ? { id: planet.id, name: planet.name, dir: dir8(planet.az), alt: Math.round(planet.alt), mag: Math.round(planet.mag * 10) / 10 } : null,
     meteor: meteor(date, lat, lon),
+    meteorRange: meteorRange(date),
     url: Look.shareUrl(SITE, 'ja', ms, 'Asia/Tokyo', lat, lon),
   };
 }

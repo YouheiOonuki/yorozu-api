@@ -6,20 +6,21 @@ import { mcp, handler } from '../src/app.mjs';
 import { CALCS } from '../src/calcs.mjs';
 
 const APP = new URL('../src/app.mjs', import.meta.url).href;
-/** 子プロセスで、js が作る要求（[path, body]。body が無ければ GET）を 1 つ聞く。返りは { status, len, text（頭 8,000 字）, cors, ms, mb（増えたメモリ） } */
+/** メモリは、測る前にごみを捨て、若い世代を 1 MB に絞って測る（ごみの捨て時で 55〜77 MB に散らばったため）。
+ * 子プロセスで、js が作る要求（[path, body]。body が無ければ GET）を 1 つ聞く。返りは { status, len, text（頭 8,000 字）, cors, ms, mb（増えたメモリ） } */
 function child(js) {
   const code = `const { handler } = await import(${JSON.stringify(APP)});
     const ask = async ([p, b]) => handler.fetch(new Request('http://localhost' + p, b === undefined ? {} : { method: 'POST', body: b }));
     await (await ask(['/v1/tonight'])).text();
-    const rq = (() => { ${js} })(); const m0 = process.memoryUsage().rss, t = performance.now();
+    const rq = (() => { ${js} })(); gc(); const m0 = process.memoryUsage().rss, t = performance.now();
     const r = await ask(rq); const s = await r.text();
     console.log(JSON.stringify({ status: r.status, len: s.length, text: s.slice(0, 8000), cors: r.headers.get('access-control-allow-origin'), ms: performance.now() - t, mb: (process.resourceUsage().maxRSS * 1024 - m0) / 1e6 }));`;
-  const p = spawnSync(process.execPath, ['--max-old-space-size=128', '--input-type=module', '-e', code], { timeout: 10000, encoding: 'utf8' });
+  const p = spawnSync(process.execPath, ['--max-old-space-size=128', '--expose-gc', '--max-semi-space-size=1', '--input-type=module', '-e', code], { timeout: 10000, encoding: 'utf8' });
   assert.equal(p.status, 0, js + ' で落ちた: ' + (p.error?.message || p.stderr.trim().split('\n').find((l) => /Error|FATAL/.test(l)) || p.signal));
   return JSON.parse(p.stdout);
 }
 const CALL = (args) => `return ['/mcp', '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"tonight_sky_japan","arguments":' + ${args} + '}}'];`;
-const small = (r, at) => { assert.ok(r.mb < 60, `${at}: メモリ +${r.mb.toFixed(0)} MB`); assert.ok(r.ms < 1000, `${at}: ${r.ms.toFixed(0)} ms`); assert.ok(r.len < 20000, `${at}: 返り ${r.len} 字`); assert.equal(r.cors, '*'); };
+const small = (r, at, mb = 60) => { assert.ok(r.mb < mb, `${at}: メモリ +${r.mb.toFixed(0)} MB`); assert.ok(r.ms < 1000, `${at}: ${r.ms.toFixed(0)} ms`); assert.ok(r.len < 20000, `${at}: 返り ${r.len} 字`); assert.equal(r.cors, '*'); };
 
 test('段を重ねた名前（pref.1000.1000…）は、値を作らずに 400。GET と MCP の平らな名前', () => {
   for (const n of [1000, 3000]) {
@@ -38,7 +39,7 @@ test('大きな添字の名前を 64 KB 分並べても、名前の数だけ長�
   const fill = (name) => CALL(`(() => { const T = ${TOPS}; let s = ''; for (let i = 0; ; i++) { const x = (i ? ',' : '') + JSON.stringify(${name}) + ':1'; if (s.length + x.length > 65000) return '{' + s + '}'; s += x; } })()`);
   for (const name of ["i.toString(36) + 'q.999'", "'_' + i + '.999'", "'pref.' + i + '.999'", "T[i % T.length] + '.' + (i / T.length | 0) + '.999'"]) {
     const r = child(fill(name));
-    small(r, name);
+    small(r, name, name.startsWith('T[') ? 60 : 30);   // 値を作らない名前は 3〜17 MB。どれかの計算が受ける名前は、入れ子を作るので 50 MB 前後。穴が在ると、知らない名前で 65 MB を超える
     assert.equal(/"isError": true/.test(r.text), !name.startsWith("'_'"), name);
   }
 });

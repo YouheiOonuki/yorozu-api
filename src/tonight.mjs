@@ -86,12 +86,20 @@ function moonRiseSet(ymd, lat, lon) {
 
 /**
  * 月齢 ＝ 直前の朔（太陽と月の黄経がそろった時）からの日数（国立天文台の正午月齢と同じ定義）。engine の sun・moon の黄経から、
- * 1 時間ずつさかのぼって差が 0 をまたぐ所を見つけ、二分法で 1 分まで詰める。engine の moon().age（角度から出した値）は、この定義と最大 0.9 日ずれた（企画書 82 の 3 章）
+ * 1 時間のきざみでさかのぼって差が 0 をまたぐ所を見つけ、二分法で 1 分まで詰める。engine の moon().age（角度から出した値）は、この定義と最大 0.9 日ずれた（企画書 82 の 3 章）
+ * 差は 1 日に 16° より速くは開かない（実際は 11〜15° ほど）ので、差を 16° で割った時間までは朔が無い。そこは 1 時間ずつ見ずに飛ばす（きざみの目は同じなので、値は変わらない。yorozu-plans Q-2727）
  */
+const EL_MAX_PER_HOUR = 16 * DEG / 24;
 function moonAgeDays(ms) {
   const el = (t) => { const d = Astro.moon(t).lon - Astro.sun(t).lon; return ((d % Astro.TAU) + Astro.TAU) % Astro.TAU; };
-  let hi = ms, lo = ms - 3600e3;
-  for (let i = 0; i < 24 * 31; i++, hi = lo, lo -= 3600e3) if (el(lo) > el(hi)) break; // 差は朔で 2π → 0 に戻る
+  let hi = ms, elHi = el(hi), lo;
+  for (let i = 0; i < 24 * 31; i++) {
+    const skip = Math.floor(elHi / EL_MAX_PER_HOUR);
+    lo = hi - Math.max(skip, 1) * 3600e3;
+    const elLo = el(lo);
+    if (elLo > elHi) break; // 差は朔で 2π → 0 に戻る（飛ばした所では起きないので、ここに来るのは 1 時間の区間だけ）
+    hi = lo; elHi = elLo;
+  }
   while (hi - lo > 60e3) { const mid = (lo + hi) / 2; if (el(mid) > el(hi)) lo = mid; else hi = mid; }
   return (ms - hi) / 86400e3;
 }

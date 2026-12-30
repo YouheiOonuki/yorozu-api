@@ -61,8 +61,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 16991,
-  "sha256": "8048366f6c635fa478c75aa4df606a51d8054cae069ac670a7c5e7f4938227ab"
+  "bytes": 17414,
+  "sha256": "df1d5d93a08b2fa610f43df273cc96b81e9eb5c523335b960877e13c048e45ef"
  },
  "GET /v1/kogaku": {
   "status": 200,
@@ -217,8 +217,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 59872,
-  "sha256": "edade10b4c4005c9bca909f45ff17b0f53692bc1f256b4ee57c9827e56af2677"
+  "bytes": 60337,
+  "sha256": "eff4db9fc0fb7b21f3bbe0eeea89a8da18f434e15409d505f0f2c84ea1040e55"
  },
  "GET /v1/take-home": {
   "status": 200,
@@ -230,8 +230,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 22243,
-  "sha256": "a5b8de74a1ed4843924d6029fb070a91146ef5ea537b277d9e7ca875cf093979"
+  "bytes": 22666,
+  "sha256": "6cb2b9c21577b754c8e8da17b2088a49e514cd189238b15bddfa320fb97e4fe8"
  },
  "GET /v1/yobosesshu": {
   "status": 200,
@@ -646,8 +646,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 31608,
-  "sha256": "2b39a1363bc59f782d5992fc6ea34f62ad9a0942337bd45c743f35ea0dc69e8a"
+  "bytes": 32434,
+  "sha256": "fb34ddb89454b952fa4c72b17dc245c793031fb19f4b8fe9868147c316cb9d0a"
  },
  "MCP tools/call calc_high_cost_medical_expense": {
   "status": 200,
@@ -802,8 +802,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 115051,
-  "sha256": "871e550a0685c3351272276a8aaf788bb504ee225922c180b55dda44ef49b6d5"
+  "bytes": 115945,
+  "sha256": "205aba04df114e319e9142af6dc5b5bcd54a0e051d81d91e2766fc6c86f6867d"
  },
  "MCP tools/call calc_take_home_pay": {
   "status": 200,
@@ -815,8 +815,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 43579,
-  "sha256": "43ae4dcd657ce746db5173a06db23fc88bbc51ed2b97725ab9494109bf487495"
+  "bytes": 44405,
+  "sha256": "34fe22db623889112ef6850886322bb38d69f0c473082bd9d002ee5e8b449f95"
  },
  "MCP tools/call calc_childhood_vaccination_schedule": {
   "status": 200,

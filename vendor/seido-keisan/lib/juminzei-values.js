@@ -33,6 +33,8 @@
     { key: 'yokohamaChosei', label: '横浜市「必要経費（給与所得控除・公的年金等控除・所得金額調整控除等）（令和８年度課税以降）」', url: 'https://www.city.yokohama.lg.jp/kurashi/koseki-zei-hoken/zeikin/y-shizei/kojin-shiminzei-kenminzei/kojin-shiminzei-shosai/keihiR8.html', checked: '2026-12-22', where: '所得金額調整控除: 給与所得金額から控除する額と、当たる人' },
     { key: 'hiroshima', label: '広島市「個人市民税・県民税の計算例（給与所得者の場合　※給与収入850万円超）」', url: 'https://www.city.hiroshima.lg.jp/living/zei/1006016/1025578/1025579/1019103.html', checked: '2026-12-22', where: '所得金額調整控除の入った公式の計算例（テストで数字を再現）' },
     { key: 'nagoya', label: '名古屋市「市民税・県民税の計算例」（令和8年度）', url: 'https://www.city.nagoya.jp/kurashi/zeikin/1037356/1011880/1011883/1011891.html', where: '市区町村の公式の計算例（テストで数字を再現）' },
+    { key: 'kita', label: '東京都北区「住民税額の通知」', url: 'https://www.city.kita.lg.jp/living/tax/1001899/1001916/1001919.html', checked: '2026-12-30', where: '特別徴収: 5月の中旬に事業所あてに発送し、事業所の給与事務担当者から本人へ。普通徴収: 6月初旬に自宅あてに納税通知書' },
+    { key: 'koto', label: '東京都江東区「令和8年度特別区民税・都民税（個人住民税）税額決定通知書の発送について」', url: 'https://www.city.koto.lg.jp/060502/kurashi/zekin/shinkoku/zeigakutuchi.html', checked: '2026-12-30', where: '令和8年5月11日に事業所あてに発送。普通徴収は令和8年6月8日に税額決定通知書と納付書を発送' },
   ];
 
   // 生命保険料の計算式（地方税法 314条の2 第1項5号）: 支払った金額が upTo 以下なら 金額 × rate ＋ add。最後の行を超えたら cap

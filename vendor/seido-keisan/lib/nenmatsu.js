@@ -292,6 +292,19 @@
     };
   }
 
+  /**
+   * 寄附金控除で戻る所得税（年末調整の後に、確定申告をした場合）。年末調整の過不足（calc の diff）には入れない
+   * @returns {object|null} { kojo: 寄附金控除の額, zei: 確定申告での税額（復興特別所得税を含む。1円未満切り捨て）, refund: 年調年税額 − zei }。計算できない人は null
+   */
+  function kifuRefund(input, year, opt) {
+    var d = normalizeInput(input), r = calc(d, year, opt), y = TAX.years[year], K = TAX.KIFU;
+    if (!r.ok || !d.income) return null;
+    var kojo = Math.max(0, Math.min(d.kifu.amount, Math.floor(r.goukei * K.pct / 100)) - K.jiko);
+    var st = sokusan(Math.max(0, Math.floor((r.shotoku - r.kojo - kojo) / 1000) * 1000), year).value;
+    var zei = Math.floor((st - Math.min(d.jutaku, st)) * y.fukkou / 1000);
+    return { kojo: kojo, zei: zei, refund: kojo ? Math.max(0, r.nenzei - zei) : 0 };
+  }
+
   // --- 入力の正規化（保存・ファイル読み込み・計算の前に必ず通す） ---
   function num(v, max) {
     var n = Math.floor(Number(String(v === undefined || v === null ? '' : v).replace(/[,，\s円]/g, '')));
@@ -302,10 +315,11 @@
   var SHOGAI = ['none', 'ippan', 'tokubetsu', 'dokyo'];
   var AGES = ['u16', '16-18', '19-22', '23-69', '70', '70dokyo'];
   var INCOME_TYPES = ['kyuyo', 'shotoku'];
+  var KIFU_KINDS = ['shinkoku', 'onestop', 'other'];   // ふるさと納税（確定申告）・ふるさと納税（ワンストップ特例）・ほかの寄附
 
   function normalizeInput(raw) {
     var r = raw && typeof raw === 'object' ? raw : {};
-    var se = r.seimei || {}, ji = r.jishin || {}, sp = r.spouse || {}, sf = r.self || {};
+    var se = r.seimei || {}, ji = r.jishin || {}, sp = r.spouse || {}, sf = r.self || {}, kf = r.kifu || {};
     return {
       income: num(r.income), withheld: num(r.withheld),
       shakai: num(r.shakai), shokibo: num(r.shokibo),
@@ -321,6 +335,7 @@
       }),
       self: { shogai: pick(sf.shogai, ['none', 'ippan', 'tokubetsu'], 'none'), kafu: pick(sf.kafu, ['none', 'kafu', 'hitorioya'], 'none'), kinro: !!sf.kinro },
       jutaku: num(r.jutaku),
+      kifu: { amount: num(kf.amount), kind: pick(kf.kind, KIFU_KINDS, 'shinkoku') },   // 年末調整の計算（calc）には入れない
       choseiFamily: r.choseiFamily === true,   // 問い（給与が 850 万円を超え、入れた家族では分からないときだけ出す）の答え
     };
   }
@@ -343,7 +358,7 @@
     kyuyoShotoku: kyuyoShotoku, relativeShotoku: relativeShotoku,
     kisoKojo: kisoKojo, shiki: shiki, seimeiKojo: seimeiKojo, jishinKojo: jishinKojo, haigushaKojo: haigushaKojo,
     relativesKojo: relativesKojo, sokusan: sokusan, choseiKojo: choseiKojo, choseiFamily: choseiFamily,
-    calc: calc, normalizeInput: normalizeInput, toExportFile: toExportFile, fromExportFile: fromExportFile,
+    calc: calc, kifuRefund: kifuRefund, normalizeInput: normalizeInput, toExportFile: toExportFile, fromExportFile: fromExportFile,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Nenmatsu = api;

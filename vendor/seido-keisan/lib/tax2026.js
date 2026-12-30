@@ -29,6 +29,13 @@
     [18050000, 40, 2796000],
   ];
 
+  // 寄附金控除（所得控除）: 寄附金の合計額と、総所得金額等 × pct% の少ないほうから jiko 円を引く。年末調整では引けず、確定申告で引く
+  var KIFU = {
+    pct: 40, jiko: 2000, KAKUNIN: '2026-12-30',
+    url: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1150.htm',            // 国税庁 No.1150 一定の寄附金を支払ったとき（寄附金控除）
+    furusato: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1155.htm',       // 国税庁 No.1155 ふるさと納税（寄附金控除）
+  };
+
   var YEARS = {
     2026: {
       year: 2026,
@@ -137,6 +144,7 @@
     STALE_MONTHS: 12,             // 確認日からこの月数がたったら画面に注意を出す
     CURRENT: 2026,                // 画面で計算する年
     PREVIOUS: 2025,               // 比べる年
+    KIFU: KIFU,
     years: YEARS,
   };
 

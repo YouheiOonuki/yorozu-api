@@ -35,7 +35,9 @@ test('schema の enum は、lib が受ける値と同じ集合。どの値も説
 test('引数の欄は、lib の normalizeInput が読む欄と同じ', () => {
   const norm = Nenmatsu.normalizeInput({ relatives: [{}] });
   const keys = Object.entries(norm).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).map((c) => k + '.' + c) : [k]));
-  assert.deepEqual(Object.keys(calc.params).filter((k) => k !== 'year').sort(), keys.sort());
+  // 寄附（kifu）は画面だけの欄。年末調整の計算には入らないので、口は受けずに断る
+  assert.deepEqual(Object.keys(calc.params).filter((k) => k !== 'year').sort(), keys.filter((k) => !k.startsWith('kifu.')).sort());
+  assert.equal(calc.check({ income, kifu: { amount: 50000 } })?.error, 'kifu');
   assert.deepEqual(Object.keys(item).sort(), Object.keys(norm.relatives[0]).sort());
 });
 

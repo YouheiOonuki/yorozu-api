@@ -589,6 +589,7 @@
   }
 
   var api = {
+    JUTAKU_YEARS: JUTAKU_YEARS,
     TOOL_ID: TOOL_ID, FILE_VERSION: FILE_VERSION,
     kyuyoShotoku: kyuyoShotoku, relativeShotoku: relativeShotoku,
     shiki: shiki, seimeiKojo: seimeiKojo, jishinKojo: jishinKojo, haigushaKojo: haigushaKojo, relativesKojo: relativesKojo,

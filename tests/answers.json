@@ -9,8 +9,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 56203,
-  "sha256": "f56b882e206ae2c14006ec083ea6f201c1f6ea07a0bb0604ef4191158ea778d9"
+  "bytes": 56506,
+  "sha256": "e8bddb79fb3c3b37eb9120c0653401c62a9028cff2a9c93034c8f6bbe972deca"
  },
  "GET /v1": {
   "status": 200,
@@ -22,8 +22,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 56203,
-  "sha256": "f56b882e206ae2c14006ec083ea6f201c1f6ea07a0bb0604ef4191158ea778d9"
+  "bytes": 56506,
+  "sha256": "e8bddb79fb3c3b37eb9120c0653401c62a9028cff2a9c93034c8f6bbe972deca"
  },
  "GET /v1/": {
   "status": 200,
@@ -35,8 +35,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 56203,
-  "sha256": "f56b882e206ae2c14006ec083ea6f201c1f6ea07a0bb0604ef4191158ea778d9"
+  "bytes": 56506,
+  "sha256": "e8bddb79fb3c3b37eb9120c0653401c62a9028cff2a9c93034c8f6bbe972deca"
  },
  "GET /v1/nenmatsu": {
   "status": 200,
@@ -620,8 +620,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 83400,
-  "sha256": "8a85ae728a008fc24fb022613f2985bc31002ea1fe2f915cc10b271df655717f"
+  "bytes": 83703,
+  "sha256": "edf294c3f746d265675a8a71dc9adb272524079d6519a3e4f025b56a7ae070e9"
  },
  "MCP tools/call calc_year_end_tax_adjustment": {
   "status": 200,

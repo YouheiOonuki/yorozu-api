@@ -12,6 +12,7 @@
 
   var NODE = typeof module !== 'undefined' && module.exports;
   var V = NODE ? require('./dattai-values.js') : root.DattaiValues;
+  var HV = (NODE ? require('./ikukyu-values.js') : root.IkukyuValues).hoken;   // 標準報酬月額の等級表と、月ごとの上限
 
   var TOOL_ID = 'seido-keisan-dattai';
   var FILE_VERSION = 1;
@@ -34,6 +35,7 @@
     if (y < 1990 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > new Date(Date.UTC(y, mo, 0)).getUTCDate()) return null;
     return y + '-' + (mo < 10 ? '0' : '') + mo + '-' + (d < 10 ? '0' : '') + d;
   }
+  function ymOf(i) { var m = i % 12 + 1; return Math.floor(i / 12) + '-' + (m < 10 ? '0' : '') + m; }
   function ymIndex(ym) { var p = ym.split('-'); return +p[0] * 12 + (+p[1] - 1); }
   // 年度（4 月始まり）
   function fiscalYear(ym) { var p = ym.split('-'); return +p[1] >= 4 ? +p[0] : +p[0] - 1; }
@@ -114,11 +116,21 @@
   }
 
   // --- 厚生年金 ---
-  // 報酬月額 → 標準報酬月額（1〜32 等級）
-  function gradeOf(salary) {
-    var t = V.grades;
-    for (var i = 0; i < t.length; i++) if (salary < t[i][0]) return t[i][1];
-    return t[t.length - 1][1];
+  // 報酬月額 → その月（YYYY-MM）の標準報酬月額。区切りは健康保険の表と同じで、下限と、その月の上限に収める。月を省くと、最初の上限
+  function gradeOf(salary, ym) {
+    var g = HV.hyojunKenpo.filter(function (x) { return salary < x[0]; })[0][1];
+    var top = HV.kounenMax.filter(function (x) { return x[0] <= (ym || ''); }).pop()[1];
+    return Math.min(top, Math.max(HV.kounenMin, g));
+  }
+  // 最終月からさかのぼる months か月の標準報酬月額を、同じ額が続く分ごとに。[{ from, to, months, grade }]（古い順）
+  function gradesOf(salary, last, months) {
+    var out = [], end = ymIndex(last);
+    for (var i = end - months + 1; i <= end; i++) {
+      var ym = ymOf(i), g = gradeOf(salary, ym), p = out[out.length - 1];
+      if (p && p.grade === g) { p.to = ym; p.months++; }
+      else out.push({ from: ym, to: ym, months: 1, grade: g });
+    }
+    return out;
   }
   // 賞与 1 回 → 標準賞与額（1,000円未満切り捨て、150万円まで）
   function bonusStd(bonus) { return Math.min(Math.floor(bonus / V.bonus.unit) * V.bonus.unit, V.bonus.cap); }
@@ -173,14 +185,15 @@
       r.amount = Math.round(e.avg * r10 / 10);                 // 1円未満は四捨五入（附則29条9項が準用する35条1項）
     } else {
       r.avgSource = 'salary';
-      r.grade = gradeOf(e.salary);
+      r.grades = gradesOf(e.salary, e.last, e.months);
+      r.grade = r.grades[r.grades.length - 1].grade;     // 最終月の標準報酬月額
       r.bonusStd = e.bonus && e.bonusCount ? bonusStd(e.bonus) : 0;
       r.bonusCount = e.bonus && e.bonusCount ? e.bonusCount : 0;
       r.bonusTotal = r.bonusStd * r.bonusCount;
-      var sum = r.grade * e.months + r.bonusTotal;     // 標準報酬月額の総額（全月同じ等級とみなす）＋ 標準賞与額の総額
+      // 各月の標準報酬月額（全月同じ月給とみなす）の総額 ＋ 標準賞与額の総額（附則29条3項）
+      var sum = r.grades.reduce(function (a, x) { return a + x.grade * x.months; }, r.bonusTotal);
       r.avg = Math.floor(sum / e.months);              // 表示用（1円未満切り捨て）
       r.amount = Math.round(sum * r10 / (10 * e.months));
-      r.newGradeTable = ymIndex(e.last) > ymIndex(V.gradeTableTo);
     }
     r.withheld = withholding(r.amount);
     r.net = r.amount - r.withheld;

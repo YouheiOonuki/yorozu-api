@@ -110,16 +110,26 @@
   }
 
   // --- 休業開始時賃金日額（雇用保険法 17条。6か月の賃金 ÷ 180、1円未満切り捨て。上限・下限あり） ---
-  function wageDaily(wage6) {
-    var k = IV.koyo;
-    var raw = Math.floor(Math.max(0, Number(wage6) || 0) / k.wageDivisor);
-    var daily = Math.min(k.dailyMax, Math.max(k.dailyMin, raw));
-    return { raw: raw, daily: daily, capped: raw > k.dailyMax ? 'max' : raw < k.dailyMin ? 'min' : '' };
+  // その日の限度額。until は次の改定の前の日。表より前の日は、いちばん古い額（old: true）
+  function capsOn(day) {
+    var c = IV.koyo.caps, i = c.length - 1;
+    while (i > 0 && day < parseDate(c[i].from)) i--;
+    return {
+      max: c[i].max, min: c[i].min, jitanLimit: c[i].jitanLimit, jitanMin: c[i].jitanMin,
+      until: i < c.length - 1 ? parseDate(c[i + 1].from) - 1 : parseDate(IV.koyo.validTo), old: day < parseDate(c[i].from),
+    };
+  }
+  // day: 上限・下限を見る日。省くと、いちばん新しい額
+  function wageDaily(wage6, day) {
+    var c = capsOn(day === undefined ? parseDate(IV.koyo.validTo) : day);
+    var raw = Math.floor(Math.max(0, Number(wage6) || 0) / IV.koyo.wageDivisor);
+    return { raw: raw, daily: Math.min(c.max, Math.max(c.min, raw)), capped: raw > c.max ? 'max' : raw < c.min ? 'min' : '', max: c.max, min: c.min, until: c.until, old: c.old };
   }
 
   // --- 育児休業給付金の支給単位期間（61条の7 第5・6項） ---
   // start〜end（どちらも含む）を 1 か月ごとに区切る。終了日を含む期間は実際の日数、それ以外は 30 日。
   // 180日目が途中に来る期間は、残りの日（50%）を翌月の応当日の前日までの実際の日数で数える（業務取扱要領 59574 イ）
+  // daily: 賃金日額。期間の初日を受けて日額を返す関数でもよい（8月1日の改定は、その日以後に始まる期間から。業務取扱要領 59501－59800）
   // usedDays: それまでに 67% で支給された日数（出生時育児休業給付金の日数を通算する）
   function ikukyuPeriods(start, end, daily, usedDays) {
     var k = IV.koyo;
@@ -134,8 +144,9 @@
       var days = last ? pe - ps + 1 : left > 0 && left < k.unitDays ? Math.max(left, pe - ps + 1) : k.unitDays;
       var d67 = Math.min(days, left);
       var d50 = days - d67;
-      var amount = Math.floor((daily * d67 * k.rateHigh + daily * d50 * k.rateLow) / 100 + 1e-9);
-      out.push({ no: i + 1, start: ps, end: pe, days: days, d67: d67, d50: d50, amount: amount, cumBefore: cum });
+      var dy = typeof daily === 'function' ? daily(ps) : daily;
+      var amount = Math.floor((dy * d67 * k.rateHigh + dy * d50 * k.rateLow) / 100 + 1e-9);
+      out.push({ no: i + 1, start: ps, end: pe, days: days, d67: d67, d50: d50, daily: dy, amount: amount, cumBefore: cum });
       cum += days;
     }
     return out;
@@ -143,12 +154,13 @@
 
   // --- 育児時短就業給付金（61条の12 第6項・第8項。厚労省リーフレットの支給率の式） ---
   // baseMonthly: 育児時短就業開始時賃金月額（賃金日額 × 30。上限・下限あり）、wage: その月に支払われた賃金
-  function jitanAmount(baseMonthly, wage) {
-    var j = IV.koyo.jitan;
+  // day: 限度額を見る日（支給対象月の初日）。省くと、いちばん新しい額
+  function jitanAmount(baseMonthly, wage, day) {
+    var j = IV.koyo.jitan, c = capsOn(day === undefined ? parseDate(IV.koyo.validTo) : day), limit = c.jitanLimit, minPay = c.jitanMin;
     var w = Math.max(0, Math.floor(Number(wage) || 0));
     if (!w || !baseMonthly) return { amount: 0, pct: 0, reason: '時短後の月給を入れると計算します。' };
     if (w >= baseMonthly) return { amount: 0, pct: 0, reason: '時短後の賃金が時短前の賃金月額（' + yen(baseMonthly) + '）以上のため、支給されません。' };
-    if (w >= j.limit) return { amount: 0, pct: 0, reason: '時短後の賃金が支給限度額（' + yen(j.limit) + '）以上のため、支給されません。' };
+    if (w >= limit) return { amount: 0, pct: 0, reason: '時短後の賃金が支給限度額（' + yen(limit) + '）以上のため、支給されません。' };
     var pct100, rule;   // 支給率 × 100（整数。例 6.43% → 643）
     if (w * 100 <= baseMonthly * j.band) {
       pct100 = j.rate * 100;
@@ -159,8 +171,8 @@
       rule = '賃金率 ' + x.toFixed(2) + '%（90%超〜100%未満）なので、支給率 ＝ 9,000 ÷ ' + x.toFixed(2) + ' − 90 ＝ ' + (pct100 / 100).toFixed(2) + '%';
     }
     var amount = Math.floor(w * pct100 / 10000 + 1e-9);
-    if (w + amount > j.limit) { amount = j.limit - w; rule += '。賃金との合計が支給限度額 ' + yen(j.limit) + ' を超えるので、限度額 − 賃金'; }
-    if (amount <= j.minPay) return { amount: 0, pct: pct100 / 100, reason: '計算した額が最低限度額（' + yen(j.minPay) + '）以下のため、支給されません。', rule: rule };
+    if (w + amount > limit) { amount = limit - w; rule += '。賃金との合計が支給限度額 ' + yen(limit) + ' を超えるので、限度額 − 賃金'; }
+    if (amount <= minPay) return { amount: 0, pct: pct100 / 100, reason: '計算した額が最低限度額（' + yen(minPay) + '）以下のため、支給されません。', rule: rule };
     return { amount: amount, pct: pct100 / 100, rule: rule, reason: '' };
   }
 
@@ -285,18 +297,12 @@
     var hyojun = d.hyojun ? hyojunFromSalary(d.hyojun) : hyojunFromSalary(d.salary);
     var hyojunRule = d.hyojun ? '入力した標準報酬月額' : '月給 ' + yen(d.salary) + ' を健康保険の等級表に当てはめた額';
     var wage6 = d.wage6 || (d.salary || d.hyojun) * 6;
-    var wd = wageDaily(wage6);
     res.hyojun = hyojun;
     res.wage6 = wage6;
-    res.wage = wd;
     res.steps.push({ label: '標準報酬月額（健康保険）', amount: hyojun, rule: hyojunRule + '（協会けんぽの保険料額表）' });
     res.steps.push({ label: '休業開始前6か月の賃金', amount: wage6, rule: d.wage6 ? '入力した額（賞与を除く）' : (d.salary ? '月給' : '標準報酬月額') + ' × 6（賞与を除く）' });
-    res.steps.push({
-      label: '休業開始時賃金日額', amount: wd.daily,
-      rule: yen(wage6) + ' ÷ 180 ＝ ' + yen(wd.raw) + '（1円未満切り捨て）' +
-        (wd.capped === 'max' ? '。上限 ' + yen(k.dailyMax) + ' を使う' : wd.capped === 'min' ? '。下限 ' + yen(k.dailyMin) + ' を使う' : ''),
-    });
-    if (wd.capped === 'max') res.notes.push('賃金日額が上限（' + yen(k.dailyMax) + '）を超えるため、育児休業給付金は上限の額になります（67%の期間は月 ' + yen(pctFloor(k.dailyMax * 30, k.rateHigh)) + '）。');
+    var wageStep = { label: '休業開始時賃金日額' };
+    res.steps.push(wageStep);
 
     var bday1 = firstBirthday(birth);
     var tatsu = bday1 - 1;          // 1歳に達する日（誕生日の前日）
@@ -334,10 +340,11 @@
           res.messages.push('産後パパ育休は、' + jp(winS) + '〜' + jp(winE) + '（出生日・予定日から8週間）の中で取る休みです。日付を確かめてください。');
         } else {
           var total = pe - ps + 1;
+          var wp = wageDaily(wage6, ps);
           var paid = Math.min(total, k.papaMaxDays);
-          res.papa = { start: ps, end: pe, days: total, paidDays: paid, paidEnd: ps + paid - 1, amount: pctFloor(wd.daily * paid, k.rateHigh) };
+          res.papa = { start: ps, end: pe, days: total, paidDays: paid, paidEnd: ps + paid - 1, amount: pctFloor(wp.daily * paid, k.rateHigh) };
           if (total > k.papaMaxDays) res.messages.push('産後パパ育休は28日までです。29日目からは給付の対象になりません（会社と合意すれば育児休業に振り替えられます）。');
-          res.steps.push({ label: '出生時育児休業給付金', amount: res.papa.amount, rule: yen(wd.daily) + ' × ' + paid + '日 × 67%（1円未満切り捨て。雇用保険法61条の8）' });
+          res.steps.push({ label: '出生時育児休業給付金', amount: res.papa.amount, rule: yen(wp.daily) + ' × ' + paid + '日 × 67%（1円未満切り捨て。雇用保険法61条の8）' });
           segments.push({ s: ps, e: pe, iku: true, label: '産後パパ育休' });
         }
       }
@@ -350,6 +357,15 @@
         leaveStart = res.papa.end + 1;
       }
     }
+
+    // 休業開始時賃金日額: 初めの休業の初日の上限・下限。産後パパ育休と出生後休業支援給付金は、この額（61条の8・61条の10第6項）
+    var wd = wageDaily(wage6, res.papa ? res.papa.start : leaveStart);
+    res.wage = wd;
+    wageStep.amount = wd.daily;
+    wageStep.rule = yen(wage6) + ' ÷ 180 ＝ ' + yen(wd.raw) + '（1円未満切り捨て）' +
+      (wd.capped === 'max' ? '。上限 ' + yen(wd.max) + ' を使う' : wd.capped === 'min' ? '。下限 ' + yen(wd.min) + ' を使う' : '');
+    if (wd.capped === 'max') res.notes.push('賃金日額が上限（' + yen(wd.max) + '）を超えるため、育児休業給付金は上限の額になります（67%の期間は月 ' + yen(pctFloor(wd.max * 30, k.rateHigh)) + '）。');
+    if (wd.capped && wd.old) res.notes.push(jp(parseDate(k.caps[0].from)) + 'より前に始まる休業は、その日からの上限・下限で計算しています。');
 
     // 育児休業給付金
     res.leave = null;
@@ -370,17 +386,27 @@
           (stage === 2 ? '1歳6か月（' + jp(res.reach18) + 'まで）でも、もう一度同じ申し込みと書類が要ります。' : ''));
       } else if (leaveEnd > tatsu) res.messages.push('子が1歳になった後の育児休業（保育所に入れないときの延長など）は、この計算の対象外です。1歳の誕生日の前々日までで計算しています。');
       var used = res.papa ? res.papa.paidDays : 0;
-      var periods = payEnd >= leaveStart ? ikukyuPeriods(leaveStart, payEnd, wd.daily, used) : [];
+      var periods = payEnd >= leaveStart ? ikukyuPeriods(leaveStart, payEnd, function (ps) { return wageDaily(wage6, ps).daily; }, used) : [];
       var sum = periods.reduce(function (a, p) { return a + p.amount; }, 0);
       res.leave = { start: leaveStart, end: leaveEnd, payEnd: payEnd, periods: periods, total: sum };
       if (extend) res.leave.stage = stage;
       segments.push({ s: leaveStart, e: leaveEnd, iku: true, label: '育休' });
-      var hi = pctFloor(wd.daily * k.unitDays, k.rateHigh), lo = pctFloor(wd.daily * k.unitDays, k.rateLow);
+      // 1か月あたりの額: 67% は最初の期間、50% は 50% が始まる期間（そこまで休まなければ、最後の期間）の日額
+      var low = periods.filter(function (p) { return p.d50 > 0; })[0] || periods[periods.length - 1];
+      var dHigh = periods.length ? periods[0].daily : wd.daily, dLow = low ? low.daily : wd.daily;
+      var hi = pctFloor(dHigh * k.unitDays, k.rateHigh), lo = pctFloor(dLow * k.unitDays, k.rateLow);
+      res.leave.dailyHigh = dHigh; res.leave.dailyLow = dLow;
+      // 休業の途中で上限・下限が変わる人の、変わった後の額
+      var raised = periods.filter(function (p) { return p.daily !== wd.daily; })[0];
+      if (raised) {
+        res.leave.raised = { from: raised.start, daily: raised.daily, high: pctFloor(raised.daily * k.unitDays, k.rateHigh), low: pctFloor(raised.daily * k.unitDays, k.rateLow), isHigh: raised.d67 > 0 };
+        res.notes.push('賃金日額の' + (wd.capped === 'min' ? '下限' : '上限') + 'は毎年8月1日に変わります。' + jp(raised.start) + 'からの期間は ' + yen(raised.daily) + ' で計算しています（' + (raised.d67 ? '67%の期間は月 ' + yen(res.leave.raised.high) : '50%の期間は月 ' + yen(res.leave.raised.low)) + '）。');
+      }
       res.leave.monthlyHigh = hi; res.leave.monthlyLow = lo;
-      res.steps.push({ label: '育児休業給付金（1か月・67%）', amount: hi, rule: yen(wd.daily) + ' × 30日 × 67%（休業開始から180日目まで。' + (used ? '産後パパ育休の ' + used + '日を通算。' : '') + '雇用保険法61条の7）' });
-      res.steps.push({ label: '育児休業給付金（1か月・50%）', amount: lo, rule: yen(wd.daily) + ' × 30日 × 50%（181日目から）' });
+      res.steps.push({ label: '育児休業給付金（1か月・67%）', amount: hi, rule: yen(dHigh) + ' × 30日 × 67%（休業開始から180日目まで。' + (used ? '産後パパ育休の ' + used + '日を通算。' : '') + '雇用保険法61条の7）' });
+      res.steps.push({ label: '育児休業給付金（1か月・50%）', amount: lo, rule: yen(dLow) + ' × 30日 × 50%（181日目から）' });
       res.steps.push({ label: '育児休業給付金の合計', amount: sum, rule: jp(leaveStart) + '〜' + jp(payEnd) + '、支給単位期間 ' + periods.length + '回分' });
-      if (payEnd > parseDate(k.validTo)) res.notes.push(jp(parseDate(k.validTo)) + 'より後の期間は、賃金日額の上限・下限が毎年8月1日に改定されるため、実際の額は少し変わることがあります（計算は2026年8月1日からの額）。');
+      if (payEnd > parseDate(k.validTo)) res.notes.push(jp(parseDate(k.validTo)) + 'より後の期間は、賃金日額の上限・下限が毎年8月1日に改定されるため、実際の額は少し変わることがあります（計算は' + jp(parseDate(k.validFrom)) + 'からの額）。');
     }
 
     // 出生後休業支援給付金（61条の10）
@@ -461,8 +487,10 @@
 
     // 育児時短就業給付金（育休から続けて時短で復帰する場合）
     if (d.jitan.use) {
-      var base = wd.daily * 30;
-      var jr = jitanAmount(base, d.jitan.salary);
+      // 復帰する月の額で計算する（限度額は、8月1日以後の支給対象月から新しい額）
+      var back = parts((res.leave ? res.leave.end : res.papa ? res.papa.end : leaveEnd) + 1), backDay = dayOf(back.y, back.m, 1);
+      var base = wageDaily(wage6, backDay).daily * 30;
+      var jr = jitanAmount(base, d.jitan.salary, backDay);
       res.jitan = { base: base, salary: d.jitan.salary, amount: jr.amount, pct: jr.pct, rule: jr.rule || '', reason: jr.reason, until: bday1 + 365 - 1 };
     }
 

@@ -5,7 +5,7 @@
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
       "ref": "main",
-      "commit": "f403fa02d8d5cbf51965f43501951894366dafd6",
+      "commit": "e9fcdb63ee42baff9e3fa1e28746ab0da9f807d3",
       "files": {
         "lib/kogaku.js": "0c89b903feb77d0d9dfbd690758c32e2f94f8dbb",
         "lib/kogaku-values.js": "da56a5aaa2f71a8b9ff0e9523a92a5d9d62ee9f7",
@@ -13,7 +13,7 @@
         "lib/kuriage-values.js": "d558916ba9d53afb953640e3abfeb2a73a3f10ab",
         "lib/shienkin.js": "64ad5f2ee30cd0fd34f4f1c277d52262b3a7e285",
         "lib/shienkin-values.js": "b258aa7c372b048ec7f1c493e03ee93be623bf9d",
-        "lib/ikukyu-values.js": "4804ec33e8e2b1c46f9ed7fc38377b9e0d3ae14b",
+        "lib/ikukyu-values.js": "542e2f2c8dfb04e1970c770162dd2f66f9224cf6",
         "lib/invoice.js": "a2ed94062b6a3a89c8b504a7c2b47bf2c1839ef1",
         "lib/invoice-values.js": "b61d6819881d6a7eac012cb0829ca3050269704d",
         "lib/nenmatsu.js": "d40996d094e8dc992e9ef538322fdcef9ad74bf8",
@@ -24,14 +24,14 @@
         "lib/juminzei-values.js": "42a2393caa82edc2fa8282e5bb2f75903e60a4cd",
         "lib/kaitei-values.js": "8fde78515ab34923a3c65c7430d0fe097e59685a",
         "lib/holidays-values.js": "2572e01406d76261e95cba681fa7a0703be8c927",
-        "lib/ikukyu.js": "e1998a162ffdf764b0fdf40616a374cbaafb2a23",
+        "lib/ikukyu.js": "d37f0dd0eddc3a4c50398ea5e9c20b34a9005175",
         "lib/iryohi.js": "4df58f542b2b21d836c897eb9d1e1daff57c9407",
         "lib/iryohi-values.js": "c11a28f5bd4456912bf2de6e5a69a030f42a4304",
         "lib/koko.js": "e4197b2596228ed067fff7ba962c72470a3b9c97",
         "lib/koko-values.js": "a197c09030713fc6f928c12a7a47c38268ecabae",
-        "lib/pension-refund.js": "40f35434362413f592cdddb31b137c30ee328ade",
+        "lib/pension-refund.js": "1256bf950434dd2f36ec89d12b47b5cf171034e1",
         "lib/sokusan.js": "f92649bcdcf764cb2c74660fc8bffddf650e9cc5",
-        "lib/dattai-values.js": "91902b38e57310585c9094f9d1fd2f18ccfb3615",
+        "lib/dattai-values.js": "fd57fb951c97266c1f1630aa12de7caebbe57060",
         "lib/kaitei.js": "8c42e695b26395981c51847bad06d089763d4d04",
         "lib/getsugaku-2026.js": "658eda4ef1a28c1d395f42e03556a37744baff51",
         "lib/getsugaku-2027.js": "6fb0017c26e9a59ec84bf342df80dfcd658ff0cb",
@@ -110,9 +110,9 @@
     "hoshizora-sanpo": {
       "url": "https://github.com/YouheiOonuki/hoshizora-sanpo",
       "ref": "main",
-      "commit": "a98327046fa6c7c3642ba0bf9cde1cf00a911e10",
+      "commit": "0cfdb1057eaf66a18b1e704aae1e8c3078e42261",
       "files": {
-        "data.js": "46e10ab7d705c7fb2704e52e67cbac6be1b42b0a"
+        "data.js": "50737e54d4f347f2da59c827b37e612d882cb9bd"
       }
     }
   }

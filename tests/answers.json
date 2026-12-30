@@ -165,8 +165,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 17399,
-  "sha256": "1a3dc883f10ec534e2a4d7cae86e2134e00fe2ac6a19360cee69d51c61e88ced"
+  "bytes": 17687,
+  "sha256": "a68bc2e261086030c3e58b463743958e09705477b3a99fe96b6d5e5d60a73da4"
  },
  "GET /v1/iryohi": {
   "status": 200,
@@ -750,8 +750,8 @@
    "cache-control": "no-store",
    "x-content-type-options": "nosniff"
   },
-  "bytes": 33152,
-  "sha256": "17f6ab22a2e6f30ba0276c37955e1862dac860643a683b968c6a0ff94192b271"
+  "bytes": 33680,
+  "sha256": "312e2cc92084b487df25d83afae3cabaf7a50535f938bf5630f93e46a86d22db"
  },
  "MCP tools/call calc_medical_expense_deduction": {
   "status": 200,

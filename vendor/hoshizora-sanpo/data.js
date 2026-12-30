@@ -315,6 +315,7 @@ const LOCS_OLD=[
  {id:'nagaoka', name:'長岡京', en:'Nagaoka-kyo', kana:'ながおかきょう', lat:34.944, lon:135.703, tz:'Asia/Tokyo'},
  {id:'hirokawa', name:'弘川寺', en:'Hirokawa-dera', kana:'ひろかわでら', lat:34.46, lon:135.66, tz:'Asia/Tokyo'},
  {id:'maya', name:'摩耶山', en:'Mount Maya', kana:'まやさん', lat:34.73, lon:135.2, tz:'Asia/Tokyo'},
+ {id:'kamakura', name:'鎌倉', en:'Kamakura', kana:'かまくら', lat:35.32, lon:139.55, tz:'Asia/Tokyo'},
  {id:'azuchi', name:'安土', en:'Azuchi', kana:'あづち', lat:35.156, lon:136.139, tz:'Asia/Tokyo'},
  {id:'mizushima', name:'水島', en:'Mizushima', kana:'みずしま', lat:34.52, lon:133.67, tz:'Asia/Tokyo'},
  {id:'maehama', name:'前浜', en:'Maehama (Kochi)', kana:'まえはま', lat:33.535, lon:133.668, tz:'Asia/Tokyo'},

@@ -293,12 +293,30 @@
     return { hyojunKenpo: hk, hyojunPension: hp, pension: pension, health: health, kosodate: kosodate, total: pension + health + kosodate };
   }
 
+  // 保険料調整制度（令和7年法律第74号 附則22条）。使えるのは 2026年10月以降に任意特定適用事業所になった事業所と、2027年10月以降の規模の引き下げで
+  // 対象になる事業所など。2026年10月1日にすでに対象の事業所は使えない。人は標準報酬月額 126,000円以下の短時間労働者
+  var CHOSEI_CHECKED = '2026-12-30';
+  var CHOSEI_MAX = 126000;
+  var CHOSEI_SOURCES = [
+    { name: '日本年金機構「保険料調整制度とは」', url: 'https://www.nenkin.go.jp/service/kounen/hokenryo/hokenryochosei/gaiyo.html' },
+    { name: '日本年金機構「保険料調整制度の対象となる事業所・申出期限」', url: 'https://www.nenkin.go.jp/service/kounen/hokenryo/hokenryochosei/jigyosho.html' },
+    { name: '日本年金機構「保険料調整制度の対象となる被保険者」', url: 'https://www.nenkin.go.jp/service/kounen/hokenryo/hokenryochosei/hihokensha.html' },
+  ];
+  // 画面にこの制度の説明を出すか。a は judge と同じ回答、r は judge の結果。勤務先が使っているかは聞かないので「当てはまる見込みがあるか」だけを見る
+  function choseiMaybe(a, r) {
+    if (r.status === 'not' || a.employer === '51+' || a.employer === 'public') return false;
+    // 時間も日数も正社員の4分の3以上の人は、短時間労働者ではない
+    if (Number(a.weeklyHours) >= fullTimeOf(a.fullTimeHours) * THREE_QUARTERS && a.daysThreeQuarter === 'yes') return false;
+    var w = Number(a.monthlyWage);
+    return w > 0 && gradeKenpo(w) <= CHOSEI_MAX;
+  }
+
   // 最終確認日から何日たったか（古い情報の注意を出すため）
   function daysSinceChecked(today) {
     return Math.floor((Date.parse(today) - Date.parse(CHECKED)) / 86400000);
   }
 
-  var api = { judge: judge, hoursLines: hoursLines, MIN_WEEKLY_HOURS: MIN_WEEKLY_HOURS, THREE_QUARTERS: THREE_QUARTERS, DEFAULT_FULLTIME: DEFAULT_FULLTIME, HOURS_STEP: HOURS_STEP, HOURS_BIG_STEP: HOURS_BIG_STEP, estimatePremium: estimatePremium, gradeKenpo: gradeKenpo, gradePension: gradePension, deductYen: deductYen, GRADES_KENPO: GRADES_KENPO, PREMIUM_CHECKED: PREMIUM_CHECKED, PREMIUM_SOURCES: PREMIUM_SOURCES, PENSION_MAX: PENSION_MAX, sizeThresholdAt: sizeThresholdAt, sizeCoveredFrom: sizeCoveredFrom, sizeTimeline: sizeTimeline, formatYm: formatYm, daysSinceChecked: daysSinceChecked, RATES: RATES, CHECKED: CHECKED, SOURCES: SOURCES };
+  var api = { judge: judge, hoursLines: hoursLines, MIN_WEEKLY_HOURS: MIN_WEEKLY_HOURS, THREE_QUARTERS: THREE_QUARTERS, DEFAULT_FULLTIME: DEFAULT_FULLTIME, HOURS_STEP: HOURS_STEP, HOURS_BIG_STEP: HOURS_BIG_STEP, estimatePremium: estimatePremium, gradeKenpo: gradeKenpo, gradePension: gradePension, deductYen: deductYen, GRADES_KENPO: GRADES_KENPO, PREMIUM_CHECKED: PREMIUM_CHECKED, PREMIUM_SOURCES: PREMIUM_SOURCES, PENSION_MAX: PENSION_MAX, choseiMaybe: choseiMaybe, CHOSEI_CHECKED: CHOSEI_CHECKED, CHOSEI_SOURCES: CHOSEI_SOURCES, sizeThresholdAt: sizeThresholdAt, sizeCoveredFrom: sizeCoveredFrom, sizeTimeline: sizeTimeline, formatYm: formatYm, daysSinceChecked: daysSinceChecked, RATES: RATES, CHECKED: CHECKED, SOURCES: SOURCES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ShahoJudge = api;
 })(this);

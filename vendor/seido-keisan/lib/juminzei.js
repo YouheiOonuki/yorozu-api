@@ -377,8 +377,9 @@
       if (d.jutaku.year === 'h28_r3' || d.jutaku.year === 'r4_r7') base += Math.max(0, N.kisoKojo(goukei, y.taxYear) - y.jutaku.kisoMinus);
       var caps = (tok ? y.jutaku.tokutei : y.jutaku.normal)[R.kind];
       var share = y.jutaku.share[R.kind];
-      var capP = Math.min(Math.floor(base * caps.pref[0] / 100), caps.pref[1]);
-      var capC = Math.min(Math.floor(base * caps.city[0] / 100), caps.city[1]);
+      // 率は小数 1 桁なので 10 倍の整数にして、割り算を最後の 1 回にする（2.8 などを小数で掛けると、割り切れる額が 1 円少なくなる）
+      var capOf = function (c) { return Math.min(Math.floor(base * Math.round(c[0] * 10) / 1000), c[1]); };
+      var capP = capOf(caps.pref), capC = capOf(caps.city);
       jutaku.pref = Math.min(Math.floor(jutaku.left * share.pref / 5), capP, prefA);
       jutaku.city = Math.min(Math.floor(jutaku.left * share.city / 5), capC, cityA);
       jutaku.cap = capP + capC;

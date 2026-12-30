@@ -63,7 +63,7 @@ export const CALCS_KURASHI = [
     area: { ja: '家電の電気代', en: 'appliance electricity cost' },
     description: {
       ja: '家電ごとの消費電力と使う時間（または年間消費電力量）と電気料金の単価から、1 か月・1 年の電力量と電気代を計算し、金額の多い順に並べます。1 年は 1 か月の 12 倍です（使用日数が 30 日なら 360 日ぶん）。単価の既定は出典の目安単価です。',
-      en: 'Electricity cost of home appliances: the monthly and yearly energy use and cost from each appliance\'s power and hours of use (or annual consumption) and the unit price, ranked by cost. A year is 12 times the month (360 days if you enter 30 days). The default unit price is the guide price in the source.',
+      en: 'Electricity cost of home appliances: the monthly and yearly energy use and cost from each appliance\'s power and hours of use (or annual consumption) and the unit price, ranked by cost. The yearly cost is 12 times the monthly cost (so 360 days of use if you enter 30 days a month). The default unit price is the guide price in the source.',
     },
     ...inputOf({
       unitPrice: number('電気料金の単価（円/kWh。既定は出典の目安単価）', '', { above: 0 }),

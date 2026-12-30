@@ -58,6 +58,8 @@
     zengaku: { src: ['youryo', 'qa'], label: '全額を払い、後で戻る' },
     sousai: { src: ['osakaFaq', 'osakaLeaf'], label: '国と府の分を相殺する（大阪府内の推進校）' },
   };
+  // 学校にそのまま送れる文（面の「学校に聞くこと」。集め方が学校で違う時だけ出す）
+  var ASK_SCHOOL = '授業料は、支援金を差し引いた額の請求ですか。いったん全額納める場合、戻るのは何月ですか。';
   var ATSUME_ASK = '学校に聞くこと: 3つのどの形か、春に何か月分を払うか、戻るのは何月か。';
 
   // --- 都府県の分の受け取り方（次の 1 文の「後で戻る」の言い方）。根拠は PAY の各都府県の出典。大阪府の推進校は相殺で、戻る額が無い ---
@@ -172,7 +174,7 @@
     MONTHLY: MONTHLY, PER_UNIT: PER_UNIT, MONTHS: MONTHS,
     UNITS_YEAR: 30, UNITS_TOTAL: 74, UNIT_TOTAL_YEN: 1371600,
     OLD: OLD, OLD_BASE: OLD_BASE,
-    PREF: PREF, PREFS: PREFS, PREF_KEY: PREF_KEY, PAY: PAY, ATSUME: ATSUME, ATSUME_ASK: ATSUME_ASK, AID_WAY: AID_WAY, SHINSEI: SHINSEI,
+    PREF: PREF, PREFS: PREFS, PREF_KEY: PREF_KEY, PAY: PAY, ATSUME: ATSUME, ATSUME_ASK: ATSUME_ASK, ASK_SCHOOL: ASK_SCHOOL, AID_WAY: AID_WAY, SHINSEI: SHINSEI,
     TOIAWASE: { shiritsu: MEXT + 'a_menu/shotou/mushouka/1292214.htm', koritsu: MEXT + 'a_menu/shotou/mushouka/1292209.htm' },
   };
 

@@ -5,7 +5,7 @@
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
       "ref": "main",
-      "commit": "8f5ac8f10f5072fb82841e3336adccaf0b1d9aa8",
+      "commit": "de625f452b13c864d601eadb7f36919333d2dd6e",
       "files": {
         "lib/kogaku.js": "0c89b903feb77d0d9dfbd690758c32e2f94f8dbb",
         "lib/kogaku-values.js": "da56a5aaa2f71a8b9ff0e9523a92a5d9d62ee9f7",
@@ -27,7 +27,7 @@
         "lib/iryohi.js": "4df58f542b2b21d836c897eb9d1e1daff57c9407",
         "lib/iryohi-values.js": "c11a28f5bd4456912bf2de6e5a69a030f42a4304",
         "lib/koko.js": "e4197b2596228ed067fff7ba962c72470a3b9c97",
-        "lib/koko-values.js": "ffdd599acf30b66f31079f62ef7e58782467410a",
+        "lib/koko-values.js": "a197c09030713fc6f928c12a7a47c38268ecabae",
         "lib/pension-refund.js": "40f35434362413f592cdddb31b137c30ee328ade",
         "lib/sokusan.js": "f92649bcdcf764cb2c74660fc8bffddf650e9cc5",
         "lib/dattai-values.js": "91902b38e57310585c9094f9d1fd2f18ccfb3615",
@@ -46,7 +46,7 @@
     "gengo": {
       "url": "https://github.com/YouheiOonuki/gengo",
       "ref": "main",
-      "commit": "c6228a5bc4ce2fa6a334d55588572ef607288465",
+      "commit": "6f5d2ca9778e683f5614c2c3aa59ffe7da024dcf",
       "files": {
         "calc.js": "c7adfd4d615a427815b2da3ec5d9b6d512895165",
         "constants.js": "9ee061971792b9af0a23631ddab0f0837de1aa41",

@@ -4,11 +4,12 @@
 //   社会保険料（健康保険・介護・子ども・子育て支援金・厚生年金・雇用保険）→ 所得税（年末調整の計算）→ 住民税（翌年度分）
 //   → 月と年の手取り
 // を出す。計算は既存のエンジンをそのまま呼ぶ（値も計算も写さない）:
-//   所得税    lib/nenmatsu.js の calc（令和8年分）
+//   所得税（年）  lib/nenmatsu.js の calc（値の表は令和8年分。令和9年分も同じ額）
+//   所得税（月と賞与）  lib/shoyo-gensen.js の kyuyo・shoyo（令和9年分の源泉徴収税額表）。画面が calc の opt.gensen で渡す
 //   住民税    lib/juminzei.js の calc（令和9年度＝令和8年の所得）
 //   健康保険・介護・支援金・厚生年金（月）  lib/ikukyu.js の hyojunFromSalary・monthlyPremium
 //   賞与の端数   lib/shienkin.js の deductYen、標準賞与額の上限は lib/shienkin-values.js・lib/dattai-values.js
-// ここで足しているのは雇用保険（lib/take-home-values.js）と、年の税を月・賞与に割り振る按分だけ。
+// ここで足しているのは雇用保険（lib/take-home-values.js）と、opt.gensen が無いときに年の税を月・賞与に割り振る按分だけ。
 // ブラウザでは window.TakeHome、Node（テスト）では module.exports で使う
 // ===========================
 (function (root) {
@@ -56,7 +57,9 @@
   /**
    * 手取りを計算する
    * @param {object} raw 画面の入力（normalizeInput を通す）
-   * @param {object} [opt] 所得金額調整控除の入れ方。lib/nenmatsu.js・lib/juminzei.js の calc にそのまま渡す（画面は { chosei: 'auto' }、無ければ入れない）
+   * @param {object} [opt] chosei: 所得金額調整控除の入れ方。lib/nenmatsu.js・lib/juminzei.js の calc にそのまま渡す（画面は 'auto'、無ければ入れない）
+   *   gensen: lib/shoyo-gensen.js。渡すと、月給と賞与の所得税が源泉徴収税額表の額になり、年の税額との差が out.nencho に入る。
+   *   無ければ年の税額を給与の額に比例して割る（月の所得税を使わない、源泉徴収票・住民税の画面のため。税額表を読み込まずに済む）
    */
   function calc(raw, opt) {
     var d = normalizeInput(raw);
@@ -109,13 +112,15 @@
     var resFirst = jum.installments.tokubetsu.first;
     var paying = d.juminNow === 'same';
 
-    // --- 年の所得税を月給・賞与に割り振る（給与の額に比例。1円未満切り捨て） ---
+    // --- 月給・賞与から引かれる所得税 ---
     var taxYear = nen.nenzei;
-    m.incomeTax = gross > 0 ? Math.floor(taxYear * monthly / gross) : 0;
+    var share = function (x) { return Math.floor(taxYear * x / gross); };
+    var gensen = opt && opt.gensen, fuyo = fuyoCount(d, nen), prev = monthly - m.si;
+    m.incomeTax = gensen ? gensen.kyuyo(TV.payYear, prev, fuyo) : share(monthly);
     m.resident = paying ? resMonth : 0;
     m.net = monthly - m.si - m.incomeTax - m.resident;
     bonuses.forEach(function (x) {
-      x.incomeTax = Math.floor(taxYear * x.gross / gross);
+      x.incomeTax = gensen ? gensen.shoyo(TV.payYear, x.gross - x.si, prev, fuyo) : share(x.gross);
       x.net = x.gross - x.si - x.incomeTax;
     });
 
@@ -133,6 +138,11 @@
       pension: m.pension * 12 + bonuses.reduce(function (s, x) { return s + x.pension; }, 0),
       koyo: m.koyo * 12 + bonuses.reduce(function (s, x) { return s + x.koyo; }, 0),
     };
+    if (gensen) {
+      // 年末調整: 1 年に引かれた額と、年の税額との差（プラスは戻る、マイナスは足りない）
+      var withheld = bonuses.reduce(function (s, x) { return s + x.incomeTax; }, m.incomeTax * 12);
+      out.nencho = { fuyo: fuyo, withheld: withheld, diff: withheld - taxYear };
+    }
     out.rate = gross > 0 ? (gross - net) / gross : 0;
     out.tax = {
       kyuyo: nen.kyuyoShotoku, chosei: stepAmount(nen, 'chosei'), kojo: nen.kojo, kiso: stepAmount(nen, 'kiso'), haigusha: nen.haigusha.amount,
@@ -155,6 +165,14 @@
   function stepAmount(r, key) {
     for (var i = 0; i < r.steps.length; i++) if (r.steps[i].key === key) return r.steps[i].amount;
     return 0;
+  }
+
+  // 税額表の扶養親族等の数（国税庁「税額表の使い方」）: 16 歳以上の子（所得なし）と、
+  // 源泉控除対象配偶者（本人の所得 900 万円以下、配偶者の所得 95 万円以下。境は配偶者特別控除が満額の範囲と同じ）
+  function fuyoCount(d, nen) {
+    var y = TAX.years[TV.taxYear];
+    var sp = d.spouse.has && nen.goukei <= y.haigushaHonnin[0] && nen.haigusha.spouseShotoku <= y.haigushaTokubetsu[0][0];
+    return d.kids.a16 + d.kids.a19 + (sp ? 1 : 0);
   }
 
   // 家族の入力を、年末調整・住民税の計算の形に直す（子どもは所得なしとみなす）

@@ -5,7 +5,7 @@
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
       "ref": "main",
-      "commit": "c092b4be5ab3f9d312c4f2c883862ab910fb3fdf",
+      "commit": "be5a31521b817d2be95c52041be5e304676fc1d6",
       "files": {
         "lib/kogaku.js": "0c89b903feb77d0d9dfbd690758c32e2f94f8dbb",
         "lib/kogaku-values.js": "da56a5aaa2f71a8b9ff0e9523a92a5d9d62ee9f7",
@@ -110,7 +110,7 @@
     "hoshizora-sanpo": {
       "url": "https://github.com/YouheiOonuki/hoshizora-sanpo",
       "ref": "main",
-      "commit": "0cfdb1057eaf66a18b1e704aae1e8c3078e42261",
+      "commit": "82318fb259ca7aad1300ff57de091dca5272ba95",
       "files": {
         "data.js": "50737e54d4f347f2da59c827b37e612d882cb9bd"
       }

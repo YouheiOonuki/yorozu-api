@@ -239,6 +239,7 @@
     { name: '協会けんぽ「令和8年度保険料率のお知らせ」（平均保険料率 9.9%）', url: 'https://www.kyoukaikenpo.or.jp/lp/2026hokenryou/' },
     { name: '日本年金機構「保険料額表（令和2年9月分〜）」令和8年度版（厚生年金 1〜32 等級）', url: 'https://www.nenkin.go.jp/service/kounen/hokenryo/ryogaku/ryogakuhyo/20200825.html' },
     { name: '日本年金機構「厚生年金保険の保険料」（標準報酬月額の決め方・報酬に含まれるもの）', url: 'https://www.nenkin.go.jp/service/kounen/hokenryo/hoshu/20150515-01.html' },
+    { name: '厚生年金保険法 第20条第1項（標準報酬月額の上限。2027年9月から68万円、2028年9月から71万円、2029年9月から75万円。e-Gov 法令検索）', url: 'https://laws.e-gov.go.jp/law/329AC0000000115/20270901_507AC0000000074' },
   ];
 
   var RATES = {
@@ -261,26 +262,31 @@
     [1005000, 980000], [1055000, 1030000], [1115000, 1090000], [1175000, 1150000], [1235000, 1210000],
     [1295000, 1270000], [1355000, 1330000], [Infinity, 1390000],
   ];
-  // 厚生年金（1〜32 等級）は 88,000円（93,000円未満）〜 650,000円（635,000円以上）。間の区切りは健康保険と同じ
-  // （日本年金機構の令和8年度版の額表）。上限は 2027年9月に 68万円、2028年9月に 71万円、2029年9月に 75万円へ上がる
-  // （令和7年年金制度改正法。厚生労働省）。新しい等級の報酬月額の区切りは未確認なので、ここはまだ 65万円のまま
-  var PENSION_MIN = 88000, PENSION_MAX = 650000;
+  // 厚生年金は 88,000円（93,000円未満）から上限まで。間の区切りは健康保険と同じ（厚生年金保険法20条1項）
+  // 上限は [この月分から, 額]。始まりの月の順。2027年9月からの 3 段は令和7年法律第74号で決まっている分（seido-keisan の lib/ikukyu-values.js と同じ）
+  var PENSION_MIN = 88000;
+  var PENSION_MAX = [['', 650000], ['2027-09', 680000], ['2028-09', 710000], ['2029-09', 750000]];
+  function pensionMaxAt(date) {
+    var ym = String(date).slice(0, 7);
+    return PENSION_MAX.reduce(function (max, x) { return ym >= x[0] ? x[1] : max; }, 0);
+  }
 
   function gradeKenpo(wage) {
     for (var i = 0; i < GRADES_KENPO.length; i++) if (wage < GRADES_KENPO[i][0]) return GRADES_KENPO[i][1];
     return GRADES_KENPO[GRADES_KENPO.length - 1][1];
   }
-  function gradePension(wage) { return Math.min(PENSION_MAX, Math.max(PENSION_MIN, gradeKenpo(wage))); }
+  function gradePension(wage, date) { return Math.min(pensionMaxAt(date), Math.max(PENSION_MIN, gradeKenpo(wage))); }
 
   // 標準報酬月額（円）× 料率（%）÷ 2 を銭の整数で。等級の額は 1,000円単位なので、料率を 0.001% 単位の整数にすれば割り切れる
   function halfSen(hyojun, ratePct) { return hyojun * Math.round(ratePct * 1000) / 2 / 1000; }
   // 給与から引くときの本人負担分: 50銭以下切り捨て、50銭を超えたら切り上げ（保険料額表の注①）
   function deductYen(sen) { var y = Math.floor(sen / 100), r = sen - y * 100; return r > 50 ? y + 1 : y; }
 
-  function estimatePremium(monthlyWage) {
+  // date（YYYY-MM-DD）: 厚生年金の上限を見る日。省くと RATES の月（2026年4月）
+  function estimatePremium(monthlyWage, date) {
     var w = Number(monthlyWage);
     if (!(w > 0)) return null;
-    var hk = gradeKenpo(w), hp = gradePension(w);
+    var hk = gradeKenpo(w), hp = gradePension(w, date || '2026-04-01');
     var pension = deductYen(halfSen(hp, RATES.pension));
     var health = deductYen(halfSen(hk, RATES.health));
     var kosodate = deductYen(halfSen(hk, RATES.kosodate));
@@ -292,7 +298,7 @@
     return Math.floor((Date.parse(today) - Date.parse(CHECKED)) / 86400000);
   }
 
-  var api = { judge: judge, hoursLines: hoursLines, MIN_WEEKLY_HOURS: MIN_WEEKLY_HOURS, THREE_QUARTERS: THREE_QUARTERS, DEFAULT_FULLTIME: DEFAULT_FULLTIME, HOURS_STEP: HOURS_STEP, HOURS_BIG_STEP: HOURS_BIG_STEP, estimatePremium: estimatePremium, gradeKenpo: gradeKenpo, gradePension: gradePension, deductYen: deductYen, GRADES_KENPO: GRADES_KENPO, PREMIUM_CHECKED: PREMIUM_CHECKED, PREMIUM_SOURCES: PREMIUM_SOURCES, sizeThresholdAt: sizeThresholdAt, sizeCoveredFrom: sizeCoveredFrom, sizeTimeline: sizeTimeline, formatYm: formatYm, daysSinceChecked: daysSinceChecked, RATES: RATES, CHECKED: CHECKED, SOURCES: SOURCES };
+  var api = { judge: judge, hoursLines: hoursLines, MIN_WEEKLY_HOURS: MIN_WEEKLY_HOURS, THREE_QUARTERS: THREE_QUARTERS, DEFAULT_FULLTIME: DEFAULT_FULLTIME, HOURS_STEP: HOURS_STEP, HOURS_BIG_STEP: HOURS_BIG_STEP, estimatePremium: estimatePremium, gradeKenpo: gradeKenpo, gradePension: gradePension, deductYen: deductYen, GRADES_KENPO: GRADES_KENPO, PREMIUM_CHECKED: PREMIUM_CHECKED, PREMIUM_SOURCES: PREMIUM_SOURCES, PENSION_MAX: PENSION_MAX, sizeThresholdAt: sizeThresholdAt, sizeCoveredFrom: sizeCoveredFrom, sizeTimeline: sizeTimeline, formatYm: formatYm, daysSinceChecked: daysSinceChecked, RATES: RATES, CHECKED: CHECKED, SOURCES: SOURCES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ShahoJudge = api;
 })(this);

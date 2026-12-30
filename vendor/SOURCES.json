@@ -5,7 +5,7 @@
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
       "ref": "main",
-      "commit": "d317ceda1c12f9852d7cec2f02c05978963fcfc2",
+      "commit": "f2cc024afbb86b692189a7430ae61e6f7045bb3e",
       "files": {
         "lib/kogaku.js": "0c89b903feb77d0d9dfbd690758c32e2f94f8dbb",
         "lib/kogaku-values.js": "da56a5aaa2f71a8b9ff0e9523a92a5d9d62ee9f7",
@@ -13,7 +13,7 @@
         "lib/kuriage-values.js": "d558916ba9d53afb953640e3abfeb2a73a3f10ab",
         "lib/shienkin.js": "64ad5f2ee30cd0fd34f4f1c277d52262b3a7e285",
         "lib/shienkin-values.js": "b258aa7c372b048ec7f1c493e03ee93be623bf9d",
-        "lib/ikukyu-values.js": "755a536983119de83071e5e242c94cd34f85ba44",
+        "lib/ikukyu-values.js": "4804ec33e8e2b1c46f9ed7fc38377b9e0d3ae14b",
         "lib/invoice.js": "a2ed94062b6a3a89c8b504a7c2b47bf2c1839ef1",
         "lib/invoice-values.js": "b61d6819881d6a7eac012cb0829ca3050269704d",
         "lib/nenmatsu.js": "d40996d094e8dc992e9ef538322fdcef9ad74bf8",
@@ -22,9 +22,9 @@
         "lib/kyuyo-table-2026.js": "15783b2621163da6c1711016d3c7fdd484df493a",
         "lib/juminzei.js": "1796f2d4b856d922f6d73783cd6dac85335906fa",
         "lib/juminzei-values.js": "42a2393caa82edc2fa8282e5bb2f75903e60a4cd",
-        "lib/kaitei-values.js": "e01492508721c926daad12c7ffaebfb5bc35b8b3",
+        "lib/kaitei-values.js": "8fde78515ab34923a3c65c7430d0fe097e59685a",
         "lib/holidays-values.js": "2572e01406d76261e95cba681fa7a0703be8c927",
-        "lib/ikukyu.js": "0ea04f898428dca4ef96613cad0b1b0d3db50b46",
+        "lib/ikukyu.js": "e1998a162ffdf764b0fdf40616a374cbaafb2a23",
         "lib/iryohi.js": "4df58f542b2b21d836c897eb9d1e1daff57c9407",
         "lib/iryohi-values.js": "c11a28f5bd4456912bf2de6e5a69a030f42a4304",
         "lib/koko.js": "e4197b2596228ed067fff7ba962c72470a3b9c97",
@@ -38,7 +38,7 @@
         "lib/kyuyo-gensen-values.js": "8ea4fdd354590262938c64d7f0ec678eadb5dfe8",
         "lib/kyuyo-gensen.js": "1f0078b9f6467bd16d6f6e3991f09d8215f7b50e",
         "lib/shoyo-gensen.js": "06a9d6d328cc6a10203be7a150268f06effeb24f",
-        "lib/take-home.js": "8b2d15c7afb3562afd7be44bf866510da60afc70",
+        "lib/take-home.js": "b85c1904165cb9bdd71c33b914e1ce484ece2827",
         "lib/take-home-values.js": "f7e0f782c401933d37fa1f29992979cdf6a54cbc",
         "lib/yobosesshu.js": "5ad18fa3c19f98d76c6afa338c97a048b53fffe2",
         "lib/yobosesshu-values.js": "dc934c0a53897ada9e302b1737a24431317fa960"
@@ -90,9 +90,9 @@
     "shaho-check": {
       "url": "https://github.com/YouheiOonuki/shaho-check",
       "ref": "main",
-      "commit": "0a8725e8344cca9935f18299b006b83f72c9edd9",
+      "commit": "6cbb8e4b091cb43ee9d1e13b7acdf52b605553e1",
       "files": {
-        "judge.js": "dc8c423cdd28be6c7da06ec76924666f2837abec"
+        "judge.js": "5007fbcd677a2392589f9a39399eea598bd1a0f0"
       }
     },
     "hoshizora-night": {

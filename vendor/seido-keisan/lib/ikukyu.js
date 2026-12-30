@@ -72,7 +72,12 @@
     for (var i = 0; i < t.length; i++) if (s < t[i][0]) return t[i][1];
     return t[t.length - 1][1];
   }
-  function hyojunKounen(hyojun) { return Math.min(IV.hoken.kounenMax, Math.max(IV.hoken.kounenMin, hyojun)); }
+  // 厚生年金の標準報酬月額。上限は月分（mi）で決まる
+  function hyojunKounen(hyojun, mi) {
+    var key = monthKey(mi), max;
+    IV.hoken.kounenMax.forEach(function (x) { if (key >= x[0]) max = x[1]; });
+    return Math.min(max, Math.max(IV.hoken.kounenMin, hyojun));
+  }
 
   // --- 12 か月に満たないときに比べる全被保険者の平均（支給開始日 'YYYY-MM-DD' で選ぶ。省略は今の額） ---
   function under12Amount(start) {
@@ -205,7 +210,7 @@
     var kaigo = input.over40 ? h.kaigoRate : 0;
     var kenpo = premiumRound(hyojun * (rate + kaigo) / 100 / 2);
     var sh = premiumRound(hyojun * shien / 100 / 2);
-    var nen = premiumRound(hyojunKounen(hyojun) * h.kounenRate / 100 / 2);
+    var nen = premiumRound(hyojunKounen(hyojun, mi) * h.kounenRate / 100 / 2);
     return { kenpo: kenpo, shien: sh, kounen: nen, total: kenpo + sh + nen, rate: rate, kaigo: kaigo, shienRate: shien };
   }
 

@@ -41,6 +41,18 @@
     return r > 500 ? y + 1 : y;
   }
 
+  // 率を読む月の後、厚生年金の上限の引き上げで保険料が次に変わる月と額（lib/ikukyu-values.js の kounenMax。変わらない人は null）
+  function nextPension(hyojun, now, d) {
+    var rows = IV.hoken.kounenMax;
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i][0] <= TV.premiumMonth) continue;
+      var p = rows[i][0].split('-');
+      var next = Ik.monthlyPremium(hyojun, Number(p[0]) * 12 + Number(p[1]) - 1, { pref: d.pref, over40: d.over40 }).kounen;
+      if (next !== now) return { from: rows[i][0], pension: next, diff: next - now };
+    }
+    return null;
+  }
+
   // 賞与 1 回分の社会保険料。healthLeft は健康保険・支援金の標準賞与額の年度の累計の残り（573万円から）
   function bonusPremium(b, d, healthLeft) {
     var std = Math.floor(b / SV.bonusUnit) * SV.bonusUnit;
@@ -82,7 +94,7 @@
     // --- 社会保険料（月） ---
     var hyojun = Ik.hyojunFromSalary(monthly);
     var mp = Ik.monthlyPremium(hyojun, PREMIUM_MI, { pref: d.pref, over40: d.over40 });
-    var m = { gross: monthly, hyojun: hyojun, hyojunPension: Ik.hyojunKounen(hyojun), health: mp.kenpo, shien: mp.shien, pension: mp.kounen, koyo: koyoPremium(monthly) };
+    var m = { gross: monthly, hyojun: hyojun, hyojunPension: Ik.hyojunKounen(hyojun, PREMIUM_MI), health: mp.kenpo, shien: mp.shien, pension: mp.kounen, koyo: koyoPremium(monthly) };
     if (!monthly) { m.health = m.shien = m.pension = m.koyo = 0; }
     m.si = sumSi(m);
 
@@ -157,6 +169,7 @@
     out.prefRate = mp.rate;
     out.kaigoRate = mp.kaigo;
     out.shienRate = mp.shienRate;
+    out.pensionNext = monthly > 0 ? nextPension(hyojun, m.pension, d) : null;
     out.pensionCapped = monthly > 0 && m.hyojunPension !== hyojun;
     out.choseiMaybe = nen.choseiMaybe;
     return out;

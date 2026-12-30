@@ -1,7 +1,7 @@
 // ===========================
 // 制度の計算機 — 手取りの計算（Japan take-home pay calculator、英語ページ）の値の表
 // ここに置くのは「ほかの値ファイルに無い値」だけ（雇用保険料率・端数・居住者の区分・住民税の 1 月 1 日の出典）。
-// 所得税は lib/tax2026.js、住民税は lib/juminzei-values.js、健康保険・厚生年金・介護は lib/ikukyu-values.js、
+// 所得税は年の額が lib/tax2026.js、毎月引かれる額が lib/shoyo-gensen.js、住民税は lib/juminzei-values.js、健康保険・厚生年金・介護は lib/ikukyu-values.js、
 // 子ども・子育て支援金と標準賞与額の年度の上限は lib/shienkin-values.js、厚生年金の標準賞与額の上限は lib/dattai-values.js、
 // 防衛特別所得税の予定は lib/kaitei-values.js（key: ntaBouei）を読む。値を写さない（GLOBAL 3.2・ACCEPTANCE 3 章 K61）。
 // ブラウザでは window.TakeHomeValues、Node（テスト）では module.exports で使う
@@ -33,6 +33,9 @@
     { key: 'jan1', label: 'Tokyo Metropolitan Government Bureau of Taxation: Guide to Metropolitan Taxes 2024 (English), p.10',
       ja: '東京都主税局 英語の都税ガイドブック 2024 年版 10 ページ', url: 'https://www.tax.metro.tokyo.lg.jp/documents/d/tax/guidebook2024e',
       where: 'Per income levy is imposed in proportion to the income of the previous year. Residents living in Tokyo as of January 1 are subject to a per income levy and per capita levy' },
+    { key: 'kaisei', label: 'National Tax Agency: 2026 income tax changes (Japanese)',
+      ja: '国税庁「源泉所得税の改正のあらまし」（令和8年4月）', url: 'https://www.nta.go.jp/publication/pamph/gensen/2026kaisei.pdf',
+      where: '1〜3 ページ: 基礎控除・給与所得控除の最低保障額・扶養親族等の所得要件・配偶者特別控除・特定親族特別控除は、令和8年分と令和9年分で同じ（2026-12-30 に確認）' },
   ];
 
   var V = {
@@ -43,7 +46,8 @@
     koyo: { perMille: 5, validFrom: '2026-04', validTo: '2027-03' },
     // 社会保険料の率を読む月（子ども・子育て支援金が始まった 2026 年 4 月分。lib/ikukyu.js の monthlyPremium に渡す）
     premiumMonth: '2026-04',
-    taxYear: 2026,        // 所得税は令和8年分（lib/tax2026.js）
+    payYear: 2027,        // 毎月の給与と賞与から引かれる所得税は令和9年分の源泉徴収税額表（lib/shoyo-gensen.js）
+    taxYear: 2026,        // 年の所得税を計算する値の表（lib/tax2026.js の令和8年分）。令和9年分も同じ額（上の kaisei）。国税庁の令和9年分の年末調整の表が出たら替える
     juminNendo: 2027,     // 住民税は令和9年度（令和8年の所得。2027 年 6 月〜2028 年 5 月に納める。lib/juminzei-values.js）
   };
 

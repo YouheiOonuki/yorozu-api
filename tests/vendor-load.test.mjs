@@ -23,7 +23,7 @@ test('一覧の lib が require する相手は、全部一覧に在る', () => 
       assert.ok(list.includes('lib/' + m[1]), `${f} が読む ${m[1]} が一覧に無い`);
     }
   }
-  assert.equal(n, 30, 'require の数');   // 数えた数（写した時点で 30。0 件で通らないように）
+  assert.equal(n, 34, 'require の数');   // 数えた数（写した時点で 34。0 件で通らないように）
 });
 
 test('一覧の lib が読むグローバル（root.X）は、全部一覧のどれかが定める', () => {
@@ -33,7 +33,7 @@ test('一覧の lib が読むグローバル（root.X）は、全部一覧のど
     for (const m of s.matchAll(/\broot\.([A-Za-z]+)\s*=(?!=)/g)) defined.add(m[1]);
     for (const m of s.matchAll(/\broot\.([A-Za-z]+)/g)) used.add(m[1]);
   }
-  assert.equal(used.size, 28, 'root.X の数');   // 数えた数（写した時点で 28）
+  assert.equal(used.size, 32, 'root.X の数');   // 数えた数（写した時点で 32）
   for (const g of used) assert.ok(defined.has(g), `root.${g} を定めるファイルが一覧に無い`);
 });
 
@@ -58,9 +58,9 @@ test('脱退一時金の見本（厚生年金 30 月・平均 30 万円）は、
   assert.deepEqual([r.tax.refundMin, r.tax.refundMax], [165402, 165402]);
 });
 
-test('手取りの見本（月給 30 万円・東京）は、写す前と同じ値', async () => {
+test('手取りの見本（月給 30 万円・東京）', async () => {
   const j = await (await W.fetch(new Request('http://localhost/v1/take-home?amount=300000'))).json();
   const r = j.result;
-  assert.deepEqual([r.month.si, r.month.incomeTax, r.month.resident, r.month.net], [44070, 3700, 12500, 239730]);
+  assert.deepEqual([r.month.si, r.month.incomeTax, r.month.resident, r.month.net], [44070, 6160, 12500, 237270]);
   assert.deepEqual([r.year.si, r.year.incomeTax, r.year.resident, r.year.net], [528840, 44400, 150500, 2876260]);
 });

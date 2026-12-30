@@ -14,6 +14,8 @@ import Kaitei from '../vendor/seido-keisan/lib/kaitei.js';
 import KaiteiV from '../vendor/seido-keisan/lib/kaitei-values.js';
 import TakeHome from '../vendor/seido-keisan/lib/take-home.js';
 import TakeHomeV from '../vendor/seido-keisan/lib/take-home-values.js';
+import ShoyoGensen from '../vendor/seido-keisan/lib/shoyo-gensen.js';
+import KyuyoGensenV from '../vendor/seido-keisan/lib/kyuyo-gensen-values.js';
 import Tax from '../vendor/seido-keisan/lib/tax2026.js';
 import JuminzeiV from '../vendor/seido-keisan/lib/juminzei-values.js';
 import ShienkinV from '../vendor/seido-keisan/lib/shienkin-values.js';
@@ -35,6 +37,11 @@ const ymd = (ja, o) => date(ja, '', { from: 2000, to: 2100, ...o });   // ikukyu
 const kingaku = (ja, o) => yen(ja, '', { max: 1e11, ...o });            // iryohi.js の amount の上限
 const HONNIN = { none: ['当たらない', 'none of these'], shogai: ['障害者', 'disabled person'], minor: ['未成年者', 'minor'], kafu: ['寡婦', 'widow'], hitorioya: ['ひとり親', 'single parent'] };
 const DATTAI_YEN = /[,，\s円¥]/g;                                       // pension-refund.js の num が読み飛ばす字
+// 手取りの、給与と賞与から引かれる所得税の表（国税庁）
+const GENSEN_SRC = [
+  { label: `国税庁「${KyuyoGensenV.YEARS[TakeHomeV.payYear].label} 源泉徴収税額表」月額表`, url: KyuyoGensenV.YEARS[TakeHomeV.payYear].getsugaku.url },
+  { label: `国税庁「${KyuyoGensenV.YEARS[TakeHomeV.payYear].label} 源泉徴収税額表」賞与に対する源泉徴収税額の算出率の表`, url: ShoyoGensen.RITSU[TakeHomeV.payYear].url },
+];
 const TAKE_YEN = /[,，\s¥円]/g;                                         // take-home.js の num が読み飛ばす字
 const kids = (ja) => num(ja, '', { strip: TAKE_YEN, max: 10 });          // 同じく MAX_KIDS
 const months = (ja) => num(ja, '', { strip: DATTAI_YEN });
@@ -215,8 +222,8 @@ export const CALCS_SEIDO = [
     title: '手取り（月給・賞与から、社会保険料と税を引いた額）',
     area: { ja: '手取り', en: 'take-home pay' },
     description: {
-      ja: '会社員（協会けんぽ・厚生年金・雇用保険）の月給と賞与から、社会保険料・所得税・住民税を引いた月と年の手取りを、年末調整と住民税の計算を使って出します。令和8年分、年収 2,000 万円まで。',
-      en: 'Take-home pay for a salaried employee in Japan (Kyokai Kenpo health insurance, employees\' pension, employment insurance): monthly and annual pay after social insurance, income tax and residence tax, using the year-end adjustment and residence tax calculations. Tax year 2026, up to 20 million yen a year.',
+      ja: '会社員（協会けんぽ・厚生年金・雇用保険）の月給と賞与から、社会保険料・所得税・住民税を引いた月と年の手取りを、年末調整と住民税の計算を使って出します。month.incomeTax と bonuses の incomeTax は、令和9年分の源泉徴収税額表（月額表の甲欄・賞与の算出率の表）で給与と賞与から引かれる額です（年の税額を割った額ではありません）。year.incomeTax は年末調整の後の1年の税額、nencho.withheld は1年に引かれる額、nencho.diff は12月の年末調整で戻る額（マイナスは追加で引かれる額）です。年の税額は令和8年分の控除の表（令和9年分も同じ額）、年収 2,000 万円まで。',
+      en: 'Take-home pay for a salaried employee in Japan (Kyokai Kenpo health insurance, employees\' pension, employment insurance): monthly and annual pay after social insurance, income tax and residence tax, using the year-end adjustment and residence tax calculations. month.incomeTax and the incomeTax of each bonus are the amounts withheld from pay under the National Tax Agency\'s 2027 withholding tax tables (monthly table and bonus rate table), not the annual tax divided up. year.incomeTax is the tax for the full year after the year-end adjustment, nencho.withheld is the total withheld during the year, and nencho.diff is the refund in December (negative means extra tax is collected). The annual tax uses the 2026 deduction amounts, which are the same for 2027. Up to 20 million yen a year.',
     },
     ...inputOf({
       amount: yen('月給（円）。period=year のときは年収（円）', '', { strip: TAKE_YEN, max: 1e9 }), period: oneOf({ month: ['月給', 'monthly salary'], year: ['年収', 'annual salary'] }, 'amount に入れた額', 'what amount is', { def: 'month' }),
@@ -230,7 +237,7 @@ export const CALCS_SEIDO = [
     run(input) {
       const d = TakeHome.normalizeInput(input);
       if (!d.amount) return bad('amount', 'amount は月給（円）。period=year なら年収');
-      const r = withChosei(input, TakeHomeV.taxYear, TakeHome.calc, (x) => x.gross);
+      const r = withChosei(input, TakeHomeV.taxYear, (i, o) => TakeHome.calc(i, { ...o, gensen: ShoyoGensen }), (x) => x.gross);   // 画面（en/take-home-pay/app.js）と同じ渡し方
       if (r.ready) return r;
       if (r.error === 'over') return bad('amount', '年収が 2,000 万円を超える場合は年末調整の対象外のため計算しません');
       return bad('amount', r.error ? 'amount: ' + r.error : 'amount を確かめてください');
@@ -238,9 +245,9 @@ export const CALCS_SEIDO = [
     meta() {
       const y = Tax.years[TakeHomeV.taxYear];
       return {
-        source: src(uniqBy([...TakeHomeV.SOURCES, ...y.SOURCES, ...JuminzeiV.SOURCES, ...ShienkinV.SOURCES, ...IkukyuV.SOURCES, ...DattaiV.SOURCES], 'url')),
-        checked: earliest(TakeHomeV.CHECKED, y.CHECKED || Tax.CHECKED, JuminzeiV.CHECKED, ShienkinV.CHECKED, IkukyuV.CHECKED, DattaiV.CHECKED),
-        lib: lib('seido-keisan', ['lib/take-home.js', 'lib/take-home-values.js', 'lib/nenmatsu.js', 'lib/tax2026.js', 'lib/kyuyo-table-2025.js', 'lib/kyuyo-table-2026.js', 'lib/juminzei.js', 'lib/juminzei-values.js', 'lib/ikukyu.js', 'lib/ikukyu-values.js', 'lib/shienkin.js', 'lib/shienkin-values.js', 'lib/dattai-values.js']),
+        source: src(uniqBy([...TakeHomeV.SOURCES, ...GENSEN_SRC, ...y.SOURCES, ...JuminzeiV.SOURCES, ...ShienkinV.SOURCES, ...IkukyuV.SOURCES, ...DattaiV.SOURCES], 'url')),
+        checked: earliest(TakeHomeV.CHECKED, ShoyoGensen.CHECKED, y.CHECKED || Tax.CHECKED, JuminzeiV.CHECKED, ShienkinV.CHECKED, IkukyuV.CHECKED, DattaiV.CHECKED),
+        lib: lib('seido-keisan', ['lib/take-home.js', 'lib/take-home-values.js', 'lib/shoyo-gensen.js', 'lib/kyuyo-gensen.js', 'lib/kyuyo-gensen-values.js', 'lib/getsugaku-2026.js', 'lib/getsugaku-2027.js', 'lib/nenmatsu.js', 'lib/tax2026.js', 'lib/kyuyo-table-2025.js', 'lib/kyuyo-table-2026.js', 'lib/juminzei.js', 'lib/juminzei-values.js', 'lib/ikukyu.js', 'lib/ikukyu-values.js', 'lib/shienkin.js', 'lib/shienkin-values.js', 'lib/dattai-values.js']),
       };
     },
   },

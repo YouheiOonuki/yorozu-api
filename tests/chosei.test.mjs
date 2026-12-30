@@ -5,6 +5,7 @@ import W from '../src/index.mjs';
 import { CALCS } from '../src/calcs.mjs';
 import Juminzei from '../vendor/seido-keisan/lib/juminzei.js';
 import TakeHome from '../vendor/seido-keisan/lib/take-home.js';
+import ShoyoGensen from '../vendor/seido-keisan/lib/shoyo-gensen.js';
 
 const plain = (x) => JSON.parse(JSON.stringify(x));
 const http = async (path, body) => (await W.fetch(new Request('http://localhost' + path, body ? { method: 'POST', body: JSON.stringify(body) } : {}))).json();
@@ -19,7 +20,7 @@ const asks = (name) => {
 };
 const TOOLS = [
   { name: 'juminzei', base: { income: 10000000, shakai: 1400000 }, child: { relatives: [{ age: 'u16' }] }, low: { income: 8500000 }, edge: { income: 8500001 }, lib: (i, o) => Juminzei.calc(i, 2027, o), of: (r) => r.steps.find((s) => s.key === 'shotokuChosei')?.amount ?? 0 },
-  { name: 'take-home', base: { amount: 10000000, period: 'year' }, child: { kids: { u16: 1 } }, low: { amount: 8500000, period: 'year' }, edge: { amount: 8500012, period: 'year' }, lib: (i, o) => TakeHome.calc(i, o), of: (r) => r.tax.chosei },
+  { name: 'take-home', base: { amount: 10000000, period: 'year' }, child: { kids: { u16: 1 } }, low: { amount: 8500000, period: 'year' }, edge: { amount: 8500012, period: 'year' }, lib: (i, o) => TakeHome.calc(i, { ...o, gensen: ShoyoGensen }), of: (r) => r.tax.chosei },
 ];
 
 for (const t of TOOLS) {

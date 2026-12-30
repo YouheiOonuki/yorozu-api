@@ -262,15 +262,17 @@ test('kaitei: 分野 cat で絞る。日付や分野の形が違うと error: da
 // take-home（手取り）
 // ===========================
 // 出どころ: seido-keisan tests/take-home.test.js「手で確かめた例: 月給 300,000円・東京・40歳未満・扶養なし・賞与なし」
-test('take-home 1: 月給 300,000円（東京・扶養なし）→ 社会保険料 44,070円/月、所得税 44,400円/年、住民税 150,500円/年', async () => {
+// 月の所得税は、国税庁「令和9年分 源泉徴収税額表」月額表の 254,000〜257,000円・0人の行（6,160円）。1 年に引かれる 73,920円 − 年の税額 44,400円 ＝ 年末調整で戻る 29,520円（Q-2763）
+test('take-home 1: 月給 300,000円（東京・扶養なし）→ 社会保険料 44,070円/月、所得税 6,160円/月・44,400円/年、住民税 150,500円/年', async () => {
   const { result: r } = await get('take-home', { amount: 300000 });
   assert.equal(r.month.si, 44070);
   assert.equal(r.year.si, 528840);
   assert.equal(r.tax.taxable, 871000);
   assert.equal(r.year.incomeTax, 44400);
   assert.equal(r.resident.total, 150500);
-  assert.equal(r.month.incomeTax, 3700);
-  assert.equal(r.month.net, 300000 - 44070 - 3700 - 12500);
+  assert.equal(r.month.incomeTax, 6160);
+  assert.deepEqual(r.nencho, { fuyo: 0, withheld: 73920, diff: 29520 });
+  assert.equal(r.month.net, 300000 - 44070 - 6160 - 12500);
   assert.equal(r.year.net, 3600000 - 528840 - 44400 - 150500);
 });
 // 出どころ: 同 tests/take-home.test.js「協会けんぽの保険料額表（東京支部、令和8年3月分から）の折半額を再現する」の 150,000円・260,000円の行
@@ -285,6 +287,29 @@ test('take-home 2: 協会けんぽ（東京）の保険料額表 月給 150,000�
 test('take-home 3: 協会けんぽ（東京）月給 360,000円・40 歳以上 → 健康保険（介護あり）20,646円、支援金 414円、厚生年金 32,940円', async () => {
   const { result: r } = await get('take-home', { amount: 360000, pref: 'tokyo', over40: 'true' });
   assert.deepEqual([r.month.health, r.month.shien, r.month.pension], [20646, 414, 32940]);
+});
+// 出どころ: /seido-keisan/en/take-home-pay/ の画面に同じ入力を入れて、結果の表に出た字を読んだ額（2026-12-30、Edge。Q-2763）
+//   [入力, 月の所得税, 月の手取り, 1 年に引かれる所得税, 年末調整（＋は戻る）, 年の住民税, 年の手取り, 賞与 1 回の手取り]
+const PAGE_CASES = [
+  [{ amount: 300000 }, 6160, 237270, 73920, 29520, 150500, 2876260, null],
+  [{ amount: 400000, bonus: 1200000, bonusCount: 2, 'kids.a16': 1 }, 7740, 309382, 155592, 46792, 272500, 4720284, 480504],
+  [{ amount: 250000, over40: true, pref: 'osaka', 'spouse.has': true, 'spouse.income': 0, 'kids.u16': 2 }, 2910, 200076, 34920, 29220, 77100, 2429832, null],
+  [{ period: 'year', amount: 10000000, bonus: 2500000, bonusCount: 3, 'spouse.has': true, 'spouse.income': 3000000, 'kids.a19': 1 }, 26430, 460967, 709141, 86041, 558300, 7358257, 580304],
+  [{ amount: 200000, bonus: 3000000, bonusCount: 1, juminNow: 'none' }, 3090, 167530, 310020, 186720, 0, 4620690, 2423610],
+];
+PAGE_CASES.forEach(([input, tax, net, withheld, diff, resident, yearNet, bonusNet], i) => {
+  test(`take-home: 画面と同じ額 ${i + 1}（月・賞与の所得税は源泉徴収税額表、差は年末調整）`, async () => {
+    const { result: r } = await get('take-home', input);
+    assert.deepEqual([r.month.incomeTax, r.month.net, r.nencho.withheld, r.nencho.diff, r.year.resident, r.year.net, r.bonuses[0]?.net ?? null], [tax, net, withheld, diff, resident, yearNet, bonusNet]);
+    assert.equal(r.nencho.withheld - r.nencho.diff, r.year.incomeTax);
+  });
+});
+test('take-home: 月の所得税の意味（源泉徴収税額表の額）と年末調整の差が、説明の日英に在り、出典に税額表が在る', async () => {
+  const c = CALCS.find((x) => x.name === 'take-home');
+  assert.match(c.description.ja, /month\.incomeTax.*源泉徴収税額表.*nencho\.diff/);
+  assert.match(c.description.en, /month\.incomeTax.*withholding tax tables.*nencho\.diff/);
+  const { meta } = await get('take-home', { amount: 300000 });
+  assert.equal(meta.source.filter((s) => /源泉徴収税額表/.test(s.label)).length, 2);
 });
 test('take-home: 月給が無いと error: amount、年収 2,000 万円超でも error: amount', async () => {
   const a = await get('take-home', {});

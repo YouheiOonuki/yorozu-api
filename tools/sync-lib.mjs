@@ -35,6 +35,8 @@ export const FILES = {
     'lib/sokusan.js',   // 速算表の正本。dattai-values.js が読む（Q-960）ので、読む側より前に置く（Q-1297）
     'lib/dattai-values.js',
     'lib/kaitei.js',
+    // 手取りの、毎月の給与と賞与から引かれる所得税（源泉徴収税額表。Q-2763）。読まれる側を前に置く
+    'lib/getsugaku-2026.js', 'lib/getsugaku-2027.js', 'lib/kyuyo-gensen-values.js', 'lib/kyuyo-gensen.js', 'lib/shoyo-gensen.js',
     'lib/take-home.js', 'lib/take-home-values.js',
     'lib/yobosesshu.js', 'lib/yobosesshu-values.js',
   ],

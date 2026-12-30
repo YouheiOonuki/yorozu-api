@@ -5,7 +5,7 @@
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
       "ref": "main",
-      "commit": "f2cc024afbb86b692189a7430ae61e6f7045bb3e",
+      "commit": "ed1bb850e19f9fd19de3c89fa9e0155af136e571",
       "files": {
         "lib/kogaku.js": "0c89b903feb77d0d9dfbd690758c32e2f94f8dbb",
         "lib/kogaku-values.js": "da56a5aaa2f71a8b9ff0e9523a92a5d9d62ee9f7",
@@ -47,7 +47,7 @@
     "gengo": {
       "url": "https://github.com/YouheiOonuki/gengo",
       "ref": "main",
-      "commit": "6f5d2ca9778e683f5614c2c3aa59ffe7da024dcf",
+      "commit": "8fd6200b57a00296c8705478eedc1f26f7dff6ed",
       "files": {
         "calc.js": "c7adfd4d615a427815b2da3ec5d9b6d512895165",
         "constants.js": "9ee061971792b9af0a23631ddab0f0837de1aa41",
@@ -58,7 +58,7 @@
     "gakko-keisan": {
       "url": "https://github.com/YouheiOonuki/gakko-keisan",
       "ref": "main",
-      "commit": "fb6f2281afa61c2806a22c04965c43ee6fe3cc9d",
+      "commit": "1631f4f6e938b57121acd83d2ac7893d6502b327",
       "files": {
         "lib/common.js": "0270881393b90ec5f3fbf08858f58ec72db31624",
         "lib/naishin.js": "f479af4f3e8aef35e07d9af4664e4ed917efc1fc",
@@ -72,7 +72,7 @@
     "loan-sim": {
       "url": "https://github.com/YouheiOonuki/loan-sim",
       "ref": "main",
-      "commit": "8fc6e84220ecd4dabafc67cbcd4f95b32a650677",
+      "commit": "529efb73765f0121ba869a817994cd5da585ccc0",
       "files": {
         "calc.js": "f0ceb56cab1f0a28bc4e3c5f95484286e6224cda",
         "constants.js": "537fca28a7cfca768dbc3da0c6c5e7bc9350a0e4"
@@ -81,7 +81,7 @@
     "denki-dai": {
       "url": "https://github.com/YouheiOonuki/denki-dai",
       "ref": "main",
-      "commit": "63b1980c6ec1b04de5652a15bbf48784bdd970b4",
+      "commit": "2f7c72718910d69d177d19f8bdb7fc241967a3cc",
       "files": {
         "calc.js": "31ae696692c7a563ec39df9b255e0e9fecebb32a",
         "constants.js": "34cca88f2d551213c4e4546bc0604ec1e1d552c4"
@@ -110,7 +110,7 @@
     "hoshizora-sanpo": {
       "url": "https://github.com/YouheiOonuki/hoshizora-sanpo",
       "ref": "main",
-      "commit": "8de2e0ff4a8ebf6a7af5e5cb452928494c178db8",
+      "commit": "a98327046fa6c7c3642ba0bf9cde1cf00a911e10",
       "files": {
         "data.js": "46e10ab7d705c7fb2704e52e67cbac6be1b42b0a"
       }

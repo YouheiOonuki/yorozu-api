@@ -240,7 +240,7 @@ export const CALCS = [
     meta() { return { source: src(InvoiceV.SOURCES), checked: InvoiceV.CHECKED, lib: lib('seido-keisan', ['lib/invoice.js', 'lib/invoice-values.js']) }; },
   },
   {
-    name: 'wareki', tool: 'convert_japanese_era', page: SITE + 'gengo/',
+    name: 'wareki', tool: 'convert_japanese_era',
     title: '和暦と西暦の変換（元号）',
     area: { ja: '和暦', en: 'era years' },
     description: {

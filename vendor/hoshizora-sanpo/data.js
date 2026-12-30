@@ -305,6 +305,26 @@ const LOCS=[
  {id:'sydney',  name:'シドニー', en:'Sydney', kana:'シドニー', lat:-33.868, lon:151.209, tz:'Australia/Sydney'},
 ];
 
+/* 古典の空の頁（anohi/）で使う場所。座標は各頁の sora.js と同じ所（0.001 度まで。tests/old-sky.test.js が突き合わせる） */
+const LOCS_OLD=[
+ {id:'kyoto', name:'京都', en:'Kyoto', kana:'きょうと', lat:35.02, lon:135.76, tz:'Asia/Tokyo'},
+ {id:'nara', name:'奈良', en:'Nara', kana:'なら', lat:34.691, lon:135.796, tz:'Asia/Tokyo'},
+ {id:'asuka', name:'飛鳥', en:'Asuka', kana:'あすか', lat:34.474, lon:135.821, tz:'Asia/Tokyo'},
+ {id:'fujiwara', name:'藤原京', en:'Fujiwara-kyo', kana:'ふじわらきょう', lat:34.502, lon:135.807, tz:'Asia/Tokyo'},
+ {id:'kuni', name:'恭仁京', en:'Kuni-kyo', kana:'くにきょう', lat:34.766, lon:135.863, tz:'Asia/Tokyo'},
+ {id:'nagaoka', name:'長岡京', en:'Nagaoka-kyo', kana:'ながおかきょう', lat:34.944, lon:135.703, tz:'Asia/Tokyo'},
+ {id:'hirokawa', name:'弘川寺', en:'Hirokawa-dera', kana:'ひろかわでら', lat:34.46, lon:135.66, tz:'Asia/Tokyo'},
+ {id:'maya', name:'摩耶山', en:'Mount Maya', kana:'まやさん', lat:34.73, lon:135.2, tz:'Asia/Tokyo'},
+ {id:'azuchi', name:'安土', en:'Azuchi', kana:'あづち', lat:35.156, lon:136.139, tz:'Asia/Tokyo'},
+ {id:'mizushima', name:'水島', en:'Mizushima', kana:'みずしま', lat:34.52, lon:133.67, tz:'Asia/Tokyo'},
+ {id:'maehama', name:'前浜', en:'Maehama (Kochi)', kana:'まえはま', lat:33.535, lon:133.668, tz:'Asia/Tokyo'},
+ {id:'murotsu', name:'室津', en:'Murotsu (Kochi)', kana:'むろつ', lat:33.287, lon:134.146, tz:'Asia/Tokyo'},
+ {id:'izumozaki', name:'出雲崎', en:'Izumozaki', kana:'いずもざき', lat:37.542, lon:138.686, tz:'Asia/Tokyo'},
+ {id:'naoetsu', name:'直江津', en:'Naoetsu', kana:'なおえつ', lat:37.171, lon:138.243, tz:'Asia/Tokyo'},
+ {id:'takada', name:'高田', en:'Takada (Niigata)', kana:'たかだ', lat:37.11, lon:138.256, tz:'Asia/Tokyo'},
+ {id:'huangzhou', name:'黄州', en:'Huangzhou', kana:'こうしゅう', lat:30.45, lon:114.87, tz:'Asia/Shanghai'},
+];
+
 /* 太陽・月・惑星の解説。col は画面での色 */
 const BODY_INFO={
  sun:{jp:'太陽',kana:'たいよう',en:'Sun',
@@ -369,7 +389,7 @@ const MOON_NAMES=[[1.5,'新月','しんげつ','New moon'],[5.5,'三日月','み
    （https://exopla.net/star-names/modern-iau-star-names/ 。2026-09-24 に WGSN の表
     https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt （2022-04-04 版）で全件を照合）。
    星団は Messier 番号と英語の通称。星座名は CONS の en（IAU の正式名）。キーは日本語名の「（」より前 */
-const STAR_EN={
+const STAR_EN={ '客星':'Guest star (supernova of 1054)',
  'ベテルギウス':'Betelgeuse','リゲル':'Rigel','ベラトリックス':'Bellatrix','ミンタカ':'Mintaka','アルニラム':'Alnilam',
  'アルニタク':'Alnitak','サイフ':'Saiph','メイサ':'Meissa','アルデバラン':'Aldebaran','エルナト':'Elnath',
  'すばる':'Pleiades (M45)','ポルックス':'Pollux','カストル':'Castor','アルヘナ':'Alhena','プレセペ星団':'Beehive Cluster (M44)',
@@ -414,4 +434,4 @@ const LOCS_WORLD=[
  {id:'auckland',    en:'Auckland',     lat:-36.848,lon:174.763,  tz:'Pacific/Auckland'},
 ];
 
-if(typeof module!=='undefined') module.exports={CONS,LONE,DSO,ASTER,MW,SEASON_KANA,LOCS,BODY_INFO,MOON_NAMES,STAR_EN,CON_EN_EXTRA,SEASON_EN,LOCS_WORLD,METEOR_SHOWERS};
+if(typeof module!=='undefined') module.exports={CONS,LONE,DSO,ASTER,MW,SEASON_KANA,LOCS,LOCS_OLD,BODY_INFO,MOON_NAMES,STAR_EN,CON_EN_EXTRA,SEASON_EN,LOCS_WORLD,METEOR_SHOWERS};

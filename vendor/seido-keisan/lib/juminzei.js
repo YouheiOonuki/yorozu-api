@@ -263,12 +263,13 @@
 
   // 月々の納め方
   // 特別徴収（給与から引く）: 年税額の 12 分の 1 を 6 月〜翌年 5 月。100 円未満の端数は 6 月（地方税法 321条の5・20条の4の2 第6項・第8項）
-  // 普通徴収（自分で納める）: 6・8・10・1 月の 4 回。1,000 円未満の端数は 6 月（320条・20条の4の2 第6項）。均等割だけのときは 6 月の 1 回
+  // 普通徴収（自分で納める）: 6・8・10・1 月の 4 回。1,000 円未満の端数は 6 月（320条・20条の4の2 第6項）。
+  // 均等割だけのときは、どちらも 6 月に全額（特別徴収は 321条の5 第1項ただし書「最初に徴収すべき月に…その全額」、普通徴収は 320条）
   function installments(total, kintoOnly) {
     var m = Math.floor(total / 12 / 100) * 100;
     var q = Math.floor(total / 4 / 1000) * 1000;
     return {
-      tokubetsu: { first: total - m * 11, rest: m },
+      tokubetsu: kintoOnly ? { first: total, rest: 0 } : { first: total - m * 11, rest: m },
       futsu: kintoOnly ? { first: total, rest: 0, count: 1 } : { first: total - q * 3, rest: q, count: 4 },
     };
   }

@@ -11,7 +11,7 @@
   function num(x) { var n = Number(x); return x === '' || x == null || !isFinite(n) ? null : n; }
 
   /**
-   * 割合を分数 { num, den } に。'2/3' などの id か、パーセント（小数第1位まで）
+   * 割合を分数 { num, den } に。'2/3' などの id か、パーセント（小数第2位まで）
    * @returns {{num:number, den:number, label:string} | null}
    */
   function ratioOf(id, percent) {
@@ -20,8 +20,9 @@
     if (id !== 'custom') return null;
     var p = num(percent);
     if (p === null || p <= 0 || p >= 100) return null;
-    var p10 = Math.round(p * 10);   // 小数第1位まで
-    return { num: p10, den: 1000, label: (p10 / 10) + '%' };
+    var p100 = Math.round(p * 100);   // 小数第2位まで
+    if (p100 <= 0 || p100 >= 10000) return null;
+    return { num: p100, den: 10000, label: (p100 / 100) + '%' };
   }
 
   /**

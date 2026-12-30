@@ -94,6 +94,8 @@
     var nEnd = input.months;       // 最終回（期間短縮で前に動く）
     var unpaid = 0;                // 未払利息（最終回にまとめて精算）
     var P = 0;                     // 元利均等の毎月の返済額
+    var stale = false;             // P を決めた後に金利が変わったか、125% ルールで抑えたか
+    var shortened = false;         // P を決めた後に期間短縮の繰上返済をしたか（回数は切り上げなので、金利が同じまま計算し直すと P が下がってしまう）
     var PP = B / nEnd;             // 元金均等の毎月の元金
     var rows = [];
     var warnings = [];
@@ -108,13 +110,16 @@
 
       if (annuity) {
         var changed = k > 1 && pct !== rateOf(k - 1);
-        var review = rule5 ? (k > 1 && (k - 1) % REVIEW_MONTHS === 0) : changed;
+        if (changed) stale = true;
+        var review = rule5 ? (k > 1 && (k - 1) % REVIEW_MONTHS === 0 && (stale || !shortened)) : changed;
         if (k === 1) {
           P = annuityPayment(B, r, remaining);
         } else if (review) {
           var np = annuityPayment(B, r, remaining);
-          if (rule125 && np > P * CAP) { np = P * CAP; caps.push(k); }
+          stale = rule125 && np > P * CAP;
+          if (stale) { np = P * CAP; caps.push(k); }
           P = np;
+          shortened = false;
         }
       }
 
@@ -153,11 +158,12 @@
         }
         if (p.type === 'reduce') {
           var rest = nEnd - k;
-          if (annuity) P = annuityPayment(B, r, rest);
+          if (annuity) { P = annuityPayment(B, r, rest); stale = false; shortened = false; }
           else PP = B / rest;
         } else if (annuity) {
           var n = monthsToRepay(B, r, P);
           if (isFinite(n)) nEnd = Math.min(nEnd, k + n);
+          shortened = true;
         } else {
           nEnd = Math.min(nEnd, k + Math.ceil(B / PP - 1e-9));
         }

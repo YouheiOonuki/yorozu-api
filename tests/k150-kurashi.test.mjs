@@ -206,6 +206,24 @@ test('denki-kaikae 3: 買い替え先のほうが電気を食うときは元が�
   assert.equal(r.years, null);
   assert.ok(r.savingYear < 0);
 });
+test('denki-kaikae 4: 購入価格を送らないと、年数（years）を返さない。0 円なら 0 年', async () => {
+  const q = '/v1/denki-kaikae?method=annual&oldAnnualKwh=400&newAnnualKwh=286&unitPrice=31';
+  const { result: r } = await get(q);
+  near(r.savingYear, 114 * 31);
+  assert.equal('years' in r, false);
+  assert.equal((await get(q + '&price=0')).result.years, 0);
+});
+test('denki: W × 時間で、時間か日数が無いと 400 と欄の名前（0 円を返さない）。0 時間・単位つき・年間の kWh は通る', async () => {
+  for (const [q, f] of [['items.0.watt=1000&items.0.days=30', 'items.0.hours'], ['items.0.watt=1000&items.0.hours=1', 'items.0.days'],
+    ['items.0.watt=1&items.0.hours=1&items.0.days=1&items.1.method=wh&items.1.watt=1000&items.1.days=30', 'items.1.hours']]) {
+    const res = await W.fetch(new Request('http://localhost/v1/denki?' + q));
+    assert.equal(res.status, 400);
+    assert.equal((await res.json()).result.error, f);
+  }
+  near((await denki('items.0.watt=1000W&items.0.hours=1時間&items.0.days=30日')).result.total.kwhMonth, 30);
+  near((await denki('items.0.watt=1000&items.0.hours=0&items.0.days=0')).result.total.kwhMonth, 0);
+  near((await denki('items.0.method=annual&items.0.annualKwh=300')).result.total.kwhMonth, 25);
+});
 test('denki-kaikae: 方式に要る欄が無いと 400 と欄の名前', async () => {
   for (const [q, f] of [['method=wh&oldWatt=1000', 'newWatt'], ['method=annual&oldAnnualKwh=500', 'newAnnualKwh'], ['method=xx', 'method']]) {
     const res = await W.fetch(new Request('http://localhost/v1/denki-kaikae?' + q));

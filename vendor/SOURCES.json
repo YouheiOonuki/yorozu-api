@@ -58,12 +58,12 @@
     "gakko-keisan": {
       "url": "https://github.com/YouheiOonuki/gakko-keisan",
       "ref": "main",
-      "commit": "ae40329f3f195e97ea81cc3c5b70b051d643d3b6",
+      "commit": "fb6f2281afa61c2806a22c04965c43ee6fe3cc9d",
       "files": {
         "lib/common.js": "0270881393b90ec5f3fbf08858f58ec72db31624",
-        "lib/naishin.js": "9612e75a6ef760f4a14a8c7656ff1e36f71ec1cb",
+        "lib/naishin.js": "f479af4f3e8aef35e07d9af4664e4ed917efc1fc",
         "lib/naishin-values.js": "adb2fe5c6c91806694721f6b0609ddb0964cca2d",
-        "lib/shusseki.js": "6e07dfe8b23c1d6cd8ee92d4674669cbbdc61b51",
+        "lib/shusseki.js": "3a0eab6bd0e28cd5ea3cd23b3e57983f1105f121",
         "lib/shusseki-values.js": "ebaff1d103935978519fdcb66020683f8ee49c66",
         "lib/atonannichi.js": "e167138ca3c50a5133f5e426d7b358ea55a3b845",
         "lib/atonannichi-values.js": "2ed5bef8b77e1164c22e2f94c436c90cd6a9ee8f"
@@ -72,9 +72,9 @@
     "loan-sim": {
       "url": "https://github.com/YouheiOonuki/loan-sim",
       "ref": "main",
-      "commit": "9ff4dcbd3d7ba2d10b8b5792cd018113b402c94e",
+      "commit": "8fc6e84220ecd4dabafc67cbcd4f95b32a650677",
       "files": {
-        "calc.js": "599d8a4aa1d7e8d69ffaedd6e338629991c32932",
+        "calc.js": "f0ceb56cab1f0a28bc4e3c5f95484286e6224cda",
         "constants.js": "537fca28a7cfca768dbc3da0c6c5e7bc9350a0e4"
       }
     },

@@ -5,7 +5,7 @@
     "seido-keisan": {
       "url": "https://github.com/YouheiOonuki/seido-keisan",
       "ref": "main",
-      "commit": "0412a1cbbd0438abdab7868d6d8032985fc9a944",
+      "commit": "d317ceda1c12f9852d7cec2f02c05978963fcfc2",
       "files": {
         "lib/kogaku.js": "0c89b903feb77d0d9dfbd690758c32e2f94f8dbb",
         "lib/kogaku-values.js": "da56a5aaa2f71a8b9ff0e9523a92a5d9d62ee9f7",
@@ -13,7 +13,7 @@
         "lib/kuriage-values.js": "d558916ba9d53afb953640e3abfeb2a73a3f10ab",
         "lib/shienkin.js": "64ad5f2ee30cd0fd34f4f1c277d52262b3a7e285",
         "lib/shienkin-values.js": "b258aa7c372b048ec7f1c493e03ee93be623bf9d",
-        "lib/ikukyu-values.js": "277456e7beb267e34abebe9fec5288420c9fc5fb",
+        "lib/ikukyu-values.js": "755a536983119de83071e5e242c94cd34f85ba44",
         "lib/invoice.js": "a2ed94062b6a3a89c8b504a7c2b47bf2c1839ef1",
         "lib/invoice-values.js": "b61d6819881d6a7eac012cb0829ca3050269704d",
         "lib/nenmatsu.js": "d40996d094e8dc992e9ef538322fdcef9ad74bf8",
@@ -23,7 +23,8 @@
         "lib/juminzei.js": "1796f2d4b856d922f6d73783cd6dac85335906fa",
         "lib/juminzei-values.js": "42a2393caa82edc2fa8282e5bb2f75903e60a4cd",
         "lib/kaitei-values.js": "e01492508721c926daad12c7ffaebfb5bc35b8b3",
-        "lib/ikukyu.js": "8e33dd673be5436c6bb3b0ee812fd828d27e3fb5",
+        "lib/holidays-values.js": "2572e01406d76261e95cba681fa7a0703be8c927",
+        "lib/ikukyu.js": "0ea04f898428dca4ef96613cad0b1b0d3db50b46",
         "lib/iryohi.js": "4df58f542b2b21d836c897eb9d1e1daff57c9407",
         "lib/iryohi-values.js": "c11a28f5bd4456912bf2de6e5a69a030f42a4304",
         "lib/koko.js": "e4197b2596228ed067fff7ba962c72470a3b9c97",
@@ -57,7 +58,7 @@
     "gakko-keisan": {
       "url": "https://github.com/YouheiOonuki/gakko-keisan",
       "ref": "main",
-      "commit": "e61eef6c8f31ef38b2529ddd5e1fb46f20377223",
+      "commit": "ae40329f3f195e97ea81cc3c5b70b051d643d3b6",
       "files": {
         "lib/common.js": "0270881393b90ec5f3fbf08858f58ec72db31624",
         "lib/naishin.js": "9612e75a6ef760f4a14a8c7656ff1e36f71ec1cb",
@@ -89,9 +90,9 @@
     "shaho-check": {
       "url": "https://github.com/YouheiOonuki/shaho-check",
       "ref": "main",
-      "commit": "860532189ceb4a5e29fa1cfdda01b7d71f12e156",
+      "commit": "0a8725e8344cca9935f18299b006b83f72c9edd9",
       "files": {
-        "judge.js": "46e3c7c3ab7aa29343abd562cac115a940cede07"
+        "judge.js": "dc8c423cdd28be6c7da06ec76924666f2837abec"
       }
     },
     "hoshizora-night": {

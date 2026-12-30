@@ -28,6 +28,7 @@
     { name: '日本年金機構「特定減額特例対象者」', url: 'https://www.nenkin.go.jp/service/yougo/tagyo/gengaku.html' },
     { name: '厚生年金保険法 附則第4条の6（e-Gov 法令検索）', url: 'https://laws.e-gov.go.jp/law/329AC0000000115' },
     { name: '健康保険法 附則第8条の3の2（e-Gov 法令検索）', url: 'https://laws.e-gov.go.jp/law/211AC0000000070' },
+    { name: '高齢者の医療の確保に関する法律 第50条（75歳以上。e-Gov 法令検索）', url: 'https://laws.e-gov.go.jp/law/357AC0000000080' },
   ];
 
   // 賃金要件の撤廃日

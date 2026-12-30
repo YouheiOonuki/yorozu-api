@@ -28,6 +28,7 @@ export const FILES = {
     'lib/juminzei.js', 'lib/juminzei-values.js',
     'lib/kaitei-values.js',   // /v1/now の次の改定（K141）
     // K150（7.69.1）: 残りの計算機
+    'lib/holidays-values.js',   // ikukyu.js が読む（2 回の休みの間が土日・祝日だけか）
     'lib/ikukyu.js',
     'lib/iryohi.js', 'lib/iryohi-values.js',
     'lib/koko.js', 'lib/koko-values.js',

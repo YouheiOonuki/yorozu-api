@@ -80,7 +80,7 @@ export const CALCS_SEIDO = [
       if (!d.salary && !d.hyojun && !d.wage6) return bad('salary', 'salary（月給）か hyojun（標準報酬月額）か wage6（休業前 6 か月の賃金）のどれかが要る');
       return Ikukyu.calc(input);
     },
-    meta() { return { source: src(IkukyuV.SOURCES), checked: IkukyuV.CHECKED, lib: lib('seido-keisan', ['lib/ikukyu.js', 'lib/ikukyu-values.js']) }; },
+    meta() { return { source: src(IkukyuV.SOURCES), checked: IkukyuV.CHECKED, lib: lib('seido-keisan', ['lib/ikukyu.js', 'lib/ikukyu-values.js', 'lib/holidays-values.js']) }; },
   },
   {
     name: 'iryohi', tool: 'calc_medical_expense_deduction', page: SITE + 'seido-keisan/iryohi/',

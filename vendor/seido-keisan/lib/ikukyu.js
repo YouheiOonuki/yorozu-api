@@ -160,22 +160,42 @@
   }
 
   // --- 社会保険料が免除になる月（健康保険法 159条・159条の3、厚生年金保険法 81条の2・81条の2の2） ---
-  // segments: [{ s, e, iku: 育児休業等か }]。続いている休業は 1 つとみなす（159条2項）
-  function exemptMonths(segments) {
+  // segments: [{ s, e, iku: 育児休業等か }]。1 つとみなすのは、連続する育児休業等どうしだけ（健保法159条2項・厚年法81条の2第3項）。産前産後休業は別の免除（159条の3）なので、つなげない
+  // 間が土日・祝日だけの 2 つの育児休業等も、間に働いた日が無ければ 1 つとみなす（健保則135条5項）。worked: 間に働いた時（1 つとみなさない）
+  function exemptMonths(segments, worked) {
     var segs = segments.filter(function (x) { return x && x.e >= x.s; }).slice().sort(function (a, b) { return a.s - b.s; });
     var merged = [];
     segs.forEach(function (x) {
       var last = merged[merged.length - 1];
-      if (last && x.s <= last.e + 1) { last.e = Math.max(last.e, x.e); last.iku = last.iku || x.iku; }
+      if (last && last.iku && x.iku && (x.s <= last.e + 1 || (!worked && allOff(last.e + 1, x.s - 1)))) last.e = Math.max(last.e, x.e);
       else merged.push({ s: x.s, e: x.e, iku: x.iku });
     });
-    var months = {};
+    var months = {}, within = {};
     merged.forEach(function (x) {
       var m1 = monthIndex(x.s), m2 = monthIndex(x.e + 1);
       if (m1 !== m2) { for (var m = m1; m < m2; m++) months[m] = 'end'; }
-      else if (x.iku && x.e - x.s + 1 >= 14) months[m1] = '14';   // 同じ月の中で 14 日以上（令和4年10月から）
+      else if (x.iku) within[m1] = (within[m1] || 0) + x.e - x.s + 1;   // 同じ月の中で始まって終わる育休の日数は、2 回以上なら合わせる（健保則135条4項ただし書）
     });
+    // 同じ月の中で 14 日以上（令和4年10月から。159条1項2号）
+    Object.keys(within).forEach(function (m) { if (within[m] >= 14 && !months[m]) months[m] = '14'; });
     return months;
+  }
+  // s〜e の日が全部、土日か祝日か。祝日の表（lib/holidays-values.js）の年の外は、土日だけを見る
+  function allOff(s, e) {
+    var H = (isNode ? require('./holidays-values.js') : root.HolidaysValues).HOLIDAYS;
+    for (var n = s; n <= e; n++) {
+      var w = (n + 4) % 7;   // 1970-01-01 は木曜。0 が日曜
+      if (w !== 0 && w !== 6 && !H[fmt(n)]) return false;
+    }
+    return true;
+  }
+  // 続いている月をまとめる: [{ mi }] → [[始め, 終わり], …]
+  function monthRanges(list) {
+    return list.reduce(function (a, x) {
+      var last = a[a.length - 1];
+      if (last && x.mi === last[1] + 1) last[1] = x.mi; else a.push([x.mi, x.mi]);
+      return a;
+    }, []);
   }
 
   function monthlyPremium(hyojun, mi, input) {
@@ -394,14 +414,23 @@
 
     // 社会保険料の免除
     var ex = exemptMonths(segments);
-    var monthsAll = Object.keys(ex).map(Number).sort(function (a, b) { return a - b; });
-    var exTotal = 0;
-    res.exempt = monthsAll.map(function (mi) {
-      var p = monthlyPremium(hyojun, mi, d);
-      exTotal += p.total;
-      return { mi: mi, label: monthLabel(mi), why: ex[mi], premium: p };
-    });
-    res.exemptTotal = exTotal;
+    var exemptList = function (months) {
+      return Object.keys(months).map(Number).sort(function (a, b) { return a - b; }).map(function (mi) {
+        return { mi: mi, label: monthLabel(mi), why: months[mi], premium: monthlyPremium(hyojun, mi, d) };
+      });
+    };
+    var sumOf = function (list) { return list.reduce(function (a, x) { return a + x.premium.total; }, 0); };
+    res.exempt = exemptList(ex);
+    res.exemptTotal = sumOf(res.exempt);
+    // 産後パパ育休と育休の間が土日・祝日だけの時に、その日に働いた場合。免除の月が変わる時だけ
+    res.exemptIfWorked = null;
+    if (res.papa && res.leave && res.leave.start > res.papa.end + 1) {
+      var exW = exemptMonths(segments, true);
+      if (Object.keys(exW).join() !== Object.keys(ex).join()) {
+        var listW = exemptList(exW);
+        res.exemptIfWorked = { from: res.papa.end + 1, to: res.leave.start - 1, exempt: listW, total: sumOf(listW) };
+      }
+    }
     res.premiumNow = monthlyPremium(hyojun, monthIndex(Math.max(early, parseDate('2026-04-01'))), d);
 
     // 合計
@@ -495,7 +524,7 @@
     parseDate: parseDate, fmt: fmt, jp: jp, monthLabel: monthLabel, ouDate: ouDate, firstBirthday: firstBirthday, reachDay: reachDay,
     hyojunFromSalary: hyojunFromSalary, hyojunKounen: hyojunKounen,
     under12Amount: under12Amount, teateDaily: teateDaily, teatePeriod: teatePeriod, wageDaily: wageDaily, ikukyuPeriods: ikukyuPeriods,
-    jitanAmount: jitanAmount, exemptMonths: exemptMonths, monthlyPremium: monthlyPremium,
+    jitanAmount: jitanAmount, exemptMonths: exemptMonths, monthRanges: monthRanges, monthlyPremium: monthlyPremium,
     calc: calc, normalizeInput: normalizeInput, toExportFile: toExportFile, fromExportFile: fromExportFile,
   };
   if (isNode) module.exports = api;

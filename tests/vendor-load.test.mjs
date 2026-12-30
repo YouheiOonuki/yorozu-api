@@ -23,7 +23,7 @@ test('一覧の lib が require する相手は、全部一覧に在る', () => 
       assert.ok(list.includes('lib/' + m[1]), `${f} が読む ${m[1]} が一覧に無い`);
     }
   }
-  assert.equal(n, 34, 'require の数');   // 数えた数（写した時点で 34。0 件で通らないように）
+  assert.equal(n, 35, 'require の数');   // 数えた数（写した時点で 34。0 件で通らないように）
 });
 
 test('一覧の lib が読むグローバル（root.X）は、全部一覧のどれかが定める', () => {
@@ -33,7 +33,7 @@ test('一覧の lib が読むグローバル（root.X）は、全部一覧のど
     for (const m of s.matchAll(/\broot\.([A-Za-z]+)\s*=(?!=)/g)) defined.add(m[1]);
     for (const m of s.matchAll(/\broot\.([A-Za-z]+)/g)) used.add(m[1]);
   }
-  assert.equal(used.size, 32, 'root.X の数');   // 数えた数（写した時点で 32）
+  assert.equal(used.size, 33, 'root.X の数');   // 数えた数（写した時点で 32）
   for (const g of used) assert.ok(defined.has(g), `root.${g} を定めるファイルが一覧に無い`);
 });
 

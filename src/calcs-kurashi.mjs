@@ -62,14 +62,14 @@ export const CALCS_KURASHI = [
     title: '家電の電気代（1 か月・1 年の電力量と金額）',
     area: { ja: '家電の電気代', en: 'appliance electricity cost' },
     description: {
-      ja: '家電ごとの消費電力と使う時間（または年間消費電力量）と電気料金の単価から、1 か月・1 年の電力量と電気代を計算し、金額の多い順に並べます。単価の既定は出典の目安単価です。',
-      en: 'Electricity cost of home appliances: the monthly and yearly energy use and cost from each appliance\'s power and hours of use (or annual consumption) and the unit price, ranked by cost. The default unit price is the guide price in the source.',
+      ja: '家電ごとの消費電力と使う時間（または年間消費電力量）と電気料金の単価から、1 か月・1 年の電力量と電気代を計算し、金額の多い順に並べます。1 年は 1 か月の 12 倍です（使用日数が 30 日なら 360 日ぶん）。単価の既定は出典の目安単価です。',
+      en: 'Electricity cost of home appliances: the monthly and yearly energy use and cost from each appliance\'s power and hours of use (or annual consumption) and the unit price, ranked by cost. A year is 12 times the month (360 days if you enter 30 days). The default unit price is the guide price in the source.',
     },
     ...inputOf({
       unitPrice: number('電気料金の単価（円/kWh。既定は出典の目安単価）', '', { above: 0 }),
       items: list(null, 40, '家電の配列（1〜40 件）。各要素の欄は下の items.0.*（items.0.watt の形で平らにも送れる）'),
       'items.0.method': DENKI_METHOD, 'items.0.name': text(['字', 'text'], (v) => typeof v === 'string' || typeof v === 'number', '名前'), 'items.0.watt': watt('消費電力（W）'),
-      'items.0.hours': watt('1 日の使用時間（時間。24 まで）', { max: 24 }), 'items.0.days': watt('1 か月の使用日数（31 まで）', { max: 31 }), 'items.0.standbyW': watt('待機電力（W。wh のときだけ）'),
+      'items.0.hours': watt('1 日の使用時間（時間。wh のときは要る。24 まで）', { max: 24 }), 'items.0.days': watt('1 か月の使用日数（wh のときは要る。31 まで）', { max: 31 }), 'items.0.standbyW': watt('待機電力（W。wh のときだけ）'),
       'items.0.annualKwh': watt('年間消費電力量（kWh。annual のとき）'), 'items.0.qty': watt('台数（既定 1）', { above: 0 }),
       'items.0.kind': own('', { hidden: true }),   // 画面の品目の種類。計算には使わない
     }),
@@ -77,6 +77,11 @@ export const CALCS_KURASHI = [
     run(input) {
       const items = input.items;
       if (!items.length) return bad('items', 'items は家電の配列（1 件以上）で送ってください');
+      // 時間か日数が無いと lib は 0 時間として数え、0 円を返す。買い替え（denki-kaikae）と同じく断る。lib の num は parseFloat なので、同じ読み方で見る
+      for (let i = 0; i < items.length; i++) {
+        if ((items[i].method || 'wh') !== 'wh') continue;
+        for (const k of ['hours', 'days']) if (!(parseFloat(items[i][k]) >= 0)) return bad(`items.${i}.${k}`, `items.${i}.${k} を 0 以上の数字で（method=wh）`);
+      }
       const unitPrice = num(input.unitPrice, DenkiK.UNIT_PRICE.value);
       return { ok: true, unitPrice, ...DenkiCalc.summarize(items, unitPrice) };
     },
@@ -88,8 +93,8 @@ export const CALCS_KURASHI = [
     title: '家電の買い替え（年間の電気代の差と、元が取れる年数）',
     area: { ja: '家電の買い替え', en: 'appliance replacement' },
     description: {
-      ja: '今の家電と買い替え先の消費電力と使う時間（method=wh）、または年間消費電力量（method=annual）のどちらかと、電気料金の単価から、年間の電力量と電気代の差を計算します。購入価格を入れると、元が取れるまでの年数も返します（差が無いか増えるときは null）。単価の既定は出典の目安単価です。',
-      en: 'Replacing a home appliance: the yearly difference in energy use and electricity cost between the current and the new appliance, from either their power and hours of use (method=wh) or their annual consumption (method=annual), and the unit price. With the purchase price it also returns the years to pay it back (null when there is no saving or the cost goes up). The default unit price is the guide price in the source.',
+      ja: '今の家電と買い替え先の消費電力と使う時間（method=wh）、または年間消費電力量（method=annual）のどちらかと、電気料金の単価から、年間の電力量と電気代の差を計算します。購入価格を入れると、元が取れるまでの年数も返します（差が無いか増えるときは null。購入価格を入れないときは返しません）。単価の既定は出典の目安単価です。',
+      en: 'Replacing a home appliance: the yearly difference in energy use and electricity cost between the current and the new appliance, from either their power and hours of use (method=wh) or their annual consumption (method=annual), and the unit price. With the purchase price it also returns the years to pay it back (null when there is no saving or the cost goes up; left out when no price is given). The default unit price is the guide price in the source.',
     },
     ...inputOf({
       method: DENKI_METHOD, oldWatt: own('今の家電の消費電力（W。wh のとき）'), newWatt: own('買い替え先の消費電力（W。wh のとき）'),
@@ -105,7 +110,9 @@ export const CALCS_KURASHI = [
       const unitPrice = num(input.unitPrice, DenkiK.UNIT_PRICE.value);
       const p = { method, unitPrice, price: num(input.price, 0), qty: num(input.qty, 1) };
       for (const k of need) p[k] = num(input[k], 0);
-      return { ok: true, method, unitPrice, ...DenkiCalc.replacement(p) };
+      const { years, ...rest } = DenkiCalc.replacement(p);
+      // 価格が無いと lib は 0 円として数え、0 年を返す。価格が在る時だけ年数を返す
+      return { ok: true, method, unitPrice, ...rest, ...(num(input.price) === undefined ? {} : { years }) };
     },
     meta() { return { source: src([DenkiK.SOURCES[DenkiK.UNIT_PRICE.source]]), checked: DenkiK.CHECKED, lib: lib('denki-dai', ['calc.js', 'constants.js']) }; },
   },

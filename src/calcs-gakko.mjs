@@ -86,7 +86,7 @@ export const CALCS_GAKKO = [
     },
     ...inputOf({
       total: own('1 年の授業の回数（または日数）'), ratio: own('必要な出席の割合: 2/3・3/4・4/5 のどれか。custom を選ぶと percent を使う'),
-      percent: num('ratio=custom のときの出席の割合（%。0 より大きく 100 より小さい）', '', { above: 0, below: 100 }), absent: num('休んだ回数（任意）'), excused: num('欠席に数えない回数（出席停止・忌引など。任意）'),
+      percent: num('ratio=custom のときの出席の割合（%。0 より大きく 100 より小さい。小数第2位まで）', '', { above: 0, below: 100 }), absent: num('休んだ回数（任意）'), excused: num('欠席に数えない回数（出席停止・忌引など。任意）'),
     }),
     required: ['total', 'ratio'],
     run(input) {

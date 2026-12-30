@@ -89,6 +89,7 @@ test('shusseki: 欄が無い・割合が違うと error に欄の名前', async 
   assert.equal((await post('shusseki', { total: 70, ratio: 'custom' })).result.error, 'ratio');
   const j = await post('shusseki', { total: 100, ratio: 'custom', percent: 85 });
   assert.equal(j.result.allowed, 15);   // 同「割合は自分で入れた % も」
+  assert.equal((await post('shusseki', { total: 300, ratio: 'custom', percent: 66.66 })).result.allowed, 100);   // 小数第2位まで使う
   assert.ok(j.meta.source.length && j.meta.disclaimer && j.meta.disclaimer_en);
 });
 

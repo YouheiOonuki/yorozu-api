@@ -104,6 +104,11 @@
     var target = num(o.target);
     if (target !== null && target > 0) {
       var needB = (target - a * f) / g * gMax / 100;
+      // ｂ は小数第3位を四捨五入するので、逆算が 1 点ずれることがある（300 点満点のとき）。その点のＳ１で確かめて、届く最小の点にする
+      var reaches = function (x) { return round2(a * f + round2(x * 100 / gMax) * g) >= target - 1e-9; };
+      var minB = Math.ceil(needB - 1e-9);
+      if (minB >= 0 && minB < gMax && !reaches(minB)) needB = minB + 1;
+      else if (minB >= 1 && minB <= gMax && reaches(minB - 1)) needB = minB - 1;
       res.need = { target: target, raw: Math.max(0, needB), over: needB > gMax };
     }
     return res;

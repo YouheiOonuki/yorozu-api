@@ -213,6 +213,21 @@
     return { birth: birth, rows: rows, now: now, next: next, late: late };
   }
 
+  /** 期間が終わった MR の行のうち、令和6年度のワクチンの不足で延長に当たり得る子か。当たり得れば延長の終わりの日、なければ '' */
+  function extended(r, today) {
+    var e = V.MR_EXT;
+    return e.ids.indexOf(r.vaccine) >= 0 && r.status === 'ended' && r.target.to >= e.from && r.target.to <= e.to && today <= e.until ? e.until : '';
+  }
+  /** いま受ける回が在る生ワクチンが 2 種類以上並ぶか（この間隔の内に受けた生ワクチンも数える） */
+  function live(s, today) {
+    var ids = V.LIVE.ids.filter(function (id) {
+      return s.rows.some(function (r) {
+        return r.vaccine === id && (r.done ? today < fmt(after(parse(r.done), V.LIVE)) : r.status === 'now' || r.status === 'late' || (r.next && r.status !== 'ended'));
+      });
+    });
+    return ids.length > 1;
+  }
+
   /** 'YYYY-MM-DD' → '2026年5月10日' */
   function ja(s) { var o = parse(s); return o ? o.y + '年' + o.m + '月' + o.d + '日' : ''; }
   /** 'YYYY-MM-DD' → '2026/5/10'（表用の短い形） */
@@ -222,7 +237,7 @@
     schoolStart: function (b) { return fmt(schoolStart(parse(b))); }, resolve: function (b, spec) { return fmt(resolve(parse(b), spec)); },
     after: function (d, gap) { return fmt(after(parse(d), gap)); },
     progress: function (birth, id, given, today) { return progress(parse(birth), V.VACCINES.filter(function (v) { return v.id === id; })[0], given, today); },
-    schedule: schedule, status: status, ja: ja, short: short };
+    schedule: schedule, status: status, extended: extended, live: live, ja: ja, short: short };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Yobosesshu = api;
 })(this);

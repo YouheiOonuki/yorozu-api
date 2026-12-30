@@ -179,7 +179,7 @@
   // --- 社会保険料が免除になる月（健康保険法 159条・159条の3、厚生年金保険法 81条の2・81条の2の2） ---
   // segments: [{ s, e, iku: 育児休業等か }]。1 つとみなすのは、連続する育児休業等どうしだけ（健保法159条2項・厚年法81条の2第3項）。産前産後休業は別の免除（159条の3）なので、つなげない
   // 間が土日・祝日だけの 2 つの育児休業等も、間に働いた日が無ければ 1 つとみなす（健保則135条5項）。worked: 間に働いた時（1 つとみなさない）
-  function exemptMonths(segments, worked) {
+  function mergeLeaves(segments, worked) {
     var segs = segments.filter(function (x) { return x && x.e >= x.s; }).slice().sort(function (a, b) { return a.s - b.s; });
     var merged = [];
     segs.forEach(function (x) {
@@ -187,8 +187,11 @@
       if (last && last.iku && x.iku && (x.s <= last.e + 1 || (!worked && allOff(last.e + 1, x.s - 1)))) last.e = Math.max(last.e, x.e);
       else merged.push({ s: x.s, e: x.e, iku: x.iku });
     });
+    return merged;
+  }
+  function exemptMonths(segments, worked) {
     var months = {}, within = {};
-    merged.forEach(function (x) {
+    mergeLeaves(segments, worked).forEach(function (x) {
       var m1 = monthIndex(x.s), m2 = monthIndex(x.e + 1);
       if (m1 !== m2) { for (var m = m1; m < m2; m++) months[m] = 'end'; }
       else if (x.iku) within[m1] = (within[m1] || 0) + x.e - x.s + 1;   // 同じ月の中で始まって終わる育休の日数は、2 回以上なら合わせる（健保則135条4項ただし書）
@@ -444,6 +447,7 @@
     res.ichiji = { per: per, babies: d.babies, total: per * d.babies };
 
     // 社会保険料の免除
+    res.segments = segments;
     var ex = exemptMonths(segments);
     var exemptList = function (months) {
       return Object.keys(months).map(Number).sort(function (a, b) { return a - b; }).map(function (mi) {
@@ -540,6 +544,98 @@
     return res;
   }
 
+  // --- 休む日を動かすと、保険料の免除の月数が増える境目 ---
+  // 動かすのは、日付を入れた育休・産後パパ育休だけ。免除の月と額は、日付を替えて calc を呼び直した答えから取る。月数が増えない・給付の減りが免除の増えより大きい・賞与の免除が減る動かし方は返さない
+  var SHIFT_MAX = 14, EXTEND_MAX = 3, SHIFT_ROWS = 3;
+  /**
+   * @param {object} raw 入力（calc と同じ）
+   * @returns {Array} 近い境目を 3 つまで。[{ kind: 'extend'（終わりを延ばす）|'earlier'|'later'（同じ日数のまま）|'bonus'（延ばすと 1 か月を超え、賞与も免除）,
+   *   part: 'leave'|'papa'|'both'（続けて取る 2 つを一緒に動かす）, days, start, end, added: [月], removed: [月], diff: 免除の額の差, pay: 給付の合計の差, work: 産後パパ育休の日を 14 日に数えている, months: [bonus の月] }]
+   */
+  function exemptShifts(raw) {
+    var base = calc(raw, { extend: true }), d = base.input;
+    if (!base.ok || base.messages.length || base.exemptIfWorked) return [];
+    var pa = base.papa, le = base.leave && (d.leaveEnd ? base.leave : null);
+    var parts2 = [];
+    if (pa && base.leave && base.leave.start === pa.end + 1) { if (le) parts2.push({ part: 'both', s: pa.start, e: le.end }); }
+    else {
+      if (le) parts2.push({ part: 'leave', s: le.start, e: le.end });
+      if (pa) parts2.push({ part: 'papa', s: pa.start, e: pa.end });
+    }
+    var first = Math.min(base.birth, base.due);
+    var monthsOf = function (r) { return r.exempt.map(function (x) { return x.mi; }); };
+    // 賞与の保険料が免除になる月: 月末に休んでいる月。育休は、続けて 1 か月を超える時だけ（健保法159条1項の柱書き・159条の3）
+    // worked: 2 つの育休の間の土日・祝日に働いた時（1 つとみなさない）
+    var bonusMonths = function (r, worked) {
+      var ms = [];
+      mergeLeaves(r.segments, worked).forEach(function (x) {
+        if (x.iku && x.e <= reachDay(x.s, 1)) return;
+        for (var m = monthIndex(x.s); m < monthIndex(x.e + 1); m++) if (ms.indexOf(m) < 0) ms.push(m);
+      });
+      return ms.sort(function (a, b) { return a - b; });
+    };
+    var minus = function (a, b) { return a.filter(function (m) { return b.indexOf(m) < 0; }); };
+    var newBonus = function (r, worked) { return minus(bonusMonths(r, worked), bonusMonths(base, worked)); };
+    var lostBonus = function (r, worked) { return minus(bonusMonths(base, worked), bonusMonths(r, worked)).length > 0; };
+    // 動かした日付で計算し直す。取れない日・働いたかで答えが分かれる日・1歳を過ぎて延長の条件が要る日・上乗せの給付が無くなる日・賞与の免除が減る日は、比べない
+    var moved = function (p, ds, de) {
+      if (p.s + ds < first) return null;
+      var x = normalizeInput(d);
+      if (p.part !== 'leave') {
+        x.papa.start = fmt(pa.start + ds);
+        x.papa.end = fmt(pa.end + (p.part === 'both' ? ds : de));
+      }
+      if (p.part !== 'papa') {
+        if (!base.mother) x.leaveStart = fmt(base.leave.start + ds);
+        x.leaveEnd = fmt(base.leave.end + de);
+      } else if (base.leave) x.leaveStart = fmt(base.leave.start);
+      var r = calc(x, { extend: true });
+      if (r.messages.length || r.exemptIfWorked || (r.leave && r.leave.stage) !== (base.leave && base.leave.stage) || (base.shien.ok && !r.shien.ok)) return null;
+      if (lostBonus(r, false) || lostBonus(r, true)) return null;
+      return r;
+    };
+    var was = monthsOf(base), rows = [];
+    var find = function (p, kind, max) {
+      for (var n = 1; n <= max; n++) {
+        var ds = kind === 'extend' ? 0 : kind === 'later' ? n : -n, de = kind === 'extend' ? n : ds;
+        var r = moved(p, ds, de);
+        if (!r || r.exempt.length <= base.exempt.length) continue;
+        var diff = r.exemptTotal - base.exemptTotal, pay = r.total - base.total;
+        if (diff + pay <= 0) continue;
+        var now = monthsOf(r), added = minus(now, was);
+        rows.push({
+          kind: kind, part: p.part, days: n, start: p.s + ds, end: p.e + de,
+          added: added, removed: minus(was, now),
+          diff: diff, pay: pay,
+          // 産後パパ育休の間に働く日は、14 日に数えない（健保則135条4項）
+          work: !!r.papa && r.exempt.some(function (x) { return x.why === '14' && added.indexOf(x.mi) >= 0 && monthIndex(r.papa.start) === x.mi; }),
+        });
+        return;
+      }
+    };
+    // 終わりを延ばすと、賞与の免除の月が増える
+    var bonus = function (p) {
+      // 元から 1 か月を超えている育休で増える月は、上の 1 行（月の保険料）と同じ日なので、重ねて出さない
+      if (mergeLeaves(base.segments).some(function (x) { return x.iku && x.s <= p.e && p.e <= x.e && x.e > reachDay(x.s, 1); })) return;
+      for (var n = 1; n <= EXTEND_MAX; n++) {
+        var r = moved(p, 0, n);
+        // 間の土日に働いても働かなくても増える月だけ
+        var ms = r ? newBonus(r, false).filter(function (m) { return newBonus(r, true).indexOf(m) >= 0; }) : [];
+        if (!ms.length) continue;
+        rows.push({ kind: 'bonus', part: p.part, days: n, start: p.s, end: p.e + n, added: [], removed: [], diff: 0, pay: r.total - base.total, work: false, months: ms });
+        return;
+      }
+    };
+    parts2.forEach(function (p) {
+      find(p, 'extend', EXTEND_MAX);
+      bonus(p);
+      if (base.mother) return;   // 産後休業の翌日から始まる
+      find(p, 'earlier', SHIFT_MAX);
+      find(p, 'later', SHIFT_MAX);
+    });
+    return rows.slice(0, SHIFT_ROWS);
+  }
+
   // --- ファイルへの書き出し・読み込み（D31） ---
   function toExportFile(data, now) {
     return { tool: TOOL_ID, version: FILE_VERSION, exportedAt: (now || new Date()).toISOString(), data: normalizeInput(data) };
@@ -558,7 +654,7 @@
     hyojunFromSalary: hyojunFromSalary, hyojunKounen: hyojunKounen,
     under12Amount: under12Amount, teateDaily: teateDaily, teatePeriod: teatePeriod, wageDaily: wageDaily, ikukyuPeriods: ikukyuPeriods,
     jitanAmount: jitanAmount, exemptMonths: exemptMonths, monthRanges: monthRanges, monthlyPremium: monthlyPremium,
-    calc: calc, normalizeInput: normalizeInput, toExportFile: toExportFile, fromExportFile: fromExportFile,
+    calc: calc, exemptShifts: exemptShifts, normalizeInput: normalizeInput, toExportFile: toExportFile, fromExportFile: fromExportFile,
   };
   if (isNode) module.exports = api;
   else root.Ikukyu = api;
